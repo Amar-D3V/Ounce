@@ -1,0 +1,4 @@
+# The LiveContainer Ounce is built on (AGPL-3.0): fetched by build.sh, never committed here.
+repo=https://github.com/LiveContainer/LiveContainer.git
+commit=5e25b29094b47cce3112de078d5cf63ac363bb8d
+litehook=a7e9f599d7f0b3d77008ad62bf10cb10dab6eca9

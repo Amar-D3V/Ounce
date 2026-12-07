@@ -1,6 +1,6 @@
 # Ounce
 
-Ounce is a fork of [nxnative](https://github.com/seedds/nxnative) whose goal is to build a game's iOS app (IPA) on the iPhone itself, with no Mac. nxnative's pipeline (extract, rewrite the code, translate the shaders, build the host, pack the IPA) runs unchanged; the Xcode tools it calls are served on iOS by a Rust bridge that runs open-source replacements inside the app's own process. Running the built games from a modified LiveContainer with a console-style menu is a later phase.
+Ounce is a fork of [nxnative](https://github.com/seedds/nxnative) whose goal is to build a game's iOS app (IPA) on the iPhone itself, with no Mac. nxnative's pipeline (extract, rewrite the code, translate the shaders, build the host, pack the IPA) runs unchanged; the Xcode tools it calls are served on iOS by a Rust bridge that runs open-source replacements inside the app's own process. The app is a modified LiveContainer with a console-style home screen: it builds a game from its files, installs it into LiveContainer and starts it there.
 
 ## Zero-touch upstream
 
@@ -30,10 +30,12 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
 | `ounce/bridge/` | the Rust bridge: plutil, codesign, xcrun, metal and metallib so far (see its README) |
 | `ounce/runtime/` | code linked into the game's executable: compiles the bridge's shader source containers on the device (see its README) |
-| `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`); for now it holds the device tests and a game build (`--ounce-build`). `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
+| `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`): LiveContainer's launcher with OunceBuild.framework (the embedded Python and the build). `prepare.sh` builds what it embeds, `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
+| `ounce/home/` | the home screen (SwiftUI, compiled into LiveContainer's views): the games, adding one (its files and prod.keys from Files), the build's steps, the host's download, settings; text in `Ounce.xcstrings` |
+| `ounce/livecontainer/` | LiveContainer (AGPL-3.0) at a pinned commit, built with the home screen and the patches in `patches/` (`build.sh`) |
 | `ounce/python/` | the embedded Python, and the game build on the iPhone (`ounce_build.py`, `ounce_ipa.py`; see its README) |
 | `ounce/dotnet/`, `ounce/spirv_cross/` | nx_extract, dmsh_xlate and spirv-cross as libraries for iOS |
-| `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`) |
+| `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`, on the release `ounce-hosts-<host_key.sh>`) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
 ## Bridge: Xcode tools and their replacements on iOS

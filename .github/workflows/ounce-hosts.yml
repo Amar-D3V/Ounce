@@ -1,6 +1,6 @@
 # Ounce: builds nxnative's iOS host app without a game for the chosen game profiles (ounce/host/build_host.sh) and
-# publishes each as host-<title ID>.zip on the release ounce-hosts-<commit>, which the Ounce app downloads to finish
-# a game's IPA on the iPhone. Unsigned; no game data is involved.
+# publishes each as host-<title ID>.zip on the release ounce-hosts-<key> (ounce/host/host_key.sh: the sources a host is
+# built from), which the Ounce app downloads to finish a game's app on the iPhone. Unsigned; no game data is involved.
 name: ounce-hosts
 on:
   workflow_dispatch:
@@ -59,9 +59,9 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ounce-hosts-${{ github.sha }}
         run: |
+          KEY=$(ounce/host/host_key.sh); TAG=ounce-hosts-$KEY
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Ounce hosts ${GITHUB_SHA::12}" \
-              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh)." || true
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Ounce hosts $KEY" \
+              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh), built from ${GITHUB_SHA::12}." || true
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/out/host-${{ matrix.game }}.zip"

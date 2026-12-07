@@ -44,6 +44,8 @@ done
     | rsync -a --from0 --files-from=- ./ "$APP/nxnative/")
 # The commit the scripts come from (the app's DMCommit), and a stamp that tells ounce_build.py its working copy is current
 (cd "$REPO" && git rev-parse --short=12 HEAD) > "$APP/nxnative/.nxnative-commit"
+# The release of the hosts that fit these sources (the home screen downloads a game's host from it)
+"$REPO/ounce/host/host_key.sh" > "$APP/nxnative/.ounce-host-key"
 (cd "$REPO" && { git rev-parse HEAD; git status --porcelain --untracked-files=no -- scripts dm | git hash-object --stdin; date +%s; }) | shasum | cut -c1-16 > "$APP/nxnative/.ounce-stamp"
 
 # The standard library and the extension modules as frameworks (Python's helper expects the framework in PROJECT_DIR)

@@ -23,5 +23,4 @@ wraps. The runtime logs once when a shader asked for it.
 
 - `tests/run_mac.sh <ounce-tool>`: builds containers with the bridge as nxnative calls it, loads them through both
   methods, runs the kernel on the GPU, and checks that a real metallib still loads.
-- On the iPhone: step [5] of the shader test in `ounce/app` loads `Resources/container_test.metallib`
-  (regenerated with `ounce/app/make_test_container.sh <ounce-tool>`).
+- On the iPhone: a game built in the app (Cadence of Hyrule, 60 fps) uses the containers for all its shaders.

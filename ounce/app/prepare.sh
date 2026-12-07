@@ -8,8 +8,10 @@
 #                                    which the bridge opens for them (OUNCE_DOTNET_LIB)
 #   <build>/OunceSpirvCross.framework  SPIRV-Cross's command-line tool at nxnative's pinned commit (ounce/spirv_cross)
 #   <build>/cargo                    the bridge's Rust build folder
-# Writes Generated/Paths.xcconfig (OUNCE_PYTHON, OUNCE_BRIDGE_FRAMEWORK) and the links Python.xcframework and
-# Frameworks/OunceBridge.framework, all ignored by git. Run it again after changing the bridge.
+#   <build>/livecontainer/           LiveContainer with Ounce's home screen (ounce/livecontainer/build.sh)
+# Writes Generated/Paths.xcconfig (OUNCE_PYTHON) and Generated/Info.plist (LiveContainer's, as Ounce's), and the
+# links Python.xcframework, LiveContainer and Frameworks/*, all ignored by git. Run it again after changing the
+# bridge or the home screen (ounce/home); OUNCE_ONLY=livecontainer rebuilds only LiveContainer and the home screen.
 # Usage: ounce/app/prepare.sh <build folder>
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,6 +19,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"; B=$(cd "$1" && pwd)
 case $B/ in "$(cd "$HERE/../.." && pwd)"/*) echo "error: keep the build folder out of the repository" >&2; exit 1;; esac
 
+ONLY=${OUNCE_ONLY:-}
+if [ -z "$ONLY" ]; then
 "$HERE/../python/build_ios_python.sh" "$B/python"
 
 # The bridge as a framework
@@ -31,6 +35,28 @@ sed -e 's/@NAME@/OunceBridge/g' "$HERE/framework-Info.plist.in" > "$F/Info.plist
 # nx_extract and dmsh_xlate (ounce/dotnet), spirv-cross (ounce/spirv_cross)
 "$HERE/../dotnet/build_ios.sh" "$B"
 "$HERE/../spirv_cross/build.sh" "$B" ios
+fi
+
+# LiveContainer with Ounce's home screen; the app's Info.plist is LiveContainer's, as Ounce's
+"$HERE/../livecontainer/build.sh" "$B"
+L=$B/livecontainer
+mkdir -p "$HERE/Generated"
+P=$HERE/Generated/Info.plist
+cp "$L/work/LiveContainer/Info.plist" "$P"
+for kv in CFBundleDisplayName=Ounce CFBundleName=Ounce 'CFBundleExecutable=$(EXECUTABLE_NAME)' \
+          'CFBundleIdentifier=$(PRODUCT_BUNDLE_IDENTIFIER)' 'CFBundleShortVersionString=$(MARKETING_VERSION)' \
+          'CFBundleVersion=$(CURRENT_PROJECT_VERSION)' CFBundleIconName=OunceIcon LSApplicationCategoryType=public.app-category.games; do
+    plutil -replace "${kv%%=*}" -string "${kv#*=}" "$P"
+done
+plutil -replace UIFileSharingEnabled -bool YES "$P"
+# Its views are localized in its frameworks (LiveContainer's, with Ounce's home screen): they take the person's language
+plutil -replace CFBundleAllowMixedLocalizations -bool YES "$P"
+for k in UILaunchStoryboardName UILaunchImages UILaunchImageFile CFBundleIconUsesAutomaticDarkModeVariant; do plutil -remove "$k" "$P" 2>/dev/null || true; done
+plutil -replace UILaunchScreen -json '{}' "$P"
+ln -sfn "$L/work" "$HERE/LiveContainer"
+mkdir -p "$HERE/Frameworks"
+for f in "$L"/out/*; do ln -sfn "$f" "$HERE/Frameworks/$(basename "$f")"; done
+[ -z "$ONLY" ] || { echo "prepared LiveContainer: $L"; exit 0; }
 
 mkdir -p "$HERE/Generated" "$HERE/Frameworks"
 ln -sfn "$B/python/Python.xcframework" "$HERE/Python.xcframework"

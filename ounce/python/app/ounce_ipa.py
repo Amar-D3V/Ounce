@@ -10,12 +10,13 @@ bridge sends that command here (ounce_bridge.SCRIPT_STANDINS). It follows build_
 - the app's tables in dm/ (program_tables), its Info.plist values and its icon (PNG files named in Info.plist, as
   there is no asset compiler on the iPhone); the shared fonts come with the host (ounce/host/build_host.sh);
 - the ad-hoc signature with the entitlements, then pack_ipa.py with the same mappings.
-Not here yet: games of several programs (PROGRAMS_TSV), the per-game Xcode project (--prepare-xcode), the offline
+With OUNCE_APP_OUT=<folder>, the app goes there as <bundle ID>.app with the game files cloned into it, and no IPA is
+packed (Ounce's launcher runs the app from that folder). Not here yet: games of several programs (PROGRAMS_TSV), the per-game Xcode project (--prepare-xcode), the offline
 pipeline archive (it needs a Mac; the device builds those pipelines on its first start).
 
 Environment: build_ipa.sh's (GAME, W, PATCHED, ROMFS, MSL_IOS, GFXAPI, DM_DISPLAY_NAME, DM_BUNDLE_ID, ...), and
 OUNCE_HOST_APP: the host app for this game (DmIOS.app, from ounce/host/build_host.sh / the ounce-hosts release);
-default: $OUNCE_HOSTS/<title ID>/DmIOS.app (in the app: Documents/Hosts).
+default: $OUNCE_HOSTS/<title ID>/DmIOS.app (in the app: Application Support/Ounce/Hosts).
 nxnative's default bundle ID (org.nxnative.<id>) becomes Ounce's, dev.ounce-nx.game.<id>.
 """
 import json, os, plistlib, re, shutil, subprocess, sys, time
@@ -60,6 +61,12 @@ def main(argv):
     game = env.get('GAME') or ''
     if not game: raise Fail('GAME is not set')
     host = Path(env.get('OUNCE_HOST_APP') or Path(env.get('OUNCE_HOSTS', '.')) / game / 'DmIOS.app')
+    pending = Path(env.get('OUNCE_HOSTS', '.')) / f'{game}.downloading'   # the app is still downloading this game's host
+    if not (host / 'Info.plist').is_file() and pending.exists():
+        t('waiting for the host download …')
+        for _ in range(3600):
+            if not pending.exists(): break
+            time.sleep(0.5)
     if not (host / 'Info.plist').is_file(): raise Fail(f'no host app for {game} (OUNCE_HOST_APP={host}): build it with ounce/host/build_host.sh or take it from the ounce-hosts release')
     GD = Path(py(DM / 'games/game.py', 'dir', game).strip())
     gp = lambda key: py(DM / 'games/game.py', game, key).strip()
@@ -210,6 +217,7 @@ def main(argv):
     if gfx == 'nvn' and (GD / 'gl_capture.tsv').is_file() and (GD / 'gl_capture.tsv').stat().st_size: maps.append(f'{P}/msl/gl={msl_ios / "gl"}')
     for d, what in (('html', 'offline HTML pages'), ('jit', 'nn::jit image'), ('romfs_programs', 'other programs\' RomFS')):
         if (romfs.parent / d).is_dir(): maps.append(f'{P}/{d}={romfs.parent / d}'); t(f'{what}: {romfs.parent / d}')
+    if env.get('OUNCE_APP_OUT'): return finish_app(app, maps, P, Path(env['OUNCE_APP_OUT']), bundle_id, out_ipa)
     t('pack IPA (already-compressed game files stored, everything else deflated)')
     opts = ['--store', gp('zip_store')]
     if env.get('IOS_PULL', '1') != '1': opts += ['--skip-suffix', '_bp.metallib']
@@ -217,6 +225,41 @@ def main(argv):
     r = subprocess.run([sys.executable, IOS / 'tools/pack_ipa.py', out_ipa, *opts, *skip, *maps])
     if r.returncode: raise Fail('pack_ipa')
     t(f'done: {out_ipa} ({out_ipa.stat().st_size / 2**30:.1f} GB)')
+    return 0
+
+
+def clone(src, dst):
+    """APFS's copy-on-write clone of a file or a folder (instant, no space until one side changes), else a copy"""
+    import ctypes
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.is_dir() and not dst.is_symlink(): shutil.rmtree(dst)
+    elif dst.exists() or dst.is_symlink(): dst.unlink()
+    try:
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.clonefile(os.fsencode(src), os.fsencode(dst), 0) == 0: return
+    except (AttributeError, OSError): pass
+    if Path(src).is_dir(): shutil.copytree(src, dst, symlinks=True)
+    else: shutil.copy2(src, dst)
+
+
+def finish_app(app, maps, P, out_dir, bundle_id, out_ipa):
+    """OUNCE_APP_OUT: the app itself, with the files the IPA would map into it, for Ounce's launcher to take over
+    (no archive to pack or unpack). nxnative's build expects an IPA at its output path: a small one says where the app is."""
+    t(f'app folder (OUNCE_APP_OUT): {out_dir}')
+    for m in maps:
+        dest, src = m.split('=', 1)
+        if dest == P: continue
+        src, rel = Path(src), dest[len(P) + 1:]
+        if not src.exists() and Path(f'{src}.img').is_file(): src, rel = Path(f'{src}.img'), rel + '.img'   # shader libraries as one file (shader_lib.py)
+        if src.exists(): clone(src, app / rel)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    final = out_dir / f'{bundle_id}.app'
+    if final.exists(): shutil.rmtree(final)
+    shutil.move(str(app), final)
+    import zipfile
+    with zipfile.ZipFile(out_ipa, 'w') as z: z.writestr('Ounce.txt', f'Ounce built this game as an app folder: {final}\n')
+    size = sum(f.stat().st_size for f in final.rglob('*') if f.is_file() and not f.is_symlink())
+    t(f'done: {final} ({size / 2**30:.1f} GB)')
     return 0
 
 

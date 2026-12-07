@@ -6,3 +6,9 @@ Python.xcframework
 Frameworks/OunceBridge.framework
 Frameworks/OunceTools.framework
 Frameworks/OunceSpirvCross.framework
+LiveContainer
+Frameworks/LiveContainerShared.framework
+Frameworks/LiveContainerSwiftUI.framework
+Frameworks/CydiaSubstrate.framework
+Frameworks/TweakLoader.dylib
+Frameworks/TestJITLess.dylib

@@ -1,3 +1,9 @@
+# The Ounce app: LiveContainer's launcher, which runs the games' apps inside Ounce's own process, with Ounce's home
+# screen and the build of a game's app on the device. Generated parts (all ignored by git, made by prepare.sh):
+#   LiveContainer/      link to the patched LiveContainer source (ounce/livecontainer/build.sh): its main.c and resources
+#   Frameworks/         links to the LiveContainer frameworks and to the build's native parts
+#   Python.xcframework  link to Python for iOS
+#   Generated/          Info.plist (LiveContainer's, as Ounce), Paths.xcconfig
 name: Ounce
 options:
   bundleIdPrefix: dev.ounce-nx
@@ -8,31 +14,56 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Sources
-      - Resources
-      - path: ../runtime/OunceMetalSource.m
-        group: Runtime
+      - path: LiveContainer/LiveContainer/main.c
+        group: LiveContainer
+      - path: LiveContainer/Resources
+        group: LiveContainer
+        excludes:
+          - Frameworks
+          - "Frameworks/**"
+          - "*.lproj"          # LiveContainer's name, in every language: Ounce has its own
+          - "*.lproj/**"
+      - path: Assets.xcassets
     dependencies:
-      # Made by the bridge's ounce-embed (make_test_framework.sh): loaded at run time by the test, not linked.
-      - framework: Frameworks/GameTest.framework
+      # LiveContainer: the launcher (opened by main.c), its views with Ounce's home screen (opened by the launcher),
+      # and what a game's process loads from the app
+      - framework: Frameworks/LiveContainerShared.framework
         embed: true
         link: false
         codeSign: true
-      # CPython for iOS (python.org) and the tool bridge, both from prepare.sh: Python is linked; the bridge is opened
-      # by the embedded Python with ctypes (OUNCE_BRIDGE_LIB), so it is only embedded.
+      - framework: Frameworks/LiveContainerSwiftUI.framework
+        embed: true
+        link: false
+        codeSign: true
+      - framework: Frameworks/CydiaSubstrate.framework
+        embed: true
+        link: false
+        codeSign: true
+      - framework: Frameworks/TweakLoader.dylib
+        embed: true
+        link: false
+        codeSign: true
+      - framework: Frameworks/TestJITLess.dylib
+        embed: true
+        link: false
+        codeSign: true
+      # The build of a game's app: opened by the home screen when it builds, with the Python it links
+      - target: OunceBuild
+        embed: true
+        link: false
       - framework: Python.xcframework
         embed: true
+        link: false
         codeSign: true
+      # The tool bridge and the tools it opens (OUNCE_BRIDGE_LIB, OUNCE_DOTNET_LIB, OUNCE_SPIRV_CROSS_LIB)
       - framework: Frameworks/OunceBridge.framework
         embed: true
         link: false
         codeSign: true
-      # nx_extract and dmsh_xlate (ounce/dotnet), opened by the bridge (OUNCE_DOTNET_LIB)
       - framework: Frameworks/OunceTools.framework
         embed: true
         link: false
         codeSign: true
-      # spirv-cross (ounce/spirv_cross), opened by the bridge (OUNCE_SPIRV_CROSS_LIB)
       - framework: Frameworks/OunceSpirvCross.framework
         embed: true
         link: false
@@ -45,32 +76,42 @@ targets:
     configFiles:
       Debug: Ounce.xcconfig
       Release: Ounce.xcconfig
-    info:
-      path: Generated/Info.plist
-      properties:
-        UIApplicationSceneManifest:
-          UIApplicationSupportsMultipleScenes: false
-          UISceneConfigurations:
-            UIWindowSceneSessionRoleApplication:
-              - UISceneConfigurationName: Default
-                UISceneDelegateClassName: SceneDelegate
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.ounce-nx.app
         PRODUCT_NAME: Ounce
-        MARKETING_VERSION: "0.1"
+        MARKETING_VERSION: "0.2"
         CURRENT_PROJECT_VERSION: "1"
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Ounce
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UIFileSharingEnabled: YES
-        INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
-        CLANG_ENABLE_OBJC_ARC: YES
+        INFOPLIST_FILE: Generated/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Ounce.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: OunceIcon
+        # LiveContainer's entry point, which opens its launcher
+        OTHER_LDFLAGS: "-e _LiveContainerMainC"
+        ENABLE_DEBUG_DYLIB: NO          # the entry point is LiveContainer's (-e), in the executable itself
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
         # install_in_app.sh reads the Python build and the repository, outside what Xcode's sandbox lets a script see
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1,2"
+  OunceBuild:
+    type: framework
+    platform: iOS
+    sources:
+      - Build
+    dependencies:
+      - framework: Python.xcframework
+        embed: false
+    configFiles:
+      Debug: Ounce.xcconfig
+      Release: Ounce.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.ounce-nx.app.OunceBuild
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
 schemes:
   Ounce:
     build:
@@ -78,10 +119,7 @@ schemes:
         Ounce: all
     run:
       config: Debug
-      debugEnabled: true
-      # Metal API validation slows down every pipeline the shader test times; frame capture stays available.
-      enableGPUValidationMode: disabled
-      enableGPUFrameCaptureMode: metal
+      debugEnabled: false
     profile:
       config: Release
     archive:

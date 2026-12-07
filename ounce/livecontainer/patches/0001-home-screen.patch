@@ -1,0 +1,11 @@
+--- a/LiveContainerSwiftUI/App/LiveContainerSwiftUIApp.swift	2026-12-07 22:52:13
++++ b/LiveContainerSwiftUI/App/LiveContainerSwiftUIApp.swift	2026-12-07 22:52:13
+@@ -113,7 +113,7 @@
+     
+     var body: some Scene {
+         WindowGroup(id: "Main") {
+-            LCTabView()
++            OunceRootView()   // Ounce: its home screen; LiveContainer's own views open from there
+                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+                 .environmentObject(DataManager.shared.model)
+                 .environmentObject(LCAppSortManager.shared)

@@ -1,0 +1,138 @@
+// Ounce's home screen: its games (LiveContainer's apps whose bundle ID is a game's, dev.ounce-nx.game.<title ID>),
+// the builds in progress, and the install of a built game into LiveContainer.
+import Foundation
+import SwiftUI
+
+final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
+    static let shared = OunceLibrary()
+    static let gamePrefix = "dev.ounce-nx.game."
+
+    @Published var builds: [OunceGameBuild] = []
+    @Published var message: String?
+    @Published var launching: String?
+
+    var model: SharedModel { DataManager.shared.model }
+
+    /// The games on the home screen: Ounce's built games first, then any other app installed in LiveContainer,
+    /// the most recently played first.
+    var games: [LCAppModel] {
+        let all = model.apps
+        func last(_ a: LCAppModel) -> Date { a.appInfo.lastLaunched ?? a.appInfo.installationDate ?? .distantPast }
+        return all.sorted { a, b in
+            let ga = a.appInfo.bundleIdentifier()?.hasPrefix(Self.gamePrefix) ?? false
+            let gb = b.appInfo.bundleIdentifier()?.hasPrefix(Self.gamePrefix) ?? false
+            if ga != gb { return ga }
+            return last(a) > last(b)
+        }
+    }
+
+    var hasCertificate: Bool { LCUtils.certificateData() != nil && LCSharedUtils.certificatePassword() != nil }
+    var hasKeys: Bool { FileManager.default.fileExists(atPath: OuncePaths.prodKeys.path) }
+
+    // MARK: Building
+
+    /// Builds a game from the files picked in Files (NSP / XCI; .keys files among them become the stored keys).
+    func build(files: [URL], showFPS: Bool) {
+        let fm = FileManager.default
+        let folder = OuncePaths.imports.appendingPathComponent(UUID().uuidString)
+        try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? fm.createDirectory(at: OuncePaths.keys, withIntermediateDirectories: true)
+        var access: [URL] = []
+        for u in files {
+            let scoped = u.startAccessingSecurityScopedResource()
+            let name = u.lastPathComponent
+            if name.lowercased().hasSuffix(".keys") {
+                let dst = OuncePaths.keys.appendingPathComponent(name.lowercased() == "title.keys" ? "title.keys" : "prod.keys")
+                try? fm.removeItem(at: dst)
+                try? fm.copyItem(at: u, to: dst)
+                if scoped { u.stopAccessingSecurityScopedResource() }
+                continue
+            }
+            // The game files stay where they are: a link to each, read while the build holds access to it
+            try? fm.createSymbolicLink(at: folder.appendingPathComponent(name), withDestinationURL: u)
+            if scoped { access.append(u) }
+        }
+        let b = OunceGameBuild()
+        builds.append(b)
+        b.start(folder: folder, keepAccess: access, showFPS: showFPS) { [weak self] app, build in
+            try await self?.install(app, from: build)
+        }
+    }
+
+    func dismiss(_ b: OunceGameBuild) { builds.removeAll { $0 === b } }
+
+    // MARK: Installing
+
+    /// Moves a built app into LiveContainer (in place of an earlier build of the same game, keeping its data) and
+    /// signs it with the imported certificate.
+    @MainActor
+    func install(_ app: URL, from build: OunceGameBuild) async throws {
+        let fm = FileManager.default
+        guard let info = LCAppInfo(bundlePath: app.path), let bundleID = info.bundleIdentifier() else { throw L("install.error.info") }
+        let relative = "\(bundleID).app"
+        let dest = LCPath.bundlePath.appendingPathComponent(relative)
+        try fm.createDirectory(at: LCPath.bundlePath, withIntermediateDirectories: true)
+        let previous = (model.apps + model.hiddenApps).first { $0.appInfo.bundleIdentifier() == bundleID }
+        if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
+        try fm.moveItem(at: app, to: dest)
+        guard let final = LCAppInfo(bundlePath: dest.path) else { throw L("install.error.info") }
+        final.relativeBundlePath = relative
+
+        var signError: String?
+        var signed = false
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            final.patchExecAndSignIfNeed(completionHandler: { ok, err in
+                signed = ok; signError = err; c.resume()
+            }, progressHandler: { _ in }, forceSign: false)
+        }
+        if let previous { LCAppModel.copy(fromApp: previous, toAppInfo: final) } else { final.spoofSDKVersion = true }
+        final.installationDate = Date.now
+        OunceIcons.forget()
+        let m = LCAppModel(appInfo: final, delegate: self)
+        model.apps.removeAll { $0.appInfo.bundleIdentifier() == bundleID }
+        model.hiddenApps.removeAll { $0.appInfo.bundleIdentifier() == bundleID }
+        model.apps.append(m)
+        build.installedBundleID = bundleID
+        // Without a certificate LiveContainer leaves the game unsigned; it signs it at its first start once there is one
+        if !hasCertificate { message = L("install.nocertificate"); return }
+        if !signed { throw (signError ?? "lc.signer.noCertificateFoundErr").loc }
+    }
+
+    // MARK: Playing
+
+    @MainActor
+    func play(_ app: LCAppModel) async {
+        guard hasCertificate else { message = L("play.nocertificate"); return }
+        launching = app.appInfo.bundleIdentifier()
+        defer { launching = nil }
+        do {
+            try await app.runApp(multitask: false)
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    @MainActor
+    func remove(_ app: LCAppModel) {
+        let fm = FileManager.default
+        try? fm.removeItem(atPath: app.appInfo.bundlePath())
+        for c in app.uiContainers {
+            try? fm.removeItem(at: LCPath.dataPath.appendingPathComponent(c.folderName))
+        }
+        model.apps.removeAll { $0 == app }
+    }
+
+    // MARK: LCAppModelDelegate (Ounce runs games without JIT: LiveContainer signs them)
+
+    func closeNavigationView() {}
+    func changeAppVisibility(app: LCAppModel) {}
+    func jitLaunch(appName: String, classicMode: UInt) async { await MainActor.run { message = L("play.error.jit") } }
+    func jitLaunch(withScript script: String, appName: String, classicMode: UInt) async { await jitLaunch(appName: appName, classicMode: classicMode) }
+    func jitLaunch(withPID pid: Int, withScript script: String?, appName: String) async { await jitLaunch(appName: appName, classicMode: 0) }
+    func showRunWhenMultitaskAlert() async -> Bool? { true }
+
+    /// Gives LiveContainer's app models this delegate (they are made before the home screen exists).
+    func adopt() {
+        for a in model.apps where a.delegate == nil { a.delegate = self }
+    }
+}
