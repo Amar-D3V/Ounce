@@ -591,7 +591,7 @@ final class LocalDevVPNMonitor: ObservableObject {
         monitor.pathUpdateHandler = { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
-        monitor.start(queue: DispatchQueue(label: "app.ounce.Ounce.localdevvpn"))
+        monitor.start(queue: DispatchQueue(label: "gg.ounce.app.localdevvpn"))
         pathMonitor = monitor
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
