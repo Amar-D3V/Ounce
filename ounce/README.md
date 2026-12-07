@@ -41,8 +41,8 @@ iOS apps cannot start processes, so every tool runs as a library inside the app.
 |---|---|
 | `bash` | `brush` (bash-compatible shell in Rust) |
 | `python3` | embedded CPython 3.13 with Capstone |
-| `clang`, `ld` | LLVM Clang and `lld` as libraries; system stubs generated from the device's own libraries |
-| `make`, `xcodegen`, `xcodebuild` | a build recipe recorded from `make -n` when Ounce is built; host objects that do not depend on a game ship prebuilt |
+| `clang`, `ld` (embedded game code) | none needed: `ounce-embed` writes the game code as a data-only framework (the loader reads it through `dm_set_game_image_header`) |
+| `clang`, `make`, `xcodegen`, `xcodebuild` (the host) | none on the iPhone: the host has no game data, so it is built ahead of time as a framework per game profile (GitHub Actions) |
 | `xcrun metal`, `metallib` | the device's own Metal compiler |
 | `codesign` | `apple-codesign` (ad hoc, with entitlements) |
 | `plutil`, `zip`, `zstd` | the `plist`, `zip` and `zstd` crates |

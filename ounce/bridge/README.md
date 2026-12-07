@@ -9,9 +9,9 @@ nxnative's pipeline calls command-line tools: Xcode's (`xcrun`, `plutil`, `codes
 | `plutil` | `plist` crate | done: `-lint`, `-convert xml1/binary1/json`, `-insert`, `-replace`, `-remove`, `-extract`, `-p` |
 | `codesign` | `apple-codesign` crate (rcodesign) | done: ad-hoc signing with entitlements (DER form included), `-d --entitlements`, `-v` |
 | `xcrun` | the bridge itself | done: `-sdk`, `--find`, `--show-sdk-*` (from `OUNCE_SDK_<SDK>_*`), running a tool by name |
-| `clang`, `ld` | LLVM Clang and `lld` as libraries | planned |
+| `clang` + `ld` on `embed.S` | `ounce-embed` | done: lays gen_embed.py's sections out as a data-only dylib, identical to Apple's `ld` output apart from version fields (`tests/embed_mac.sh`) |
 | `metal`, `metallib` | the device's Metal compiler | done: they write an Ounce source container, which `ounce/runtime` compiles on the device when the game loads it (no `-fwrapv` there) |
-| `make`, `xcodegen`, `xcodebuild` | build recipe recorded on the Mac | planned |
+| `clang`, `make`, `xcodegen`, `xcodebuild` for the host | not on the iPhone: the host framework is built ahead of time per game profile | planned |
 | `bash` | `brush` | planned |
 
 `zip` and `zstd` need no bridge: nxnative uses Python's `zipfile` and `compression.zstd` / `backports.zstd` for them.

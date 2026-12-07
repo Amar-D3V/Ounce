@@ -13,6 +13,10 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <sys/utsname.h>
 #include <mach/mach_time.h>
+#include <mach/mach.h>
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
+#include <dlfcn.h>
 
 void ounce_metal_source_stats(uint64_t *count, uint64_t *nanoseconds);   // ounce/runtime/OunceMetalSource.m
 
@@ -290,12 +294,45 @@ static NSString *const kDynamic =
     [self line:@"     the runtime compiled %llu container(s) in %.1f ms", n, ns / 1e6];
 }
 
+// 6. A game-code framework written by the bridge's ounce-embed (no assembler, no linker), loaded as nxnative's loader
+// does when dm_set_game_image_header names it: its __TEXT code runs in place and after a vm_remap to another address
+// (loader.c remaps the pieces), and its W segment is writable.
+- (void)gameFramework {
+    [self line:@"\n[6] Game-code framework made by ounce-embed"];
+    NSString *path = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"GameTest.framework/GameTest"];
+    double t0 = now_ms();
+    void *h = dlopen(path.fileSystemRepresentation, RTLD_NOW);
+    if (!h) { [self line:@"FAIL dlopen: %s", dlerror()]; return; }
+    const struct mach_header_64 *mh = NULL;
+    for (uint32_t i = 0; i < _dyld_image_count(); i++)
+        if (strstr(_dyld_get_image_name(i), "GameTest.framework/GameTest")) mh = (const void *)_dyld_get_image_header(i);
+    if (!mh) { [self line:@"FAIL loaded, but not among the images"]; return; }
+    [self line:@"ok   dlopen (%.1f ms)", now_ms() - t0];
+    unsigned long xs = 0, ws = 0;
+    uint8_t *x0 = getsectiondata(mh, "__TEXT", "__dmmainx0", &xs);
+    uint8_t *w = getsectiondata(mh, "__DMmainW", "__img", &ws);
+    [self line:@"%@ sections: x0 %lu bytes, W %lu bytes", x0 && w && xs == 0x4000 && ws == 0x4000 ? @"ok  " : @"FAIL", xs, ws];
+    if (!x0 || !w) return;
+    int (*f)(void) = (int (*)(void))x0;
+    [self line:@"%@ code in its __TEXT runs in place: %d", f() == 42 ? @"ok  " : @"FAIL", f()];
+    vm_address_t to = 0;
+    vm_allocate(mach_task_self(), &to, 0x8000, VM_FLAGS_ANYWHERE);
+    vm_address_t a = to; vm_prot_t cur = 0, max = 0;
+    kern_return_t kr = vm_remap(mach_task_self(), &a, 0x4000, 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, mach_task_self(), (vm_address_t)x0, FALSE, &cur, &max, VM_INHERIT_NONE);
+    if (kr != KERN_SUCCESS) { [self line:@"FAIL vm_remap: %d", kr]; return; }
+    int (*g)(void) = (int (*)(void))a;
+    [self line:@"%@ remapped to another address (prot %#x) it runs too: %d", g() == 42 ? @"ok  " : @"FAIL", cur, g()];
+    w[0] = 'X';
+    [self line:@"%@ W segment writable, holds the data (%c%c)", w[0] == 'X' && w[1] == 'W' ? @"ok  " : @"FAIL", w[0], w[1]];
+}
+
 - (void)runAll {
     [self header];
     [self sourceCompile];
     [self deviceMetallib];
     [self binaryArchive];
     [self sourceContainer];
+    [self gameFramework];
     [self line:@"\nDone. The report is in Files: On My iPhone / Ounce / shader_test.txt"];
 }
 @end

@@ -12,6 +12,12 @@ targets:
       - Resources
       - path: ../runtime/OunceMetalSource.m
         group: Runtime
+    dependencies:
+      # Made by the bridge's ounce-embed (make_test_framework.sh): loaded at run time by the test, not linked.
+      - framework: Frameworks/GameTest.framework
+        embed: true
+        link: false
+        codeSign: true
     configFiles:
       Debug: Ounce.xcconfig
       Release: Ounce.xcconfig
