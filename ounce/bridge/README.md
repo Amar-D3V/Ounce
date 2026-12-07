@@ -10,7 +10,7 @@ nxnative's pipeline calls command-line tools: Xcode's (`xcrun`, `plutil`, `codes
 | `codesign` | `apple-codesign` crate (rcodesign) | done: ad-hoc signing with entitlements (DER form included), `-d --entitlements`, `-v` |
 | `xcrun` | the bridge itself | done: `-sdk`, `--find`, `--show-sdk-*` (from `OUNCE_SDK_<SDK>_*`), running a tool by name |
 | `clang`, `ld` | LLVM Clang and `lld` as libraries | planned |
-| `metal`, `metallib` | the device's Metal compiler | planned, after the iPhone test |
+| `metal`, `metallib` | the device's Metal compiler | done: they write an Ounce source container, which `ounce/runtime` compiles on the device when the game loads it (no `-fwrapv` there) |
 | `make`, `xcodegen`, `xcodebuild` | build recipe recorded on the Mac | planned |
 | `bash` | `brush` | planned |
 

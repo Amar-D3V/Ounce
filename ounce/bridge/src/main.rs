@@ -21,7 +21,7 @@ fn main() {
     // Standard input only for tools that read it ("-" as a file); a terminal or an open pipe would block otherwise.
     let mut stdin = Vec::new();
     let reads_stdin = argv.windows(2).any(|w| w[1] == "-" && w[0] != "-o");
-    if reads_stdin && argv.first().map(|a| ounce_bridge::tool_name(a)) == Some("plutil") {
+    if reads_stdin && argv.first().map(|a| ounce_bridge::tool_name(a)).is_some_and(|t| t == "plutil" || t == "metal") {
         let _ = std::io::stdin().read_to_end(&mut stdin);
     }
     let inv = ounce_bridge::Invocation {
