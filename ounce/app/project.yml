@@ -8,6 +8,9 @@ targets:
     type: application
     platform: iOS
     sources: [Sources]
+    configFiles:
+      Debug: Ounce.xcconfig
+      Release: Ounce.xcconfig
     info:
       path: Generated/Info.plist
       properties:

@@ -1,3 +1,4 @@
 *.ipa
 Ounce.xcodeproj/
 Generated/
+Local.xcconfig
