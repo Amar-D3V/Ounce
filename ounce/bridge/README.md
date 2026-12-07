@@ -1,6 +1,6 @@
 # Ounce tool bridge
 
-nxnative's pipeline calls command-line tools: Xcode's (`xcrun`, `plutil`, `codesign`, `clang`, `ld`, `metal`, `xcodebuild`) and others. iOS apps cannot start processes, so on the iPhone the bridge runs each of them inside the app, with open-source replacements. nxnative's files stay untouched: the embedded Python's `subprocess` is routed here by `python/sitecustomize.py`, and the embedded shell will hand its commands here the same way.
+nxnative's pipeline calls command-line tools: Xcode's (`xcrun`, `plutil`, `codesign`, `clang`, `ld`, `metal`, `xcodebuild`) and others. iOS apps cannot start processes, so on the iPhone the bridge runs each of them inside the app, with open-source replacements. nxnative's files stay untouched: the embedded Python's `subprocess` is routed here by `python/sitecustomize.py` (with `python/ounce_patches.py`, which makes nxnative's shader split, `dmsh_side.cut`, take Ounce source containers), and the embedded shell will hand its commands here the same way.
 
 ## Tools
 

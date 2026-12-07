@@ -12,6 +12,10 @@ a container is compiled with the device's own Metal compiler (with the offline c
 mode and invariance); anything else goes to Metal unchanged. `ounce_metal_source_stats()` reports how many
 containers were compiled and how long that took.
 
+The runtime logs to the host's log (stderr): every container that does not compile, and the running count at
+1, 2, 4, 8, ... libraries. Cadence of Hyrule on an iPhone 15 Pro: about 0.25 s a library at the first start,
+about 1 ms at the next (the system's shader cache).
+
 Known difference: the runtime compiler has no `-fwrapv`, which nxnative asks for so that signed integer overflow
 wraps. The runtime logs once when a shader asked for it.
 

@@ -8,6 +8,7 @@
 #import <Metal/Metal.h>
 #import <objc/runtime.h>
 #include <os/log.h>
+#include <stdio.h>
 #include <stdatomic.h>
 #include <string.h>
 
@@ -50,7 +51,7 @@ static MTLCompileOptions *options_for(uint32_t flags) {
     if (flags & OUNCE_WRAPV) {
         static atomic_flag once = ATOMIC_FLAG_INIT;
         if (!atomic_flag_test_and_set(&once))
-            os_log(OS_LOG_DEFAULT, "[RED] ounce: a shader asked for -fwrapv, which Metal's runtime compiler does not offer; signed overflow is undefined in it");
+            fprintf(stderr, "[ounce] shaders asked for -fwrapv, which Metal's runtime compiler does not offer: signed integer overflow is undefined in them\n");
     }
     return o;
 }
@@ -61,9 +62,15 @@ static id<MTLLibrary> compile(id<MTLDevice> dev, NSString *src, uint32_t flags, 
         return nil;
     }
     uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
-    id<MTLLibrary> lib = [dev newLibraryWithSource:src options:options_for(flags) error:err];
-    atomic_fetch_add(&g_compiled, 1);
-    atomic_fetch_add(&g_compile_ns, clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - t0);
+    NSError *e = nil;
+    id<MTLLibrary> lib = [dev newLibraryWithSource:src options:options_for(flags) error:&e];
+    uint64_t dt = clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - t0;
+    uint64_t n = atomic_fetch_add(&g_compiled, 1) + 1;
+    uint64_t ns = atomic_fetch_add(&g_compile_ns, dt) + dt;
+    // The host's log (stderr): every failure, and the running count at 1, 2, 4, 8, ... libraries
+    if (!lib) fprintf(stderr, "[RED] [ounce] a shader source container does not compile: %s\n", e.localizedDescription.UTF8String ?: "?");
+    else if ((n & (n - 1)) == 0) fprintf(stderr, "[ounce] compiled %llu shader source container(s) on this device, %.1f ms in all\n", n, ns / 1e6);
+    if (err) *err = e;
     return lib;
 }
 
