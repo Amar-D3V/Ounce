@@ -5,7 +5,7 @@ import StikJIT
 
 @objc(StikJITHelperHandler)
 final class StikJITHelperHandler: NSObject, NSExtensionRequestHandling {
-    private static let queue = DispatchQueue(label: "gg.ounce.app.StikJITHelper", qos: .userInitiated)
+    private static let queue = DispatchQueue(label: "dev.ounce-nx.app.StikJITHelper", qos: .userInitiated)
 
     func beginRequest(with context: NSExtensionContext) {
         let item = context.inputItems.first as? NSExtensionItem

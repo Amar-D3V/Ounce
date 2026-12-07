@@ -14,13 +14,13 @@ Ounce never edits a file that comes from nxnative. That keeps every update a con
 
 ## Bundle IDs
 
-All of Ounce's bundle IDs start with `gg.ounce` (the ounce.gg domain):
+All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 
 | Bundle | ID |
 |---|---|
-| the Ounce app | `gg.ounce.app` |
-| its JIT helper extension | `gg.ounce.app.StikJITHelper` |
-| a game IPA Ounce builds | `gg.ounce.game.<base game title ID in lowercase>` (nxnative's `--bundle-id` / `DM_BUNDLE_ID`; its own default is `org.nxnative.<title ID>`) |
+| the Ounce app | `dev.ounce-nx.app` |
+| its JIT helper extension | `dev.ounce-nx.app.StikJITHelper` |
+| a game IPA Ounce builds | `dev.ounce-nx.game.<base game title ID in lowercase>` (nxnative's `--bundle-id` / `DM_BUNDLE_ID`; its own default is `org.nxnative.<title ID>`) |
 
 ## Layout
 
