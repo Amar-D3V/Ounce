@@ -10,8 +10,7 @@ struct OunceAddGameView: View {
     @State private var picking: Picker?
     @State private var showFPS = OunceSettings.showFPS
     @State private var hasKeys = OunceLibrary.shared.hasKeys
-    @State private var hasCertificate = OunceLibrary.shared.hasCertificate
-    @State private var importingCertificate = false
+    @State private var settingUpCertificate = false
 
     enum Picker: Identifiable { case game, keys; var id: Self { self } }
 
@@ -48,11 +47,9 @@ struct OunceAddGameView: View {
                 } header: { Text(L("add.keys")) } footer: { Text(L("add.keys.footer")) }
 
                 Section {
-                    // (its own file picker: a view takes one)
-                    statusRow(ok: hasCertificate, okText: L("add.certificate.ok"), missingText: L("add.certificate.missing"))
-                        .ounceCertificateImporter(isPresented: $importingCertificate) { hasCertificate = library.hasCertificate }
-                    if !hasCertificate {
-                        Button { importingCertificate = true } label: { Label(L("settings.certificate.import"), systemImage: "signature") }
+                    statusRow(ok: library.hasCertificate, okText: L("add.certificate.ok"), missingText: L("add.certificate.missing"))
+                    if !library.hasCertificate {
+                        Button { settingUpCertificate = true } label: { Label(L("certificate.setup.title"), systemImage: "signature") }
                     }
                 } header: { Text(L("add.certificate")) } footer: { Text(L("add.certificate.footer")) }
 
@@ -60,6 +57,7 @@ struct OunceAddGameView: View {
                     Toggle(L("add.fps"), isOn: $showFPS)
                 }
             }
+            .sheet(isPresented: $settingUpCertificate) { OunceCertificateSetupView() }
             .navigationTitle(L("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -138,16 +136,6 @@ private struct OunceCertificateImporter: ViewModifier {
     private func store() {
         defer { password = ""; data = nil }
         guard let data else { return }
-        guard let team = LCUtils.getCertTeamId(withKeyData: data, password: password) else {
-            error = L("settings.certificate.wrong"); return
-        }
-        guard team == LCSharedUtils.teamIdentifier() else {
-            error = L("settings.certificate.team %@ %@", team, LCSharedUtils.teamIdentifier() ?? "?"); return
-        }
-        LCUtils.appGroupUserDefault.set(data, forKey: "LCCertificateData")
-        LCUtils.appGroupUserDefault.set(password, forKey: "LCCertificatePassword")
-        LCUtils.appGroupUserDefault.set(NSDate.now, forKey: "LCCertificateUpdateDate")
-        UserDefaults.standard.set(LCSharedUtils.appGroupID(), forKey: "LCAppGroupID")
-        done()
+        if let e = OunceCertificates.store(data, password: password) { error = e } else { done() }
     }
 }

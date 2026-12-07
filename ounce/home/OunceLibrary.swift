@@ -10,6 +10,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
     @Published var builds: [OunceGameBuild] = []
     @Published var message: String?
     @Published var launching: String?
+    @Published var needsCertificate = false   // the home screen shows how to get one
 
     var model: SharedModel { DataManager.shared.model }
 
@@ -102,7 +103,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
 
     @MainActor
     func play(_ app: LCAppModel) async {
-        guard hasCertificate else { message = L("play.nocertificate"); return }
+        guard hasCertificate else { needsCertificate = true; return }
         launching = app.appInfo.bundleIdentifier()
         defer { launching = nil }
         do {

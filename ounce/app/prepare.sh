@@ -51,6 +51,11 @@ done
 plutil -replace UIFileSharingEnabled -bool YES "$P"
 # Its views are localized in its frameworks (LiveContainer's, with Ounce's home screen): they take the person's language
 plutil -replace CFBundleAllowMixedLocalizations -bool YES "$P"
+# Ounce's own URL scheme, after LiveContainer's (which says this is the primary LiveContainer): SideStore and AltStore
+# hand the signing certificate back through it (ounce/home/OunceCertificates.swift), and the stores it asks
+plutil -insert CFBundleURLTypes.1 -json '{"CFBundleURLName":"dev.ounce-nx.app.urlscheme","CFBundleURLSchemes":["ounce-nx"]}' "$P"
+plutil -insert LSApplicationQueriesSchemes.0 -string altstore-classic "$P"
+plutil -insert LSApplicationQueriesSchemes.0 -string altstore "$P"
 for k in UILaunchStoryboardName UILaunchImages UILaunchImageFile CFBundleIconUsesAutomaticDarkModeVariant; do plutil -remove "$k" "$P" 2>/dev/null || true; done
 plutil -replace UILaunchScreen -json '{}' "$P"
 ln -sfn "$L/work" "$HERE/LiveContainer"

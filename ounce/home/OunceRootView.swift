@@ -29,7 +29,15 @@ struct OunceRootView: View {
             }
         }
         .environmentObject(library)
-        .task { library.adopt(); library.runAutomation() }
+        .task {
+            library.adopt()
+            if !library.hasCertificate { _ = OunceCertificates.takeFromKeychain() }
+            library.runAutomation()
+        }
+        .onOpenURL { url in
+            // A store handing over its certificate (OunceCertificates.request)
+            if url.scheme?.lowercased() == "ounce-nx", let e = OunceCertificates.handle(url) { library.message = e }
+        }
     }
 }
 

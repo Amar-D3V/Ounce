@@ -27,6 +27,9 @@ struct OunceSettingsView: View {
                     status(hasCertificate, L("add.certificate.ok"), L("add.certificate.missing"))
                         .ounceCertificateImporter(isPresented: $importingCertificate) { hasCertificate = library.hasCertificate }
                     Button(hasCertificate ? L("settings.certificate.replace") : L("settings.certificate.import")) { importingCertificate = true }
+                    ForEach(OunceCertificates.stores) { store in
+                        Button(L("certificate.setup.store %@", store.name)) { OunceCertificates.request(from: store) }
+                    }
                 } header: { Text(L("add.certificate")) } footer: { Text(L("settings.certificate.footer")) }
 
                 Section {
@@ -112,6 +115,7 @@ struct OunceSettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { save(); dismiss() } } }
             .onAppear { storage = library.buildDataSize() }
+            .onReceive(library.objectWillChange) { DispatchQueue.main.async { hasCertificate = library.hasCertificate } }
             .onDisappear(perform: save)
         }
     }

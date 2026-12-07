@@ -85,6 +85,9 @@ struct OunceHomeView: View {
                         .padding(.horizontal, 32).padding(.top, 4)
                 }
                 Spacer(minLength: 8)
+                if !library.hasCertificate {
+                    certificateBanner.padding(.horizontal, 24).padding(.bottom, 16)
+                }
                 buttons
                 Spacer(minLength: 8)
                 footer
@@ -100,6 +103,7 @@ struct OunceHomeView: View {
             }
         }
         .sheet(item: $details) { app in OunceGameInfoView(app: app) }
+        .sheet(isPresented: $library.needsCertificate) { OunceCertificateSetupView() }
         .confirmationDialog(removing.map { L("game.remove.title %@", $0.appInfo.displayName() ?? "") } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
@@ -157,6 +161,23 @@ struct OunceHomeView: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { proxy.scrollTo(id, anchor: .center) }
             }
         }
+    }
+
+    private var certificateBanner: some View {
+        Button { library.needsCertificate = true } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "signature").font(.title3).foregroundStyle(OunceTheme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("home.certificate.title")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    Text(L("home.certificate.text")).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            .padding(14)
+            .background(OunceTheme.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(OuncePressStyle())
     }
 
     private var buttons: some View {
