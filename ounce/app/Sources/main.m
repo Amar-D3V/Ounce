@@ -173,10 +173,16 @@ static NSString *const kDynamic =
     if (!back) [self line:@"FAIL newLibraryWithData on it: %@", e];
     else {
         [self line:@"ok   newLibraryWithData: type %@, functions %@", back.type == MTLLibraryTypeDynamic ? @"dynamic" : @"executable", [back.functionNames componentsJoinedByString:@", "]];
-        id<MTLFunction> f = [back newFunctionWithName:@"probe_dyn_cs"];
-        id<MTLComputePipelineState> p = f ? [self.dev newComputePipelineStateWithFunction:f error:&e] : nil;
-        [self line:@"%@ compute pipeline straight from that library%@", p ? @"ok  " : @"FAIL", p ? @"" : [NSString stringWithFormat:@": %@", e]];
-        if (p) [self line:@"     %@", [self runCompute:p expect:3.0f add:0.0f]];
+        if (back.type == MTLLibraryTypeDynamic) {
+            // Metal aborts (MTLReportFailure in -[_MTLFunction initWithName:...]) when asked for a function of a
+            // dynamic library, so the serialized file cannot stand in for an executable shader library.
+            [self line:@"FAIL it loads as a dynamic library: no entry function can be made from it (Metal aborts)"];
+        } else {
+            id<MTLFunction> f = [back newFunctionWithName:@"probe_dyn_cs"];
+            id<MTLComputePipelineState> p = f ? [self.dev newComputePipelineStateWithFunction:f error:&e] : nil;
+            [self line:@"%@ compute pipeline straight from that library%@", p ? @"ok  " : @"FAIL", p ? @"" : [NSString stringWithFormat:@": %@", e]];
+            if (p) [self line:@"     %@", [self runCompute:p expect:3.0f add:0.0f]];
+        }
     }
     id<MTLDynamicLibrary> dyn2 = [self.dev newDynamicLibraryWithURL:url error:&e];
     [self line:@"%@ newDynamicLibraryWithURL%@", dyn2 ? @"ok  " : @"FAIL", dyn2 ? @"" : [NSString stringWithFormat:@": %@", e]];
@@ -261,7 +267,7 @@ static NSString *const kDynamic =
     [self sourceCompile];
     [self deviceMetallib];
     [self binaryArchive];
-    [self line:@"\nDone. The report is in Files: On My iPhone / Ounce ShaderTest / shader_test.txt"];
+    [self line:@"\nDone. The report is in Files: On My iPhone / Ounce / shader_test.txt"];
 }
 @end
 
@@ -295,6 +301,13 @@ static NSString *const kDynamic =
     [NSLayoutConstraint activateConstraints:@[[v.topAnchor constraintEqualToAnchor:g.topAnchor constant:8], [v.bottomAnchor constraintEqualToAnchor:g.bottomAnchor],
         [v.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:12], [v.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-12]]];
     self.text.text = @"Tap Run. Then close the app completely, open it again and tap Run once more: the second run shows whether the shader cache survives.";
+}
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    // `--ounce-autorun` (xcrun devicectl device process launch ... --ounce-autorun): run the test at once, so it can
+    // be driven from the Mac without touching the phone.
+    static BOOL once;
+    if (!once && [NSProcessInfo.processInfo.arguments containsObject:@"--ounce-autorun"]) { once = YES; [self run]; }
 }
 - (void)run { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.test runAll]; }); }
 - (void)pick {
