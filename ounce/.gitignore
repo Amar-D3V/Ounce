@@ -1,2 +1,2 @@
-# StikJIT.xcframework and libidevice_ffi.a, built by ios/JIT/espressu/ci/build-stikjit.sh
-ios/JIT/espressu/dependencies/
+# StikJIT.xcframework and libidevice_ffi.a, built by ios/JIT/enabler/ci/build-stikjit.sh
+ios/JIT/enabler/dependencies/

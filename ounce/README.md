@@ -17,7 +17,7 @@ Ounce never edits a file that comes from nxnative. That keeps every update a con
 | Path | Contents |
 |---|---|
 | `ounce/tools/` | upstream sync and the zero-touch check |
-| `ounce/ios/JIT/` | the JIT enabler, taken from EspressU |
+| `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
 | `ounce/bridge/` | the Rust bridge (planned) |
 | `ounce/app/` | the Ounce iOS app (planned) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
