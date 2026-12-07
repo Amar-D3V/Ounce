@@ -29,8 +29,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/tools/` | upstream sync and the zero-touch check |
 | `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
 | `ounce/bridge/` | the Rust bridge: plutil, codesign and xcrun so far (see its README) |
-| `ounce/spikes/metal_probe/` | test app: can the iPhone compile the game shaders itself, and how fast (`build_ipa.sh`) |
-| `ounce/app/` | the Ounce iOS app (planned) |
+| `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`); for now it holds the shader test. `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
 ## Bridge: Xcode tools and their replacements on iOS

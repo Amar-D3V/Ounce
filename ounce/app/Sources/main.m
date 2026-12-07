@@ -1,4 +1,4 @@
-// Ounce Metal probe: answers, on the iPhone itself, whether the game shaders can be compiled there without Xcode's
+// Ounce, first part: the shader test. It answers, on the iPhone itself, whether the game shaders can be compiled there without Xcode's
 // metal / metallib tools, and how fast.
 //   1. Compiling MSL source with the device's own compiler (newLibraryWithSource) and making pipelines from it:
 //      time per shader, first run against a second run (the system's shader cache).
@@ -6,7 +6,7 @@
 //      way nxnative's host loads its libraries (newLibraryWithData) and as a dynamic library.
 //   3. Binary archives made on the device: serialized, reloaded, and a pipeline made from them with no compile.
 //   4. Optionally a folder of real translated shaders (.metal) picked in Files: each compiled, with failures listed.
-// The report is shown, saved as Documents/metal_probe.txt (visible in Files) and can be shared.
+// The report is shown, saved as Documents/shader_test.txt (visible in Files) and can be shared.
 
 #import <UIKit/UIKit.h>
 #import <Metal/Metal.h>
@@ -63,13 +63,13 @@ static NSString *const kDynamic =
      "float probe_scale(float x) { return x * 2.0 + 1.0; }\n"
      "kernel void probe_dyn_cs(device float *o [[buffer(0)]], uint i [[thread_position_in_grid]]) { o[i] = float(i) * 3.0; }\n";
 
-@interface Probe : NSObject
+@interface ShaderTest : NSObject
 @property (nonatomic, strong) id<MTLDevice> dev;
 @property (nonatomic, strong) NSMutableString *log;
 @property (nonatomic, copy) void (^onLine)(NSString *);
 @end
 
-@implementation Probe
+@implementation ShaderTest
 
 - (instancetype)init {
     if ((self = [super init])) { _dev = MTLCreateSystemDefaultDevice(); _log = [NSMutableString new]; }
@@ -81,7 +81,7 @@ static NSString *const kDynamic =
     NSString *s = [[NSString alloc] initWithFormat:fmt arguments:ap];
     va_end(ap);
     [self.log appendFormat:@"%@\n", s];
-    [self.log writeToFile:docs(@"metal_probe.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [self.log writeToFile:docs(@"shader_test.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
     if (self.onLine) self.onLine(s);
 }
 
@@ -96,7 +96,7 @@ static NSString *const kDynamic =
     struct utsname u; uname(&u);
     NSInteger runs = [NSUserDefaults.standardUserDefaults integerForKey:@"runs"] + 1;
     [NSUserDefaults.standardUserDefaults setInteger:runs forKey:@"runs"];
-    [self line:@"Ounce Metal probe, run %ld", (long)runs];
+    [self line:@"Ounce shader test, run %ld", (long)runs];
     [self line:@"Device %s, %@ %@, GPU %@", u.machine, UIDevice.currentDevice.systemName, UIDevice.currentDevice.systemVersion, self.dev.name];
     [self line:@"Apple GPU families: 7 %d, 8 %d, 9 %d; dynamic libraries supported: %d",
         [self.dev supportsFamily:MTLGPUFamilyApple7], [self.dev supportsFamily:MTLGPUFamilyApple8],
@@ -156,12 +156,12 @@ static NSString *const kDynamic =
     NSError *e = nil;
     MTLCompileOptions *o = [MTLCompileOptions new];
     o.libraryType = MTLLibraryTypeDynamic;
-    o.installName = @"@executable_path/probe_dyn.metallib";
+    o.installName = @"@executable_path/test_dyn.metallib";
     id<MTLLibrary> lib = [self.dev newLibraryWithSource:kDynamic options:o error:&e];
     if (!lib) { [self line:@"FAIL dynamic library source: %@", e]; return; }
     id<MTLDynamicLibrary> dyn = [self.dev newDynamicLibrary:lib error:&e];
     if (!dyn) { [self line:@"FAIL newDynamicLibrary: %@", e]; return; }
-    NSURL *url = [NSURL fileURLWithPath:docs(@"probe_dyn.metallib")];
+    NSURL *url = [NSURL fileURLWithPath:docs(@"test_dyn.metallib")];
     [NSFileManager.defaultManager removeItemAtURL:url error:nil];
     if (![dyn serializeToURL:url error:&e]) { [self line:@"FAIL serializeToURL: %@", e]; return; }
     NSData *bytes = [NSData dataWithContentsOfURL:url];
@@ -216,7 +216,7 @@ static NSString *const kDynamic =
     MTLBinaryArchiveDescriptor *ad = [MTLBinaryArchiveDescriptor new];
     id<MTLBinaryArchive> ar = [self.dev newBinaryArchiveWithDescriptor:ad error:&e];
     if (!ar || ![ar addRenderPipelineFunctionsWithDescriptor:d error:&e]) { [self line:@"FAIL adding a pipeline: %@", e]; return; }
-    NSURL *url = [NSURL fileURLWithPath:docs(@"probe_archive.bin")];
+    NSURL *url = [NSURL fileURLWithPath:docs(@"test_archive.bin")];
     [NSFileManager.defaultManager removeItemAtURL:url error:nil];
     if (![ar serializeToURL:url error:&e]) { [self line:@"FAIL serialize: %@", e]; return; }
     ad.url = url;
@@ -261,22 +261,22 @@ static NSString *const kDynamic =
     [self sourceCompile];
     [self deviceMetallib];
     [self binaryArchive];
-    [self line:@"\nDone. The report is in Files: On My iPhone / Ounce Probe / metal_probe.txt"];
+    [self line:@"\nDone. The report is in Files: On My iPhone / Ounce ShaderTest / shader_test.txt"];
 }
 @end
 
 @interface VC : UIViewController <UIDocumentPickerDelegate>
 @property (nonatomic, strong) UITextView *text;
-@property (nonatomic, strong) Probe *probe;
+@property (nonatomic, strong) ShaderTest *test;
 @end
 
 @implementation VC
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = UIColor.systemBackgroundColor;
-    self.probe = [Probe new];
+    self.test = [ShaderTest new];
     __weak VC *w = self;
-    self.probe.onLine = ^(NSString *s) { dispatch_async(dispatch_get_main_queue(), ^{ w.text.text = w.probe.log; }); };
+    self.test.onLine = ^(NSString *s) { dispatch_async(dispatch_get_main_queue(), ^{ w.text.text = w.test.log; }); };
     UIButton *(^button)(NSString *, SEL) = ^(NSString *t, SEL a) {
         UIButton *b = [UIButton buttonWithConfiguration:UIButtonConfiguration.filledButtonConfiguration primaryAction:nil];
         [b setTitle:t forState:UIControlStateNormal];
@@ -296,7 +296,7 @@ static NSString *const kDynamic =
         [v.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:12], [v.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-12]]];
     self.text.text = @"Tap Run. Then close the app completely, open it again and tap Run once more: the second run shows whether the shader cache survives.";
 }
-- (void)run { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.probe runAll]; }); }
+- (void)run { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.test runAll]; }); }
 - (void)pick {
     UIDocumentPickerViewController *p = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeFolder]];
     p.delegate = self;
@@ -304,10 +304,10 @@ static NSString *const kDynamic =
 }
 - (void)documentPicker:(UIDocumentPickerViewController *)c didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
     NSURL *u = urls.firstObject;
-    if (u) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.probe compileFolder:u]; });
+    if (u) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.test compileFolder:u]; });
 }
 - (void)share {
-    NSURL *u = [NSURL fileURLWithPath:docs(@"metal_probe.txt")];
+    NSURL *u = [NSURL fileURLWithPath:docs(@"shader_test.txt")];
     UIActivityViewController *a = [[UIActivityViewController alloc] initWithActivityItems:@[u] applicationActivities:nil];
     a.popoverPresentationController.sourceView = self.view;
     [self presentViewController:a animated:YES completion:nil];
