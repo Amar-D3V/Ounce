@@ -23,3 +23,18 @@ targets:
         CLANG_ENABLE_OBJC_ARC: YES
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  Ounce:
+    build:
+      targets:
+        Ounce: all
+    run:
+      config: Debug
+      debugEnabled: true
+      # Metal API validation slows down every pipeline the shader test times; frame capture stays available.
+      enableGPUValidationMode: disabled
+      enableGPUFrameCaptureMode: metal
+    profile:
+      config: Release
+    archive:
+      config: Release
