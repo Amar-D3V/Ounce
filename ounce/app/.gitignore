@@ -5,3 +5,4 @@ Local.xcconfig
 Python.xcframework
 Frameworks/OunceBridge.framework
 Frameworks/OunceTools.framework
+Frameworks/OunceSpirvCross.framework

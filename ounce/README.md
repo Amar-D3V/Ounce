@@ -30,7 +30,9 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
 | `ounce/bridge/` | the Rust bridge: plutil, codesign, xcrun, metal and metallib so far (see its README) |
 | `ounce/runtime/` | code linked into the game's executable: compiles the bridge's shader source containers on the device (see its README) |
-| `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`); for now it holds the shader test. `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
+| `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`); for now it holds the device tests and a game build (`--ounce-build`). `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
+| `ounce/python/` | the embedded Python, and the game build on the iPhone (`ounce_build.py`, `ounce_ipa.py`; see its README) |
+| `ounce/dotnet/`, `ounce/spirv_cross/` | nx_extract, dmsh_xlate and spirv-cross as libraries for iOS |
 | `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
@@ -40,15 +42,16 @@ iOS apps cannot start processes, so every tool runs as a library inside the app.
 
 | nxnative calls | On iOS |
 |---|---|
-| `bash` | `brush` (bash-compatible shell in Rust) |
-| `python3` | embedded CPython 3.13 with Capstone |
+| `bash dm/ios/tools/build_ipa.sh` | `ounce/python/app/ounce_ipa.py`: the prebuilt host plus the game (the script's other `bash` uses are not on the build's path) |
+| `python3` | embedded CPython 3.15 with Capstone; a Python command runs in the same interpreter, worker processes as threads |
 | `clang`, `ld` (embedded game code) | none needed: `ounce-embed` writes the game code as a data-only framework (the loader reads it through `dm_set_game_image_header`) |
 | `clang`, `make`, `xcodegen`, `xcodebuild` (the host) | none on the iPhone: the host has no game data, so it is built ahead of time as a framework per game profile (GitHub Actions) |
 | `xcrun metal`, `metallib` | the device's own Metal compiler |
 | `codesign` | `apple-codesign` (ad hoc, with entitlements) |
 | `plutil`, `zip`, `zstd` | the `plist`, `zip` and `zstd` crates |
-| `actool` | not needed (the icon is a PNG in `CFBundleIcons`) |
-| `nx_extract`, `dmsh_xlate` | the same C# sources, NativeAOT for iOS |
+| `actool`, `sips` | not needed: the icon is PNG files in `CFBundleIcons`, scaled by the bridge's `sips` |
+| `nx_extract`, `dmsh_xlate` | the same C# sources, NativeAOT for iOS (`ounce/dotnet`) |
+| `spirv-cross` | the same pinned SPIRV-Cross, built as a library for iOS (`ounce/spirv_cross`) |
 
 ## Languages
 

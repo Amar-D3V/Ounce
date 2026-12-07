@@ -6,6 +6,7 @@
 #                                    with ctypes (OUNCE_BRIDGE_LIB, set by the app)
 #   <build>/OunceTools.framework     nxnative's nx_extract and dmsh_xlate (C#) as one library (ounce/dotnet/build_ios.sh),
 #                                    which the bridge opens for them (OUNCE_DOTNET_LIB)
+#   <build>/OunceSpirvCross.framework  SPIRV-Cross's command-line tool at nxnative's pinned commit (ounce/spirv_cross)
 #   <build>/cargo                    the bridge's Rust build folder
 # Writes Generated/Paths.xcconfig (OUNCE_PYTHON, OUNCE_BRIDGE_FRAMEWORK) and the links Python.xcframework and
 # Frameworks/OunceBridge.framework, all ignored by git. Run it again after changing the bridge.
@@ -27,12 +28,14 @@ cp "$B/cargo/aarch64-apple-ios/release/libounce_bridge.dylib" "$F/OunceBridge"
 install_name_tool -id @rpath/OunceBridge.framework/OunceBridge "$F/OunceBridge"
 sed -e 's/@NAME@/OunceBridge/g' "$HERE/framework-Info.plist.in" > "$F/Info.plist"
 
-# nx_extract and dmsh_xlate (ounce/dotnet)
+# nx_extract and dmsh_xlate (ounce/dotnet), spirv-cross (ounce/spirv_cross)
 "$HERE/../dotnet/build_ios.sh" "$B"
+"$HERE/../spirv_cross/build.sh" "$B" ios
 
 mkdir -p "$HERE/Generated" "$HERE/Frameworks"
 ln -sfn "$B/python/Python.xcframework" "$HERE/Python.xcframework"
 ln -sfn "$F" "$HERE/Frameworks/OunceBridge.framework"
 ln -sfn "$B/OunceTools.framework" "$HERE/Frameworks/OunceTools.framework"
+ln -sfn "$B/OunceSpirvCross.framework" "$HERE/Frameworks/OunceSpirvCross.framework"
 printf 'OUNCE_PYTHON = %s\n' "$B/python" > "$HERE/Generated/Paths.xcconfig"
 echo "prepared: $B"

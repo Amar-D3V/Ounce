@@ -42,8 +42,17 @@ static BOOL start(NSString **err) {
     // The bridge, for ounce_bridge.py; a temporary folder Python and nxnative may write to
     setenv("OUNCE_BRIDGE_LIB", bundle_path(@"Frameworks/OunceBridge.framework/OunceBridge").fileSystemRepresentation, 1);
     setenv("OUNCE_DOTNET_LIB", bundle_path(@"Frameworks/OunceTools.framework/OunceTools").fileSystemRepresentation, 1);
+    setenv("OUNCE_SPIRV_CROSS_LIB", bundle_path(@"Frameworks/OunceSpirvCross.framework/OunceSpirvCross").fileSystemRepresentation, 1);
     setenv("TMPDIR", NSTemporaryDirectory().fileSystemRepresentation, 1);
     setenv("HOME", NSHomeDirectory().fileSystemRepresentation, 1);
+    // nxnative's tree in the bundle, which ounce_build.py copies to Application Support to write into; the hosts the
+    // games' apps are made from (Documents/Hosts/<title ID>/DmIOS.app, ounce_ipa.py)
+    setenv("OUNCE_NXNATIVE_BUNDLE", bundle_path(@"nxnative").fileSystemRepresentation, 0);
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    [NSFileManager.defaultManager createDirectoryAtPath:support withIntermediateDirectories:YES attributes:nil error:nil];
+    setenv("OUNCE_APP_SUPPORT", support.fileSystemRepresentation, 0);
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    setenv("OUNCE_HOSTS", [documents stringByAppendingPathComponent:@"Hosts"].fileSystemRepresentation, 0);
     if (PyImport_AppendInittab("_ounce_app", init_app_module) < 0) { if (err) *err = @"PyImport_AppendInittab failed"; return NO; }
 
     PyPreConfig pre;

@@ -1,5 +1,5 @@
 // The C entry point of OunceTools: runs nx_extract or dmsh_xlate in-process, as their executables would run, for the Ounce tool bridge (ounce/bridge, applet
-// "dotnet"). A run gets the command's working directory and environment, its standard output and error are collected and handed back, and the tool's static state
+// "libtool"). A run gets the command's working directory and environment, its standard output and error are collected and handed back, and the tool's static state
 // is put back as it was before the first run, so runs follow one another in one process. Runs are serialized: the working directory, the environment and the
 // console are the process's.
 using System;

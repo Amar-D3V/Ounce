@@ -12,6 +12,8 @@ the bridge's tools against Xcode's. The library is found through OUNCE_BRIDGE_LI
 """
 import ctypes, io, os, subprocess, sys, threading
 
+import ounce_inprocess
+
 __all__ = ['run', 'provides', 'install', 'BridgePopen']
 
 
@@ -89,6 +91,18 @@ def _argv(args, shell):
     return [os.fsdecode(a) for a in args]
 
 
+# Commands Ounce runs with its own Python code in place of nxnative's shell scripts: the script's path (from the
+# repository's root) → the module that replaces it (run like `python -m module <the script's arguments>`).
+SCRIPT_STANDINS = {'dm/ios/tools/build_ipa.sh': 'ounce_ipa'}
+
+
+def _standin(argv):
+    """The module that runs this shell script command in Ounce's place, or None."""
+    if len(argv) < 2 or os.path.basename(argv[0]) not in ('bash', 'sh'): return None
+    script = argv[1].replace(os.sep, '/')
+    return next((m for s, m in SCRIPT_STANDINS.items() if script.endswith('/' + s)), None)
+
+
 def _wants_bridge(args, shell=False):
     if _ON_IOS: return True
     if os.environ.get('OUNCE_BRIDGE') != '1' or shell: return False
@@ -116,7 +130,8 @@ class BridgePopen(_RealPopen):
         self._argv = _argv(args, shell)
         if executable: self._argv[0] = os.fsdecode(executable)
         if not self._argv: raise ValueError('empty command')
-        if _ON_IOS and not provides(self._argv[0]):
+        self._python = _ON_IOS and (ounce_inprocess.is_python(self._argv[0]) or _standin(self._argv) is not None)
+        if _ON_IOS and not self._python and not provides(self._argv[0]):
             raise FileNotFoundError(2, f'No such file or directory (not provided by the Ounce bridge): {self._argv[0]!r}', self._argv[0])
         self._cwd = os.fspath(cwd) if cwd is not None else os.getcwd()
         self._env = dict(env) if env is not None else dict(os.environ)
@@ -157,14 +172,21 @@ class BridgePopen(_RealPopen):
 
     def _execute(self, input=None):
         if self.returncode is not None: return
-        code, out, err = run(self._argv, self._cwd, self._env, self._stdin_bytes(input))
+        if self._python:   # Python started as a new process, or a shell script Ounce runs in Python: in this interpreter
+            m = _standin(self._argv)
+            argv = [sys.executable, '-m', m, *self._argv[2:]] if m else self._argv
+            code, out, err = ounce_inprocess.run_python(argv, self._cwd, self._env, self._stdin_bytes(input))
+        else:
+            code, out, err = run(self._argv, self._cwd, self._env, self._stdin_bytes(input))
         so, se = self._dest
         if se == subprocess.STDOUT:
             out, err, se = out + err, b'', subprocess.DEVNULL
         for data, dest, std, fd in ((out, so, sys.stdout, 1), (err, se, sys.stderr, 2)):
-            if dest is None:   # inherited: the caller's own stdout / stderr
-                std.flush()
-                if data: os.write(fd, data)
+            if dest is None:   # inherited: the caller's own stdout / stderr (sys.stdout may be the Ounce app's stream, not fd 1)
+                if data:
+                    buf = getattr(std, 'buffer', None)
+                    if buf is not None: std.flush(); buf.write(data); buf.flush()
+                    else: std.write(data.decode('utf-8', 'replace')); std.flush()
             else:
                 self._send(data, dest)
         self._out = (out if so == subprocess.PIPE else None, err if se == subprocess.PIPE else None)
@@ -201,3 +223,18 @@ class BridgePopen(_RealPopen):
 def install():
     """Make subprocess (and modules that use it, such as nxnative's proc_group) run bridge commands in-process."""
     subprocess.Popen = BridgePopen
+    if _ON_IOS: _install_which()
+
+
+def _install_which():
+    """shutil.which for a tool file nxnative keeps for the Mac (dm/gfx/tools/spirv_cross_bin/spirv-cross): iOS does not
+    let an app execute a file it wrote, so the real which finds none; the bridge runs that tool by its name."""
+    import shutil
+    real = shutil.which
+
+    def which(cmd, mode=os.F_OK | os.X_OK, path=None):
+        found = real(cmd, mode, path)
+        if found is None and os.path.dirname(os.fspath(cmd)) and os.path.isfile(cmd) and provides(os.path.basename(os.fspath(cmd))):
+            return os.fspath(cmd)
+        return found
+    shutil.which = which

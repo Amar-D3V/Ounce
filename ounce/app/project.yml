@@ -32,6 +32,11 @@ targets:
         embed: true
         link: false
         codeSign: true
+      # spirv-cross (ounce/spirv_cross), opened by the bridge (OUNCE_SPIRV_CROSS_LIB)
+      - framework: Frameworks/OunceSpirvCross.framework
+        embed: true
+        link: false
+        codeSign: true
     postBuildScripts:
       # The standard library, nxnative's packages and scripts into the bundle (ounce/python/install_in_app.sh)
       - name: Install Python

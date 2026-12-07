@@ -46,7 +46,9 @@ jobs:
       - name: Tools
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
-        run: command -v xcodegen || brew install xcodegen
+        run: |
+          command -v xcodegen || brew install xcodegen
+          python3 -c 'import fontTools' 2> /dev/null || python3 -m pip install --user --break-system-packages fonttools   # the shared fonts (make_shared_fonts.py)
       - name: Build the host
         run: ounce/host/build_host.sh "${{ matrix.game }}" "$RUNNER_TEMP/out"
       - name: Pack

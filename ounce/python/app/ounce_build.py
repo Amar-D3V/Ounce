@@ -1,0 +1,95 @@
+"""Builds a game's IPA on the iPhone with nxnative's own build script (scripts/build_ipa_from_nsp.py), in the Ounce app.
+
+Usage: ounce_build <the arguments of build_ipa_from_nsp.py>   (python -m ounce_build ... on a Mac, with OUNCE_ON_IOS=1)
+
+nxnative's script runs unchanged; what an iOS app lacks is supplied around it:
+- every command it starts goes to the tool bridge (sitecustomize.py, ounce_bridge.py): Xcode's tools, nx_extract,
+  dmsh_xlate and spirv-cross in-process, Python scripts in this interpreter (ounce_inprocess.py), and its app build,
+  dm/ios/tools/build_ipa.sh, to ounce_ipa.py, which finishes a prebuilt host instead of compiling one;
+- the checks for tools only a Mac has (Xcode, xcodegen, make, zstd, glslang) are left out, and so is the Rosetta check;
+- the environment holds what those tools would answer (the iOS SDK's version for xcrun) and keeps the work in this
+  process (DMSH_PROCS=0: shader workers as threads; DM_REWRITE_J=1: the rewriter's scans in this thread);
+  DM_ALLOW_OTHER_METAL=1, since the Metal compiler is the device's own (ounce/runtime compiles the shader sources).
+OUNCE_NXNATIVE names the nxnative tree to run (a writable copy: the build writes into it). In the app it is unset and
+the bundle's tree (OUNCE_NXNATIVE_BUNDLE, read-only) is copied to Application Support once per app build, with the Mac
+tools nxnative fingerprints by their bytes unpacked into it (install_in_app.sh packs them as nxnative-tools/*.gz);
+without either, the tree that holds the scripts/ this module finds on sys.path.
+"""
+import gzip, os, shutil, sys
+from pathlib import Path
+
+IOS_SDK_VERSION = '26.0'   # nxnative's iOS deployment target (dm/ios/project.yml): what xcrun --show-sdk-version answers
+
+
+def working_copy(bundle):
+    """The writable copy of the bundle's nxnative tree, made again when the app carries another one"""
+    base = Path(os.environ.get('OUNCE_APP_SUPPORT') or Path.home() / 'Library/Application Support') / 'nxnative'
+    stamp = (bundle / '.ounce-stamp').read_text().strip() if (bundle / '.ounce-stamp').is_file() else ''
+    if stamp and (base / '.ounce-stamp').is_file() and (base / '.ounce-stamp').read_text().strip() == stamp:
+        return base
+    print(f'nxnative: copying the app\'s scripts to {base}', flush=True)
+    tmp = base.with_name('nxnative.new')
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(bundle, tmp, ignore=shutil.ignore_patterns('.ounce-stamp'))
+    tools = bundle.parent / 'nxnative-tools'
+    for gz in tools.rglob('*.gz') if tools.is_dir() else ():
+        dst = tmp / gz.relative_to(tools).with_suffix('')
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with gzip.open(gz) as i, open(dst, 'wb') as o: shutil.copyfileobj(i, o)
+        dst.chmod(0o755)
+    (tmp / '.ounce-stamp').write_text(stamp + '\n')   # last: a copy that was cut short is made again
+    shutil.rmtree(base, ignore_errors=True)
+    tmp.rename(base)
+    return base
+
+
+def nxnative_root():
+    r = os.environ.get('OUNCE_NXNATIVE')
+    if r: return Path(r)
+    b = os.environ.get('OUNCE_NXNATIVE_BUNDLE')
+    if b and Path(b).is_dir():
+        root = working_copy(Path(b))
+        os.environ['OUNCE_NXNATIVE'] = str(root)
+        return root
+    for p in sys.path:
+        if p and (Path(p) / 'scripts/build_ipa_from_nsp.py').is_file(): return Path(p)
+    sys.exit('[RED] OUNCE_NXNATIVE is not set (the nxnative tree to build with)')
+
+
+def environment():
+    for k, v in {'DMSH_PROCS': '0', 'DM_REWRITE_J': '1', 'DM_ALLOW_OTHER_METAL': '1',
+                 'OUNCE_SDK_IPHONEOS_VERSION': IOS_SDK_VERSION, 'OUNCE_SDK_IPHONEOS_BUILD_VERSION': 'ounce',
+                 'OUNCE_SDK_IPHONEOS_PATH': '/ounce/sdk/iphoneos', 'OUNCE_SDK_MACOSX_VERSION': IOS_SDK_VERSION,
+                 'OUNCE_SDK_MACOSX_PATH': '/ounce/sdk/macosx', 'OUNCE_SDK_MACOSX_BUILD_VERSION': 'ounce'}.items():
+        os.environ.setdefault(k, v)
+
+
+def patch(b):
+    real_prereqs = b.check_prereqs
+
+    def check_prereqs(env, xlate, mac=False):
+        """nxnative's check without the Mac's tools: Python's modules, Capstone 5, the Metal compiler and the translator"""
+        if mac: raise b.BuildError('a Mac build is not possible on the iPhone')
+        missing = [m for m in ('lz4.block', 'capstone', 'fontTools', 'zbic') if not b._importable(m)] + ([] if b._importable('compression.zstd') or b._importable('backports.zstd') else ['backports.zstd'])
+        if missing: raise b.BuildError(f'the app\'s Python is missing modules: {", ".join(missing)}')
+        b.check_capstone()
+        mtl = b.subprocess.run(['xcrun', '-sdk', 'iphoneos', 'metal', '--version'], capture_output=True, text=True, env=env)
+        if mtl.returncode: raise b.BuildError(f'the bridge\'s Metal tool does not run: {mtl.stderr.strip()}')
+        if not xlate.exists(): raise b.BuildError(f'the shader translator\'s file is missing (its fingerprint is read from it): {xlate}')
+        b.check_translator(xlate, env)
+    check_prereqs.__wrapped__ = real_prereqs
+    b.check_prereqs = check_prereqs
+    b.check_native_python = lambda: None   # Rosetta: not on an iPhone
+
+
+def main(argv):
+    root = nxnative_root()
+    environment()
+    sys.path.insert(0, str(root / 'scripts'))
+    import build_ipa_from_nsp as b
+    patch(b)
+    return b.cli(argv)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

@@ -31,6 +31,20 @@ mkdir -p "$APP/nxnative"
     | rsync -a --from0 --files-from=- ./ "$APP/nxnative/")
 # Mach-O files nxnative keeps for the Mac would make the app's signature check fail on the iPhone
 find "$APP/nxnative" -type f -perm +111 -exec sh -c 'for f; do case $(head -c 4 "$f" | od -An -tx1 | tr -d " ") in cffaedfe|cafebabe|cefaedfe) rm "$f";; esac; done' sh {} +
+# The Mac tools themselves, compressed (not Mach-O, so not signed): the app runs them in-process (OunceTools,
+# OunceSpirvCross), but nxnative fingerprints them by their bytes (tool_lock.py), so ounce_build.py unpacks them into
+# its working copy of nxnative. The rest of their folders comes along as it is.
+rm -rf "$APP/nxnative-tools"
+for t in dm/tools/nx_extract_bin/nx_extract dm/gfx/tools/dmsh_xlate_bin/dmsh_xlate dm/gfx/tools/spirv_cross_bin/spirv-cross; do
+    mkdir -p "$APP/nxnative-tools/$(dirname "$t")"
+    gzip -9 -n -c "$REPO/$t" > "$APP/nxnative-tools/$t.gz"
+done
+(cd "$REPO" && git ls-files -z -- dm/tools/nx_extract_bin dm/gfx/tools/dmsh_xlate_bin dm/gfx/tools/spirv_cross_bin \
+    ':!:dm/tools/nx_extract_bin/nx_extract' ':!:dm/gfx/tools/dmsh_xlate_bin/dmsh_xlate' ':!:dm/gfx/tools/spirv_cross_bin/spirv-cross' \
+    | rsync -a --from0 --files-from=- ./ "$APP/nxnative/")
+# The commit the scripts come from (the app's DMCommit), and a stamp that tells ounce_build.py its working copy is current
+(cd "$REPO" && git rev-parse --short=12 HEAD) > "$APP/nxnative/.nxnative-commit"
+(cd "$REPO" && { git rev-parse HEAD; git status --porcelain --untracked-files=no -- scripts dm | git hash-object --stdin; date +%s; }) | shasum | cut -c1-16 > "$APP/nxnative/.ounce-stamp"
 
 # The standard library and the extension modules as frameworks (Python's helper expects the framework in PROJECT_DIR)
 [ -e "$PROJECT_DIR/Python.xcframework" ] || ln -s "$OUNCE_PYTHON/Python.xcframework" "$PROJECT_DIR/Python.xcframework"

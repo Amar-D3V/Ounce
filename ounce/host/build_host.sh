@@ -33,4 +33,7 @@ xcodebuild -project DmIOS.xcodeproj -scheme DmIOS -configuration Release -destin
   SYMROOT="$DD/Build/Products" OBJROOT="$DD/Build/Intermediates.noindex" build > "$W/build.log" 2>&1 \
   || { tail -30 "$W/build.log" >&2; exit 1; }
 rm -rf "$OUT/DmIOS.app"; cp -R "$DD/Build/Products/Release-iphoneos/DmIOS.app" "$OUT/"
+# The stand-ins for the console's shared fonts, the same for every game: cut from macOS's Arial Unicode, which an iPhone
+# does not have, so they are made here and finished apps take them from the host (ounce_ipa.py)
+"$PY" "$DM/tools/make_shared_fonts.py" "$OUT/DmIOS.app/dm/font" "${STD_FONT:-/System/Library/Fonts/Supplemental/Arial Unicode.ttf}" > /dev/null
 echo "$OUT/DmIOS.app"

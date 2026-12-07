@@ -17,6 +17,7 @@ path = "src/main.rs"
 [dependencies]
 apple-codesign = { version = "0.29.0", default-features = false }
 plist = "1.10.5"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 
 [profile.release]
 lto = "thin"

@@ -348,7 +348,49 @@ static NSString *const kDynamic =
     [self line:@"%@ self-check exit code %d (%.0f ms in all)", code ? @"FAIL" : @"ok  ", code, now_ms() - t0];
 }
 
+// 8. A game's build with nxnative's own script, run on this device (ounce/python/app/ounce_build.py):
+// `--ounce-build <build_ipa_from_nsp.py's arguments>`, where an argument that starts with Documents/ names a path in
+// the app's Documents folder. The output goes to the screen and to Documents/build.txt; the screen stays on meanwhile
+// (a locked phone suspends the app).
+- (void)build:(NSArray<NSString *> *)raw {
+    NSString *documents = docs(@"");
+    NSMutableArray<NSString *> *args = [NSMutableArray array];
+    for (NSString *a in raw) {
+        if (![a hasPrefix:@"Documents/"]) { [args addObject:a]; continue; }
+        NSString *p = [documents stringByAppendingString:[a substringFromIndex:9]];   // keeps a trailing /: an output folder, made here
+        if ([p hasSuffix:@"/"]) [NSFileManager.defaultManager createDirectoryAtPath:p withIntermediateDirectories:YES attributes:nil error:nil];
+        [args addObject:p];
+    }
+    NSString *path = docs(@"build.txt");
+    [NSFileManager.defaultManager createFileAtPath:path contents:nil attributes:nil];
+    NSFileHandle *f = [NSFileHandle fileHandleForWritingAtPath:path];
+    dispatch_sync(dispatch_get_main_queue(), ^{ UIApplication.sharedApplication.idleTimerDisabled = YES; });
+    double t0 = now_ms();
+    NSMutableString *pending = [NSMutableString string];
+    void (^out)(NSString *) = ^(NSString *s) {
+        [f writeData:[s dataUsingEncoding:NSUTF8StringEncoding]];
+        [pending appendString:s];
+        NSRange r;
+        while ((r = [pending rangeOfString:@"\n"]).location != NSNotFound) {
+            NSString *l = [pending substringToIndex:r.location];
+            [pending deleteCharactersInRange:NSMakeRange(0, r.location + 1)];
+            [self.log appendFormat:@"%@\n", l];
+            if (self.log.length > 200000) [self.log deleteCharactersInRange:NSMakeRange(0, self.log.length - 150000)];
+            if (self.onLine) self.onLine(l);
+        }
+    };
+    out([NSString stringWithFormat:@"[8] Build on this device: ounce_build %@\n", [args componentsJoinedByString:@" "]]);
+    int code = ounce_python_run_module(@"ounce_build", args, out);
+    if (pending.length) out(@"\n");
+    out([NSString stringWithFormat:@"%@ build exit code %d (%.0f s)\n", code ? @"FAIL" : @"ok  ", code, (now_ms() - t0) / 1000]);
+    [f closeFile];
+    dispatch_async(dispatch_get_main_queue(), ^{ UIApplication.sharedApplication.idleTimerDisabled = NO; });
+}
+
 - (void)runAll {
+    NSArray<NSString *> *argv = NSProcessInfo.processInfo.arguments;
+    NSUInteger b = [argv indexOfObject:@"--ounce-build"];
+    if (b != NSNotFound) { [self build:[argv subarrayWithRange:NSMakeRange(b + 1, argv.count - b - 1)]]; return; }
     [self header];
     // `--ounce-python`: only the Python step (the others take a while)
     if ([NSProcessInfo.processInfo.arguments containsObject:@"--ounce-python"]) {
@@ -402,7 +444,8 @@ static NSString *const kDynamic =
     // `--ounce-autorun` (xcrun devicectl device process launch ... --ounce-autorun): run the test at once, so it can
     // be driven from the Mac without touching the phone.
     static BOOL once;
-    if (!once && [NSProcessInfo.processInfo.arguments containsObject:@"--ounce-autorun"]) { once = YES; [self run]; }
+    NSArray<NSString *> *argv = NSProcessInfo.processInfo.arguments;
+    if (!once && ([argv containsObject:@"--ounce-autorun"] || [argv containsObject:@"--ounce-build"])) { once = YES; [self run]; }
 }
 - (void)run { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self.test runAll]; }); }
 - (void)pick {

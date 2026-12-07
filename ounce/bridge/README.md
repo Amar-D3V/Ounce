@@ -11,8 +11,12 @@ nxnative's pipeline calls command-line tools: Xcode's (`xcrun`, `plutil`, `codes
 | `xcrun` | the bridge itself | done: `-sdk`, `--find`, `--show-sdk-*` (from `OUNCE_SDK_<SDK>_*`), running a tool by name |
 | `clang` + `ld` on `embed.S` | `ounce-embed` | done: lays gen_embed.py's sections out as a data-only dylib, identical to Apple's `ld` output apart from version fields (`tests/embed_mac.sh`) |
 | `metal`, `metallib` | the device's Metal compiler | done: they write an Ounce source container, which `ounce/runtime` compiles on the device when the game loads it (no `-fwrapv` there) |
+| `sips` | `image` crate | done: `-s format png/jpeg`, `-z`, `-Z`, `--out` (the app icon) |
+| `nx_extract`, `dmsh_xlate`, `spirv-cross` | `libtool` applet: the in-process libraries named by `OUNCE_DOTNET_LIB` (`ounce/dotnet`) and `OUNCE_SPIRV_CROSS_LIB` (`ounce/spirv_cross`) | done |
+| `python3` | `python/ounce_inprocess.py`: the same interpreter | done |
+| `bash dm/ios/tools/build_ipa.sh` | `ounce/python/app/ounce_ipa.py` (`SCRIPT_STANDINS` in `python/ounce_bridge.py`) | done, one program per game |
 | `clang`, `make`, `xcodegen`, `xcodebuild` for the host | not on the iPhone: the host framework is built ahead of time per game profile | planned |
-| `bash` | `brush` | planned |
+| other `bash` scripts | `brush` | planned, if a build path needs one |
 
 `zip` and `zstd` need no bridge: nxnative uses Python's `zipfile` and `compression.zstd` / `backports.zstd` for them.
 
