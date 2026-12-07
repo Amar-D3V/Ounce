@@ -104,6 +104,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
     @MainActor
     func play(_ app: LCAppModel) async {
         guard hasCertificate else { needsCertificate = true; return }
+        guard OunceCertificates.isKnownToIOS else { message = L("certificate.refresh"); return }
         launching = app.appInfo.bundleIdentifier()
         defer { launching = nil }
         do {

@@ -187,6 +187,8 @@ struct OunceSignInView: View {
                 case .done:
                     Section {
                         Label(L("signin.done"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                    } footer: {
+                        if !OunceCertificates.isKnownToIOS { Text(L("certificate.refresh")) }
                     }
                 }
             }
@@ -199,7 +201,7 @@ struct OunceSignInView: View {
             }
             .interactiveDismissDisabled(signIn.state == .working)
             .onChange(of: signIn.state) { _, s in
-                if s == .done { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { dismiss() } }
+                if s == .done, OunceCertificates.isKnownToIOS { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { dismiss() } }
                 if case .twoFactor = s { code = "" }
             }
         }

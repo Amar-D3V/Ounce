@@ -2760,6 +2760,95 @@
         }
       }
     },
+    "certificate.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kennt dieses Zertifikat noch nicht. Aktualisiere Ounce einmal mit der App, mit der du es installiert hast (SideStore, AltStore oder Xcode), dann starten deine Spiele."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS doesn't know this certificate yet. Refresh Ounce once with the app you installed it with (SideStore, AltStore or Xcode), then your games start."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS aún no conoce este certificado. Actualiza Ounce una vez con la app con la que lo instalaste (SideStore, AltStore o Xcode) y tus juegos se iniciarán."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS ne connaît pas encore ce certificat. Actualise Ounce une fois avec l’app qui l’a installé (SideStore, AltStore ou Xcode), puis tes jeux démarreront."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS non conosce ancora questo certificato. Aggiorna Ounce una volta con l’app con cui l’hai installato (SideStore, AltStore o Xcode) e i giochi si avvieranno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOSはまだこの証明書を認識していません。Ounceをインストールしたアプリ（SideStore、AltStore、Xcode）で一度更新すると、ゲームを起動できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS가 아직 이 인증서를 알지 못합니다. Ounce를 설치한 앱(SideStore, AltStore 또는 Xcode)으로 한 번 새로 고치면 게임이 실행됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS kent dit certificaat nog niet. Ververs Ounce één keer met de app waarmee je het hebt geïnstalleerd (SideStore, AltStore of Xcode), dan starten je games."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS jeszcze nie zna tego certyfikatu. Odśwież Ounce raz aplikacją, którą go zainstalowano (SideStore, AltStore lub Xcode), a gry się uruchomią."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iOS ainda não conhece este certificado. Atualize o Ounce uma vez com o app usado para instalá-lo (SideStore, AltStore ou Xcode) e seus jogos vão abrir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS ещё не знает этот сертификат. Обнови Ounce один раз через приложение, которым ты его установил (SideStore, AltStore или Xcode), и игры запустятся."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS bu sertifikayı henüz tanımıyor. Ounce’u yüklediğin uygulamayla (SideStore, AltStore veya Xcode) bir kez yenile, oyunların başlasın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 还不认识这个证书。请用安装 Ounce 的 App（SideStore、AltStore 或 Xcode）刷新一次 Ounce，之后游戏即可启动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 還不認得這個憑證。請用安裝 Ounce 的 App（SideStore、AltStore 或 Xcode）重新整理一次 Ounce，之後遊戲即可啟動。"
+          }
+        }
+      }
+    },
     "certificate.setup.signin": {
       "extractionState": "manual",
       "localizations": {

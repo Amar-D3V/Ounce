@@ -66,6 +66,24 @@ enum OunceCertificates {
         DispatchQueue.main.async { OunceLibrary.shared.objectWillChange.send() }
         return nil
     }
+
+    /// Whether iOS accepts code signed with the stored certificate: it has to be one of the certificates in the
+    /// profile Ounce was installed with. A certificate made after that (signing in here) needs Ounce refreshed once.
+    static var isKnownToIOS: Bool {
+        guard let data = LCUtils.certificateData(), let password = LCSharedUtils.certificatePassword() else { return false }
+        var items: CFArray?
+        guard SecPKCS12Import(data as CFData, [kSecImportExportPassphrase as String: password] as CFDictionary, &items) == errSecSuccess,
+              let first = (items as? [[String: Any]])?.first, let any = first[kSecImportItemIdentity as String] else { return true }
+        var cert: SecCertificate?
+        guard SecIdentityCopyCertificate(any as! SecIdentity, &cert) == errSecSuccess, let cert else { return true }
+        let der = SecCertificateCopyData(cert) as Data
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let cms = try? Data(contentsOf: url),
+              let start = cms.range(of: Data("<?xml".utf8)), let end = cms.range(of: Data("</plist>".utf8)),
+              let plist = try? PropertyListSerialization.propertyList(from: cms[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
+              let certs = plist["DeveloperCertificates"] as? [Data] else { return true }
+        return certs.contains(der)
+    }
 }
 
 /// The ways to get the certificate, as the home screen offers them when there is none yet.
@@ -107,7 +125,7 @@ struct OunceCertificateSetupView: View {
             .navigationTitle(L("certificate.setup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("common.cancel")) { dismiss() } } }
-            .onChange(of: library.hasCertificate) { _, has in if has { dismiss() } }
+            .onChange(of: library.hasCertificate) { _, has in if has, OunceCertificates.isKnownToIOS { dismiss() } }
         }
     }
 }
