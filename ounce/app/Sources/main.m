@@ -14,6 +14,8 @@
 #import <sys/utsname.h>
 #include <mach/mach_time.h>
 
+void ounce_metal_source_stats(uint64_t *count, uint64_t *nanoseconds);   // ounce/runtime/OunceMetalSource.m
+
 static double now_ms(void) {
     static mach_timebase_info_data_t tb;
     if (!tb.denom) mach_timebase_info(&tb);
@@ -262,11 +264,38 @@ static NSString *const kDynamic =
     [self line:@"%d compiled, %d failed of %lu; %.0f ms wall time, %.1f ms per shader on one thread, slowest %.0f ms (%@)", ok, failed, (unsigned long)files.count, wall, total / MAX(ok, 1), worst, worstName];
 }
 
+// 5. An Ounce source container (made by the bridge's metal / metallib), loaded as nxnative's host loads a .metallib:
+// the Ounce runtime (ounce/runtime/OunceMetalSource.m, linked into this app) compiles it with the device's compiler.
+- (void)sourceContainer {
+    [self line:@"\n[5] Ounce source container through the runtime"];
+    NSURL *url = [NSBundle.mainBundle URLForResource:@"container_test" withExtension:@"metallib"];
+    NSData *bytes = url ? [NSData dataWithContentsOfURL:url] : nil;
+    if (!bytes) { [self line:@"FAIL container_test.metallib is not in the app"]; return; }
+    NSError *e = nil;
+    dispatch_data_t d = dispatch_data_create(bytes.bytes, bytes.length, nil, DISPATCH_DATA_DESTRUCTOR_DEFAULT);
+    double t0 = now_ms();
+    id<MTLLibrary> a = [self.dev newLibraryWithData:d error:&e];
+    double t1 = now_ms();
+    id<MTLLibrary> b = [self.dev newLibraryWithURL:url error:&e];
+    double t2 = now_ms();
+    for (id<MTLLibrary> lib in @[a ?: (id)NSNull.null, b ?: (id)NSNull.null]) {
+        NSString *how = lib == a ? @"newLibraryWithData:" : @"newLibraryWithURL:";
+        if ((id)lib == NSNull.null) { [self line:@"FAIL %@: %@", how, e]; continue; }
+        id<MTLFunction> f = [lib newFunctionWithName:@"ounce_container_k"];
+        id<MTLComputePipelineState> p = f ? [self.dev newComputePipelineStateWithFunction:f error:&e] : nil;
+        [self line:@"%@ %@ (%.1f ms): %@", p ? @"ok  " : @"FAIL", how, lib == a ? t1 - t0 : t2 - t1, p ? [self runCompute:p expect:2.0f add:1.0f] : e];
+    }
+    uint64_t n = 0, ns = 0;
+    ounce_metal_source_stats(&n, &ns);
+    [self line:@"     the runtime compiled %llu container(s) in %.1f ms", n, ns / 1e6];
+}
+
 - (void)runAll {
     [self header];
     [self sourceCompile];
     [self deviceMetallib];
     [self binaryArchive];
+    [self sourceContainer];
     [self line:@"\nDone. The report is in Files: On My iPhone / Ounce / shader_test.txt"];
 }
 @end

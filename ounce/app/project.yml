@@ -7,7 +7,11 @@ targets:
   Ounce:
     type: application
     platform: iOS
-    sources: [Sources]
+    sources:
+      - Sources
+      - Resources
+      - path: ../runtime/OunceMetalSource.m
+        group: Runtime
     configFiles:
       Debug: Ounce.xcconfig
       Release: Ounce.xcconfig
