@@ -31,6 +31,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/bridge/` | the Rust bridge: plutil, codesign, xcrun, metal and metallib so far (see its README) |
 | `ounce/runtime/` | code linked into the game's executable: compiles the bridge's shader source containers on the device (see its README) |
 | `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`); for now it holds the shader test. `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
+| `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
 ## Bridge: Xcode tools and their replacements on iOS

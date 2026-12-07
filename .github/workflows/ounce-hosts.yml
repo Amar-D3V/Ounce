@@ -1,0 +1,65 @@
+# Ounce: builds nxnative's iOS host app without a game for the chosen game profiles (ounce/host/build_host.sh) and
+# publishes each as host-<title ID>.zip on the release ounce-hosts-<commit>, which the Ounce app downloads to finish
+# a game's IPA on the iPhone. Unsigned; no game data is involved.
+name: ounce-hosts
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: "Title IDs separated by spaces, or 'all' for every profile in dm/games"
+        required: true
+        default: "01000B900D8B0000"
+permissions:
+  contents: write
+concurrency:
+  group: ounce-hosts-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      games: ${{ steps.list.outputs.games }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        env:
+          GAMES: ${{ inputs.games }}
+        run: |
+          if [ "$GAMES" = all ]; then GAMES=$(python3 dm/games/game.py list | cut -f1); fi
+          for g in $GAMES; do python3 dm/games/game.py dir "$g" > /dev/null || { echo "no profile $g"; exit 1; }; done
+          echo "games=$(printf '%s\n' $GAMES | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')" >> "$GITHUB_OUTPUT"
+  host:
+    needs: plan
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: command -v xcodegen || brew install xcodegen
+      - name: Build the host
+        run: ounce/host/build_host.sh "${{ matrix.game }}" "$RUNNER_TEMP/out"
+      - name: Pack
+        run: |
+          cd "$RUNNER_TEMP/out"
+          ditto -c -k --keepParent DmIOS.app "host-${{ matrix.game }}.zip"
+          shasum -a 256 "host-${{ matrix.game }}.zip"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ounce-hosts-${{ github.sha }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Ounce hosts ${GITHUB_SHA::12}" \
+              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh)." || true
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/out/host-${{ matrix.game }}.zip"

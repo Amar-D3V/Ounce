@@ -10,7 +10,7 @@ Usage: ounce/tools/check_untouched.py [--upstream <ref>] [--rev <commit>]
 import argparse, hashlib, subprocess, sys
 from pathlib import Path
 
-OWN_PREFIXES = ('ounce/', 'CLAUDE.md')   # the only places Ounce may add files
+OWN_PREFIXES = ('ounce/', 'CLAUDE.md', '.github/workflows/ounce-')   # the only places Ounce may add files (GitHub reads workflows only from .github/workflows; approved by the owner 2026-12-07)
 
 def git(*args, root):
     return subprocess.run(['git', *args], cwd=root, check=True, capture_output=True, text=True).stdout
