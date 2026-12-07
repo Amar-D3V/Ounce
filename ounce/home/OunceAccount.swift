@@ -144,14 +144,17 @@ final class OunceSignIn: ObservableObject {
         return reason
     }
 
-    /// The serial numbers of the certificates Ounce itself may be signed with (its provisioning profile's): revoking
-    /// one would stop Ounce from starting, so they are never offered.
+    /// The serial number of the certificate Ounce itself is signed with: revoking it would stop Ounce from starting,
+    /// so it is never offered. Its provisioning profile lists the team's certificates; the one that signed the app is
+    /// the one whose bytes are in the executable's signature. (If none is found there, all of the profile's.)
     static func ownCertificateSerials() -> [String] {
         guard let profile = try? Data(contentsOf: Bundle.main.bundleURL.appendingPathComponent("embedded.mobileprovision")),
               let start = profile.range(of: Data("<?xml".utf8)), let end = profile.range(of: Data("</plist>".utf8)),
               let plist = try? PropertyListSerialization.propertyList(from: profile[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
               let certs = plist["DeveloperCertificates"] as? [Data] else { return [] }
-        return certs.compactMap { d in
+        let executable = Bundle.main.executableURL.flatMap { try? Data(contentsOf: $0, options: .alwaysMapped) } ?? Data()
+        let signing = certs.filter { executable.range(of: $0) != nil }
+        return (signing.isEmpty ? certs : signing).compactMap { d in
             guard let c = SecCertificateCreateWithData(nil, d as CFData),
                   let serial = SecCertificateCopySerialNumberData(c, nil) as Data? else { return nil }
             return serial.map { String(format: "%02X", $0) }.joined()
