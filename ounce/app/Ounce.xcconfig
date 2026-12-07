@@ -1,3 +1,4 @@
 // Settings shared by every build of the Ounce app. Your signing team goes in Local.xcconfig (not committed), so it
 // survives regenerating the project: copy Local.xcconfig.example to Local.xcconfig and fill in your team ID.
 #include? "Local.xcconfig"
+#include? "Generated/Paths.xcconfig"

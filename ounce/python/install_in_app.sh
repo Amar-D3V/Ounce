@@ -1,0 +1,45 @@
+#!/bin/sh
+# Xcode build phase of the Ounce app: puts the embedded Python and what it runs into the app bundle.
+#   Ounce.app/python/lib/python3.x    the standard library (from Python.xcframework)
+#   Ounce.app/python/app_packages     the packages built by build_ios_python.sh, and Ounce's own modules (ounce/bridge/python)
+#   Ounce.app/nxnative                nxnative's build scripts and game profiles: the repository's tracked files under
+#                                     scripts/ and dm/, without the Mac executables there
+# Then Python's own helper (Python.xcframework/build/utils.sh) turns every extension module into a framework, as iOS
+# requires, and signs it. capstone loads libcapstone with ctypes by file name, so a link under that name points to its
+# framework.
+# Environment (Xcode's): CODESIGNING_FOLDER_PATH, PROJECT_DIR, EFFECTIVE_PLATFORM_NAME, ARCHS, EXPANDED_CODE_SIGN_IDENTITY.
+# OUNCE_PYTHON: the folder build_ios_python.sh wrote (Python.xcframework, app_packages).
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../.." && pwd)
+: "${OUNCE_PYTHON:?set OUNCE_PYTHON (Local.xcconfig) to the folder ounce/python/build_ios_python.sh wrote}"
+[ -d "$OUNCE_PYTHON/Python.xcframework" ] || { echo "error: $OUNCE_PYTHON/Python.xcframework is missing: run ounce/python/build_ios_python.sh $OUNCE_PYTHON" >&2; exit 1; }
+APP=$CODESIGNING_FOLDER_PATH
+
+# Packages, then Ounce's modules beside them
+rm -rf "$APP/python/app_packages"
+mkdir -p "$APP/python/app_packages"
+rsync -a "$OUNCE_PYTHON/app_packages/" "$APP/python/app_packages/"
+rsync -a --exclude __pycache__ "$REPO/ounce/bridge/python/" "$APP/python/app_packages/"
+rsync -a --exclude __pycache__ "$HERE/app/" "$APP/python/app_packages/"
+
+# nxnative's scripts and profiles: tracked files only (no work folders, no generated sources)
+rm -rf "$APP/nxnative"
+mkdir -p "$APP/nxnative"
+(cd "$REPO" && git ls-files -z -- scripts dm \
+    ':!:dm/tools/nx_extract_bin' ':!:dm/gfx/tools/dmsh_xlate_bin' ':!:dm/gfx/tools/spirv_cross_bin' \
+    | rsync -a --from0 --files-from=- ./ "$APP/nxnative/")
+# Mach-O files nxnative keeps for the Mac would make the app's signature check fail on the iPhone
+find "$APP/nxnative" -type f -perm +111 -exec sh -c 'for f; do case $(head -c 4 "$f" | od -An -tx1 | tr -d " ") in cffaedfe|cafebabe|cefaedfe) rm "$f";; esac; done' sh {} +
+
+# The standard library and the extension modules as frameworks (Python's helper expects the framework in PROJECT_DIR)
+[ -e "$PROJECT_DIR/Python.xcframework" ] || ln -s "$OUNCE_PYTHON/Python.xcframework" "$PROJECT_DIR/Python.xcframework"
+. "$OUNCE_PYTHON/Python.xcframework/build/utils.sh"
+install_python Python.xcframework python/app_packages
+
+# capstone: the binding opens capstone/lib/libcapstone.so (sys.platform 'ios'); the helper moved it into a framework
+CS=$APP/python/app_packages/capstone/lib
+if [ -f "$CS/libcapstone.fwork" ]; then
+    ln -sfn "../../../../$(cat "$CS/libcapstone.fwork")" "$CS/libcapstone.so"
+    rm "$CS/libcapstone.fwork"
+fi

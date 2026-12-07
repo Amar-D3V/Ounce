@@ -1,0 +1,46 @@
+<!-- nxnative's two C# tools, nx_extract (NSP extraction, LibHac) and dmsh_xlate (the shader translator, Ryujinx's), compiled from their files in the repository
+     into one iOS library (NativeAOT, a shared library): iOS apps cannot start the tools' executables, so the Ounce app runs them in-process through the tool bridge,
+     which calls ounce_dotnet_run (Exports.cs). One library, one .NET runtime in the app for both. Built by build_ios.sh.
+     Each tool still answers its source-sha option as its executable does: nx_extract from the same embedded sources, dmsh_xlate from the digest build_ios.sh passes (XlateSourceSha). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>preview</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <!-- ios-arm64 without the iOS workload: ILCompiler from the runtime pack (Microsoft Learn, "Native AOT on iOS-like platforms") -->
+    <PublishAotUsingRuntimePack>true</PublishAotUsingRuntimePack>
+    <AssemblyName>OunceTools</AssemblyName>
+    <RootNamespace>Ounce</RootNamespace>
+    <!-- the tools' own sources, untouched -->
+    <Repo>$(MSBuildThisFileDirectory)../..</Repo>
+    <RyuSrc>$(Repo)/dm/third_party/ryujinx</RyuSrc>
+    <XlateSourceSha Condition="'$(XlateSourceSha)' == ''">unknown</XlateSourceSha>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Repo)/dm/tools/nx_extract/Program.cs" Link="nx_extract/Program.cs" />
+    <Compile Include="$(Repo)/dm/gfx/tools/dmsh_xlate/Program.cs" Link="dmsh_xlate/Program.cs" />
+    <!-- nx_extract hashes these two resources for its source-sha, by these names -->
+    <EmbeddedResource Include="$(Repo)/dm/tools/nx_extract/Program.cs" LogicalName="src0" />
+    <EmbeddedResource Include="$(Repo)/dm/tools/nx_extract/nx_extract.csproj" LogicalName="src1" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="LibHac" Version="0.19.0" />
+    <ProjectReference Include="$(RyuSrc)/src/Ryujinx.Graphics.Shader/Ryujinx.Graphics.Shader.csproj" />
+    <ProjectReference Include="$(RyuSrc)/src/Ryujinx.Common/Ryujinx.Common.csproj" />
+  </ItemGroup>
+  <!-- dmsh_xlate's digest, as its own project writes it -->
+  <Target Name="WriteXlateSourceSha" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_XlateSourceShaFile>$(IntermediateOutputPath)XlateSourceSha.g.cs</_XlateSourceShaFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_XlateSourceShaFile)" Lines="static partial class SwshXlate { const string SourceSha = &quot;$(XlateSourceSha)&quot;%3B }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_XlateSourceShaFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

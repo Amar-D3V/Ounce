@@ -17,6 +17,7 @@
 #include <mach-o/dyld.h>
 #include <mach-o/getsect.h>
 #include <dlfcn.h>
+#import "OuncePython.h"
 
 void ounce_metal_source_stats(uint64_t *count, uint64_t *nanoseconds);   // ounce/runtime/OunceMetalSource.m
 
@@ -326,13 +327,41 @@ static NSString *const kDynamic =
     [self line:@"%@ W segment writable, holds the data (%c%c)", w[0] == 'X' && w[1] == 'W' ? @"ok  " : @"FAIL", w[0], w[1]];
 }
 
+// 7. The embedded Python that runs nxnative's build scripts: the modules the pipeline needs, the tool bridge behind
+// subprocess, and nxnative's build script itself (ounce/python/app/ounce_selfcheck.py).
+- (void)python {
+    [self line:@"\n[7] Embedded Python for nxnative's build scripts"];
+    double t0 = now_ms();
+    NSString *err = nil;
+    if (!ounce_python_start(&err)) { [self line:@"FAIL Python does not start: %@", err]; return; }
+    [self line:@"ok   interpreter started (%.0f ms)", now_ms() - t0];
+    NSMutableString *pending = [NSMutableString string];
+    int code = ounce_python_run_module(@"ounce_selfcheck", @[ounce_python_nxnative_root()], ^(NSString *s) {
+        [pending appendString:s];
+        NSRange r;
+        while ((r = [pending rangeOfString:@"\n"]).location != NSNotFound) {
+            [self line:@"%@", [pending substringToIndex:r.location]];
+            [pending deleteCharactersInRange:NSMakeRange(0, r.location + 1)];
+        }
+    });
+    if (pending.length) [self line:@"%@", pending];
+    [self line:@"%@ self-check exit code %d (%.0f ms in all)", code ? @"FAIL" : @"ok  ", code, now_ms() - t0];
+}
+
 - (void)runAll {
     [self header];
+    // `--ounce-python`: only the Python step (the others take a while)
+    if ([NSProcessInfo.processInfo.arguments containsObject:@"--ounce-python"]) {
+        [self python];
+        [self line:@"\nDone. The report is in Files: On My iPhone / Ounce / shader_test.txt"];
+        return;
+    }
     [self sourceCompile];
     [self deviceMetallib];
     [self binaryArchive];
     [self sourceContainer];
     [self gameFramework];
+    [self python];
     [self line:@"\nDone. The report is in Files: On My iPhone / Ounce / shader_test.txt"];
 }
 @end

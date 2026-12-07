@@ -2,3 +2,6 @@
 Ounce.xcodeproj/
 Generated/
 Local.xcconfig
+Python.xcframework
+Frameworks/OunceBridge.framework
+Frameworks/OunceTools.framework

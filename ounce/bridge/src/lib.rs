@@ -93,6 +93,7 @@ fn applet(name: &str) -> Option<Applet> {
         "metal" => applets::metal::metal,
         "metallib" => applets::metal::metallib,
         "ounce-embed" => applets::embed::main,
+        "nx_extract" | "dmsh_xlate" => applets::dotnet::main,
         _ => return None,
     })
 }
@@ -109,7 +110,7 @@ pub fn provides(name: &str) -> bool {
 
 /// The names of every tool the bridge provides.
 pub fn tools() -> &'static [&'static str] {
-    &["codesign", "metal", "metallib", "ounce-embed", "plutil", "xcrun"]
+    &["codesign", "dmsh_xlate", "metal", "metallib", "nx_extract", "ounce-embed", "plutil", "xcrun"]
 }
 
 /// Run one command in-process. Never panics: a panic inside an applet becomes exit code 70 with its message.
