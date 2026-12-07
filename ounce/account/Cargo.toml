@@ -1,0 +1,23 @@
+[package]
+name = "ounce-account"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Gets the signing certificate of the person's Apple ID on the iPhone (Apple's sign-in and developer services, through isideload), for LiveContainer to sign games with"
+publish = false
+
+[lib]
+name = "ounce_account"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+# install: the crate does not build without it
+isideload = { version = "=0.6.0", default-features = false, features = ["install", "fs-storage", "tokio-mt"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros"] }
+serde_json = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[profile.release]
+lto = "thin"
+opt-level = "s"
+strip = true

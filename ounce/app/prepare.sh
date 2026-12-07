@@ -7,7 +7,8 @@
 #   <build>/OunceTools.framework     nxnative's nx_extract and dmsh_xlate (C#) as one library (ounce/dotnet/build_ios.sh),
 #                                    which the bridge opens for them (OUNCE_DOTNET_LIB)
 #   <build>/OunceSpirvCross.framework  SPIRV-Cross's command-line tool at nxnative's pinned commit (ounce/spirv_cross)
-#   <build>/cargo                    the bridge's Rust build folder
+#   <build>/OunceAccount.framework   the Apple ID sign-in that gets the signing certificate (ounce/account)
+#   <build>/cargo, cargo-account     the Rust build folders
 #   <build>/livecontainer/           LiveContainer with Ounce's home screen (ounce/livecontainer/build.sh)
 # Writes Generated/Paths.xcconfig (OUNCE_PYTHON) and Generated/Info.plist (LiveContainer's, as Ounce's), and the
 # links Python.xcframework, LiveContainer and Frameworks/*, all ignored by git. Run it again after changing the
@@ -31,6 +32,14 @@ rm -rf "$F"; mkdir -p "$F"
 cp "$B/cargo/aarch64-apple-ios/release/libounce_bridge.dylib" "$F/OunceBridge"
 install_name_tool -id @rpath/OunceBridge.framework/OunceBridge "$F/OunceBridge"
 sed -e 's/@NAME@/OunceBridge/g' "$HERE/framework-Info.plist.in" > "$F/Info.plist"
+
+# The Apple ID sign-in that gets the signing certificate (ounce/account), as a framework the home screen opens
+(cd "$HERE/../account" && CARGO_TARGET_DIR="$B/cargo-account" IPHONEOS_DEPLOYMENT_TARGET=17.4 cargo build --release --lib --target aarch64-apple-ios -q)
+F=$B/OunceAccount.framework
+rm -rf "$F"; mkdir -p "$F"
+cp "$B/cargo-account/aarch64-apple-ios/release/libounce_account.dylib" "$F/OunceAccount"
+install_name_tool -id @rpath/OunceAccount.framework/OunceAccount "$F/OunceAccount"
+sed -e 's/@NAME@/OunceAccount/g' "$HERE/framework-Info.plist.in" > "$F/Info.plist"
 
 # nx_extract and dmsh_xlate (ounce/dotnet), spirv-cross (ounce/spirv_cross)
 "$HERE/../dotnet/build_ios.sh" "$B"
@@ -65,7 +74,8 @@ for f in "$L"/out/*; do ln -sfn "$f" "$HERE/Frameworks/$(basename "$f")"; done
 
 mkdir -p "$HERE/Generated" "$HERE/Frameworks"
 ln -sfn "$B/python/Python.xcframework" "$HERE/Python.xcframework"
-ln -sfn "$F" "$HERE/Frameworks/OunceBridge.framework"
+ln -sfn "$B/OunceBridge.framework" "$HERE/Frameworks/OunceBridge.framework"
+ln -sfn "$B/OunceAccount.framework" "$HERE/Frameworks/OunceAccount.framework"
 ln -sfn "$B/OunceTools.framework" "$HERE/Frameworks/OunceTools.framework"
 ln -sfn "$B/OunceSpirvCross.framework" "$HERE/Frameworks/OunceSpirvCross.framework"
 printf 'OUNCE_PYTHON = %s\n' "$B/python" > "$HERE/Generated/Paths.xcconfig"

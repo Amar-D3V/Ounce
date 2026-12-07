@@ -55,6 +55,11 @@ targets:
         embed: true
         link: false
         codeSign: true
+      # The Apple ID sign-in for the signing certificate (ounce/account), opened by the home screen
+      - framework: Frameworks/OunceAccount.framework
+        embed: true
+        link: false
+        codeSign: true
       # The tool bridge and the tools it opens (OUNCE_BRIDGE_LIB, OUNCE_DOTNET_LIB, OUNCE_SPIRV_CROSS_LIB)
       - framework: Frameworks/OunceBridge.framework
         embed: true

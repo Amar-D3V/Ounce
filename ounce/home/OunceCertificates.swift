@@ -73,6 +73,7 @@ struct OunceCertificateSetupView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var library: OunceLibrary
     @State private var importing = false
+    @State private var signingIn = false
 
     var body: some View {
         NavigationStack {
@@ -81,6 +82,12 @@ struct OunceCertificateSetupView: View {
                     Text(L("certificate.setup.text"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
+                Section {
+                    Button { signingIn = true } label: {
+                        Label(L("certificate.setup.signin"), systemImage: "person.badge.key.fill")
+                    }
+                    .bold()
+                } footer: { Text(L("certificate.setup.signin.footer")) }
                 let stores = OunceCertificates.stores
                 if !stores.isEmpty {
                     Section {
@@ -96,6 +103,7 @@ struct OunceCertificateSetupView: View {
                         .ounceCertificateImporter(isPresented: $importing) { if library.hasCertificate { dismiss() } }
                 } footer: { Text(L("settings.certificate.footer")) }
             }
+            .sheet(isPresented: $signingIn) { OunceSignInView() }
             .navigationTitle(L("certificate.setup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("common.cancel")) { dismiss() } } }

@@ -4,6 +4,7 @@ Generated/
 Local.xcconfig
 Python.xcframework
 Frameworks/OunceBridge.framework
+Frameworks/OunceAccount.framework
 Frameworks/OunceTools.framework
 Frameworks/OunceSpirvCross.framework
 LiveContainer
