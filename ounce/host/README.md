@@ -1,0 +1,13 @@
+# Ounce host
+
+nxnative's iOS app (dm/ios) built ahead of time for one game profile, with no game in it. Ounce finishes it on the
+iPhone: it adds the game code as `Frameworks/Game.framework` (the bridge's `ounce-embed` writes it from nxnative's
+`embed.S`), the game's resources and Info.plist values, and signs the app. Linked in:
+`ounce/runtime/OunceGameImage.m` (loads Game.framework before the host starts and names it to the loader through
+`dm_set_game_image_header`) and `ounce/runtime/OunceMetalSource.m` (compiles the bridge's shader source containers).
+
+`build_host.sh <title ID> <out>` follows dm/ios/tools/build_ipa.sh's project preparation in a work folder (nxnative's
+Sources and tools linked, project.yml copied and included by `ounce.yml`), with an empty `embed.S`. Unsigned unless
+`OUNCE_TEAM=<team ID>` asks for a development-signed build for testing from the Mac.
+
+Only four of the host's sources depend on the game profile (game_profile.h); the rest is the same for every game.

@@ -1,0 +1,8 @@
+# Ounce's additions to nxnative's iOS project (dm/ios/project.yml, copied beside this file by build_host.sh and
+# included here): the Ounce runtime, linked into the host app.
+include: [project.yml]
+targets:
+  DmIOS:
+    sources:
+      - path: ounce_runtime
+        group: Ounce
