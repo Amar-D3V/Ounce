@@ -12,6 +12,16 @@ Ounce never edits a file that comes from nxnative. That keeps every update a con
 - Behaviour is changed from the outside: through the options and environment variables nxnative already offers (`--bundle-id`, `DM_BUNDLE_ID`, `DM_DISPLAY_NAME`, `DM_PYTHON`, `DM_ENTITLEMENTS`, ...), through tools on `PATH`, and on iOS through a `sitecustomize.py` that routes `subprocess` to the bridge.
 - When an upstream file truly has to change: a patch in `ounce/patches/`, applied only to a build copy, or a pull request to nxnative.
 
+## Bundle IDs
+
+All of Ounce's bundle IDs start with `app.ounce` (the ounce.app domain):
+
+| Bundle | ID |
+|---|---|
+| the Ounce app | `app.ounce.Ounce` |
+| its JIT helper extension | `app.ounce.Ounce.StikJITHelper` |
+| a game IPA Ounce builds | `app.ounce.game.<base game title ID in lowercase>` (nxnative's `--bundle-id` / `DM_BUNDLE_ID`; its own default is `org.nxnative.<title ID>`) |
+
 ## Layout
 
 | Path | Contents |
