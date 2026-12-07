@@ -1,0 +1,22 @@
+[package]
+name = "ounce-bridge"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Runs the tools nxnative calls (Xcode's and others) in-process with open-source replacements, so the pipeline works on iOS"
+publish = false
+
+[lib]
+name = "ounce_bridge"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "ounce-tool"
+path = "src/main.rs"
+
+[dependencies]
+apple-codesign = { version = "0.29.0", default-features = false }
+plist = "1.10.5"
+
+[profile.release]
+lto = "thin"

@@ -28,7 +28,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 |---|---|
 | `ounce/tools/` | upstream sync and the zero-touch check |
 | `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
-| `ounce/bridge/` | the Rust bridge (planned) |
+| `ounce/bridge/` | the Rust bridge: plutil, codesign and xcrun so far (see its README) |
 | `ounce/app/` | the Ounce iOS app (planned) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
