@@ -11,3 +11,7 @@ Sources and tools linked, project.yml copied and included by `ounce.yml`), with 
 `OUNCE_TEAM=<team ID>` asks for a development-signed build for testing from the Mac.
 
 Only four of the host's sources depend on the game profile (game_profile.h); the rest is the same for every game.
+
+The host carries the stand-ins for the console's shared fonts (`dm/font`), cut by `open_fonts.py` from Noto Sans JP,
+SC, TC and KR and Nunito (SIL Open Font License 1.1, its text in `dm/font/OFL.txt`) rather than from macOS's Arial as
+nxnative's `make_shared_fonts.py` does, so the hosts can be published (the public repository Amar-D3V/Ounce-Hosts).
