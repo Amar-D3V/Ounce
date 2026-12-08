@@ -10,8 +10,11 @@
 #   <build>/OunceAccount.framework   the Apple ID sign-in that gets the signing certificate (ounce/account)
 #   <build>/cargo, cargo-account     the Rust build folders
 #   <build>/livecontainer/           LiveContainer with Ounce's home screen (ounce/livecontainer/build.sh)
+#   <build>/host/host.zip            the universal host, nxnative's iOS host for every game (ounce/host/build_host.sh
+#                                    all), which the app carries and unpacks once (ounce/home/OunceHosts.swift); built
+#                                    again only when the sources it comes from change (ounce/host/host_key.sh)
 # Writes Generated/Paths.xcconfig (OUNCE_PYTHON) and Generated/Info.plist (LiveContainer's, as Ounce's), and the
-# links Python.xcframework, LiveContainer and Frameworks/*, all ignored by git. Run it again after changing the
+# links Python.xcframework, LiveContainer, Frameworks/* and host.zip, all ignored by git. Run it again after changing the
 # bridge or the home screen (ounce/home); OUNCE_ONLY=livecontainer rebuilds only LiveContainer and the home screen.
 # Usage: ounce/app/prepare.sh <build folder>
 set -eu
@@ -44,6 +47,16 @@ sed -e 's/@NAME@/OunceAccount/g' "$HERE/framework-Info.plist.in" > "$F/Info.plis
 # nx_extract and dmsh_xlate (ounce/dotnet), spirv-cross (ounce/spirv_cross)
 "$HERE/../dotnet/build_ios.sh" "$B"
 "$HERE/../spirv_cross/build.sh" "$B" ios
+
+# The universal host, zipped: the app unpacks it on the device (it holds code, which must not lie unsigned in the bundle)
+H=$B/host; KEY=$("$HERE/../host/host_key.sh")
+if [ ! -f "$H/host.zip" ] || [ "$(cat "$H/.key" 2>/dev/null)" != "$KEY" ]; then
+    rm -rf "$H"; mkdir -p "$H"
+    "$HERE/../host/build_host.sh" all "$H" > /dev/null
+    (cd "$H" && ditto -c -k --keepParent DmIOS.app host.zip)
+    rm -rf "$H"/work-*   # its Xcode build
+    echo "$KEY" > "$H/.key"
+fi
 fi
 
 # LiveContainer with Ounce's home screen; the app's Info.plist is LiveContainer's, as Ounce's
@@ -78,5 +91,6 @@ ln -sfn "$B/OunceBridge.framework" "$HERE/Frameworks/OunceBridge.framework"
 ln -sfn "$B/OunceAccount.framework" "$HERE/Frameworks/OunceAccount.framework"
 ln -sfn "$B/OunceTools.framework" "$HERE/Frameworks/OunceTools.framework"
 ln -sfn "$B/OunceSpirvCross.framework" "$HERE/Frameworks/OunceSpirvCross.framework"
+ln -sfn "$B/host/host.zip" "$HERE/host.zip"
 printf 'OUNCE_PYTHON = %s\n' "$B/python" > "$HERE/Generated/Paths.xcconfig"
 echo "prepared: $B"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the game profile of Ounce's universal host: one host app for every game profile in dm/games, which picks the
-running game's profile when it starts, so Ounce downloads one host instead of one per game.
+running game's profile when it starts, so Ounce carries one host instead of one per game.
 nxnative builds its host for one profile, whose constants game_profile.h gives as macros (game.py header_one), except
 for a multi-program application (game.py header_multi): there the macros read a table of the programs' profiles,
 dm_games, through dm_game_cur() (dm/host/main.c), which picks the program DM_PROGRAM names. This uses that form for

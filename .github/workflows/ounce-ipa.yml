@@ -42,6 +42,7 @@ jobs:
           rustup target add aarch64-apple-ios
           echo "$(brew --prefix rustup)/bin" >> "$GITHUB_PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          python3 -c 'import fontTools' 2> /dev/null || python3 -m pip install --user --break-system-packages fonttools   # the host's shared fonts (ounce/host/open_fonts.py)
       - name: Version
         id: version
         env:
@@ -52,7 +53,7 @@ jobs:
           case $V in ''|*[!0-9A-Za-z.-]*) echo "::error::No usable version: '$V'"; exit 1;; esac
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "Ounce $V, build $GITHUB_RUN_NUMBER, from $(git rev-parse --short=12 HEAD)"
-      - name: Prepare (Python, the tool bridge, the C# tools, SPIRV-Cross, the account, LiveContainer)
+      - name: Prepare (Python, the tool bridge, the C# tools, SPIRV-Cross, the account, the host, LiveContainer)
         run: ounce/app/prepare.sh "$RUNNER_TEMP/build"
       - name: Build the IPA
         env:

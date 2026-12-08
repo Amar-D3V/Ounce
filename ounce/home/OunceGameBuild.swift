@@ -1,7 +1,7 @@
 // Ounce's home screen: one game's build, from its files (NSP/XCI, picked in Files) to its app in LiveContainer.
 // nxnative's build script reports its stages as JSON events (--progress json: a stage, its step, how far it is, its end);
 // they become the steps and the progress bar the home screen shows. Its messages ("game profile: …", "[RED] …") are
-// read as lines. The game's host is downloaded as soon as the script names the game.
+// read as lines. The host is unpacked (unless it is already) as soon as the script names the game.
 import Foundation
 import SwiftUI
 
@@ -37,7 +37,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
     @Published var titleID: String?
     @Published var name: String?
     @Published var log: [String] = []
-    @Published var hostState: OunceHosts.Download.State?
+    @Published var hostState: OunceHosts.State?
     @Published var icon: UIImage?
     @Published var total = 0            // the script's number of stages, once it says it
     let started = Date()
@@ -288,7 +288,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
         case .done: return L("build.done")
         case .failed: return L("build.failed")
         case .running:
-            if case .downloading(let p)? = hostState, stages.allSatisfy(\.done) { return L("host.downloading %lld", Int(p * 100)) }
+            if hostState == .unpacking, stages.allSatisfy(\.done) { return L("host.unpacking") }
             guard let s = stages.last(where: { !$0.done }) ?? stages.last else { return L("build.starting") }
             return Self.title(of: s.id)
         }

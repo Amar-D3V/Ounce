@@ -1,4 +1,4 @@
-// Ounce's home screen: a build's steps, its host's download, and the build script's output.
+// Ounce's home screen: a build's steps, its host, and the build script's output.
 import SwiftUI
 
 struct OunceBuildDetailView: View {
@@ -83,9 +83,8 @@ struct OunceBuildDetailView: View {
         }
     }
 
-    private func hostRow(_ state: OunceHosts.Download.State) -> some View {
+    private func hostRow(_ state: OunceHosts.State) -> some View {
         switch state {
-        case .downloading(let p): return row(done: false, failed: false, title: L("host.title"), detail: L("host.downloading %lld", Int(p * 100)), time: "")
         case .unpacking: return row(done: false, failed: false, title: L("host.title"), detail: L("host.unpacking"), time: "")
         case .ready: return row(done: true, failed: false, title: L("host.title"), detail: L("host.ready"), time: "")
         case .failed(let e): return row(done: false, failed: true, title: L("host.title"), detail: e, time: "")

@@ -46,7 +46,7 @@ static BOOL start(NSString **err) {
     setenv("TMPDIR", NSTemporaryDirectory().fileSystemRepresentation, 1);
     setenv("HOME", NSHomeDirectory().fileSystemRepresentation, 1);
     // nxnative's tree in the bundle, which ounce_build.py copies to Application Support to write into; the hosts the
-    // games' apps are made from (Application Support/Ounce/Hosts/<title ID>/DmIOS.app, downloaded by the home screen;
+    // games' apps are made from (Application Support/Ounce/Hosts/Universal/DmIOS.app, unpacked by the home screen from the app's host.zip;
     // ounce_ipa.py)
     setenv("OUNCE_NXNATIVE_BUNDLE", bundle_path(@"nxnative").fileSystemRepresentation, 0);
     NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;

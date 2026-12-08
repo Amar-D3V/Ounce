@@ -10,11 +10,11 @@ iPhone: it adds the game code as `Frameworks/Game.framework` (the bridge's `ounc
 Sources and tools linked, project.yml copied and included by `ounce.yml`), with an empty `embed.S`. Unsigned unless
 `OUNCE_TEAM=<team ID>` asks for a development-signed build for testing from the Mac.
 
-`build_host.sh all <out>` builds the universal host, the one Ounce downloads: `universal_profile.py` writes a
+`build_host.sh all <out>` builds the universal host, the one the Ounce app carries: `universal_profile.py` writes a
 game_profile.h with every profile in dm/games, in the form nxnative uses for a multi-program application (macros that
 read `dm_game_cur()`), and `ounce_profiles.c`, which gives that table the running game's programs by the app's
 `DMTitleID`. The host lists its games in `ounce-titles.txt`. A host for one game is still built with its title ID.
 
 The host carries the stand-ins for the console's shared fonts (`dm/font`), cut by `open_fonts.py` from Noto Sans JP,
 SC, TC and KR and Nunito (SIL Open Font License 1.1, its text in `dm/font/OFL.txt`) rather than from macOS's Arial as
-nxnative's `make_shared_fonts.py` does, so the hosts can be published (the public repository Amar-D3V/Ounce, release `ounce-hosts-<key>`, `host.zip`).
+nxnative's `make_shared_fonts.py` does, so the host can be published inside the Ounce app (`host.zip`, built by `ounce/app/prepare.sh`).

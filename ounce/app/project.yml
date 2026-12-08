@@ -4,6 +4,7 @@
 #   Frameworks/         links to the LiveContainer frameworks and to the build's native parts
 #   Python.xcframework  link to Python for iOS
 #   Generated/          Info.plist (LiveContainer's, as Ounce), Paths.xcconfig
+#   host.zip            link to the universal host, which the app unpacks on the device (ounce/home/OunceHosts.swift)
 name: Ounce
 options:
   bundleIdPrefix: dev.ounce-nx
@@ -26,6 +27,9 @@ targets:
       - path: Assets.xcassets
       # The icon, with its light, dark, clear and tinted looks (Icon Composer)
       - path: OunceIcon.icon
+      # The host every game's app is made from (ounce/host), unpacked on the device
+      - path: host.zip
+        buildPhase: resources
     dependencies:
       # LiveContainer: the launcher (opened by main.c), its views with Ounce's home screen (opened by the launcher),
       # and what a game's process loads from the app

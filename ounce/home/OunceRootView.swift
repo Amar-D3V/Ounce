@@ -20,7 +20,7 @@ struct OunceRootView: View {
             library.adopt()
             library.cleanUp()   // what earlier builds left behind
             if !library.hasCertificate { _ = OunceCertificates.takeFromKeychain() }
-            OunceHosts.shared.ensure()   // the host for every game, in the background, so the first build need not wait
+            OunceHosts.shared.ensure()   // the host for every game unpacked, in the background, so the first build need not wait
             library.runAutomation()
         }
         .onOpenURL { url in
