@@ -50,6 +50,10 @@ done
 
 # The standard library and the extension modules as frameworks (Python's helper expects the framework in PROJECT_DIR)
 [ -e "$PROJECT_DIR/Python.xcframework" ] || ln -s "$OUNCE_PYTHON/Python.xcframework" "$PROJECT_DIR/Python.xcframework"
+# An unsigned build (the IPA, CODE_SIGNING_ALLOWED=NO) has no identity: the frameworks are signed ad hoc, and the
+# sideloading tool signs them again
+export EXPANDED_CODE_SIGN_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:--}"
+export EXPANDED_CODE_SIGN_IDENTITY_NAME="${EXPANDED_CODE_SIGN_IDENTITY_NAME:-ad hoc}"
 . "$OUNCE_PYTHON/Python.xcframework/build/utils.sh"
 install_python Python.xcframework python/app_packages
 
