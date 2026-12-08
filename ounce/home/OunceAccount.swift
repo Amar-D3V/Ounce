@@ -62,6 +62,8 @@ final class OunceSignIn: ObservableObject {
     @Published var state = State.idle
     /// After the sign-in: what became of the profile (installed until a date, or why not)
     @Published var note: String?
+    /// The profile Apple made, when installing it failed (no VPN): it can be installed again without signing in
+    @Published var uninstalledProfile: Data?
     private var answer: String?
     private let answered = DispatchSemaphore(value: 0)
 
@@ -162,18 +164,13 @@ final class OunceSignIn: ObservableObject {
             }
             Self.password = password
             var note: String?
+            var failed: Data?
             if let profile = answer.profiles?.first.flatMap({ Data(base64Encoded: $0.profile) }) {
                 if OunceDevice.hasPairing {
                     DispatchQueue.main.async { self.state = .installing }
-                    let result = OunceDevice.install([profile])
-                    OunceAccountLog.write("profile install: \(result)")
-                    switch result {
-                    case .success:
-                        try? profile.write(to: OunceProfiles.installedFile, options: .atomic)
-                        let until = OunceProfiles.info(profile)?.expires.formatted(date: .abbreviated, time: .shortened) ?? ""
-                        note = L("refresh.done %@", until)
-                    case .failure(let e):
-                        note = e
+                    switch Self.install(profile) {
+                    case .success(let n): note = n
+                    case .failure(let e): note = e; failed = profile
                     }
                 } else if !OunceCertificates.isKnownToIOS {
                     note = L("certificate.refresh")
@@ -181,6 +178,38 @@ final class OunceSignIn: ObservableObject {
             }
             DispatchQueue.main.async {
                 self.note = note
+                self.uninstalledProfile = failed
+                self.state = .done
+                OunceLibrary.shared.objectWillChange.send()
+            }
+        }
+    }
+
+    /// Installs a profile Apple made; returns what to say either way.
+    private static func install(_ profile: Data) -> Result<String, String> {
+        let result = OunceDevice.install([profile])
+        OunceAccountLog.write("profile install: \(result)")
+        switch result {
+        case .success:
+            try? profile.write(to: OunceProfiles.installedFile, options: .atomic)
+            let until = OunceProfiles.info(profile)?.expires.formatted(date: .abbreviated, time: .shortened) ?? ""
+            return .success(L("refresh.done %@", until))
+        case .failure(let e):
+            return .failure(e)
+        }
+    }
+
+    /// Tries the profile again (after turning the VPN on), without signing in again.
+    func retryInstall() {
+        guard let profile = uninstalledProfile else { return }
+        state = .installing
+        Thread.detachNewThread { [self] in
+            let r = Self.install(profile)
+            DispatchQueue.main.async {
+                switch r {
+                case .success(let n): self.note = n; self.uninstalledProfile = nil
+                case .failure(let e): self.note = e
+                }
                 self.state = .done
                 OunceLibrary.shared.objectWillChange.send()
             }
@@ -272,16 +301,25 @@ struct OunceSignInView: View {
                 case .working:
                     Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.working")) } }
                 case .installing:
-                    Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.installing")) } }
+                    Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.installing")) } } footer: { Text(L("signin.installing.footer")) }
                 case .twoFactor(let q):
                     twoFactor(q)
                 case .tooManyCertificates(let certs):
                     tooMany(certs)
                 case .done:
-                    Section {
-                        Label(L("signin.done"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
-                    } footer: {
-                        if let n = signIn.note { Text(n) }
+                    if signIn.uninstalledProfile != nil {
+                        Section {
+                            Label(L("signin.done.noprofile"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                            Button(L("signin.retry")) { signIn.retryInstall() }.bold()
+                        } footer: {
+                            if let n = signIn.note { Text(n) }
+                        }
+                    } else {
+                        Section {
+                            Label(L("signin.done"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                        } footer: {
+                            if let n = signIn.note { Text(n) }
+                        }
                     }
                 }
             }

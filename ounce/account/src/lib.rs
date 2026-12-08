@@ -326,6 +326,7 @@ fn profile_info(data: &[u8]) -> Option<(String, String, std::time::SystemTime)> 
 }
 
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+const CONNECT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
 /// The most an install may take in all, its search for the port included: past it, it gives up with a message
 /// rather than leave the person waiting.
 const INSTALL_DEADLINE: std::time::Duration = std::time::Duration::from_secs(75);
@@ -351,7 +352,13 @@ async fn misagent_remote_pairing(
         rsd::RsdHandshake,
         services::misagent::MisagentClient,
     };
-    let stream = timed("connect", tokio::net::TcpStream::connect((addr, port))).await?;
+    // A short wait: through the VPN a port answers at once, or refuses; no answer at all means no VPN
+    let stream = match tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect((addr, port))).await {
+        Ok(Ok(s)) => s,
+        Ok(Err(e)) if e.kind() == std::io::ErrorKind::ConnectionRefused => return Err(format!("connect: refused ({e})")),
+        Ok(Err(e)) => return Err(format!("connect: {e}")),
+        Err(_) => return Err("connect: no connection (timed out)".to_string()),
+    };
     let mut rpc = RemotePairingClient::new(RpPairingSocket::new(stream), "Ounce");
     // A pairing that no longer verifies cannot be made again here: that is the person's PIN, on the pairing page
     timed("pair-verify", rpc.connect(&mut file, async || String::new())).await?;
@@ -379,6 +386,8 @@ async fn misagent_any_port(
 ) -> Result<(idevice::services::misagent::MisagentClient, idevice::tcp::handle::AdapterHandle, u16), String> {
     let mut tried = Vec::new();
     let mut last = String::from("connect: no connection");
+    // Whether the iPhone answered at all (a port refused or got further than the connection)
+    let mut reachable = false;
     for &p in ports.iter().chain(std::iter::once(&49152)) {
         if p == 0 || tried.contains(&p) {
             continue;
@@ -388,9 +397,16 @@ async fn misagent_any_port(
             Ok((c, t)) => return Ok((c, t, p)),
             Err(e) => {
                 note(&format!("port {p}: {e}"));
+                if e.starts_with("connect: refused") || !e.starts_with("connect") {
+                    reachable = true;
+                }
                 last = e;
             }
         }
+    }
+    // Nothing answers: the VPN is off (or the address wrong), and knocking on every port would only take long
+    if !reachable {
+        return Err(last);
     }
     note("searching the port");
     // The open ports among the dynamic ones (lockdownd's 62078 aside), 512 at a time
