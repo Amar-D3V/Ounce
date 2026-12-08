@@ -18,12 +18,16 @@ final class OunceGameBuild: ObservableObject, Identifiable {
         var count = ""          // what it has done of what ("5.6 GB of 14.4 GB")
         var eta: Double?        // seconds left in the stage, by the script's estimate
         var started = Date()
+        var took: Double?       // its time, once done
+        var expected: Double?   // the time it should take, when Ounce's side of the build says (the rewrite)
     }
 
     let id = UUID()
     @Published var state = State.running {
         didSet {
+            if state == .installing, installStarted == nil { installStarted = Date() }
             guard isFinished, finished == nil else { return }
+            if state == .done { learnTimes() }
             finished = Date()
             saveLog()
             DispatchQueue.main.async { Self.keepAwake() }
@@ -38,6 +42,8 @@ final class OunceGameBuild: ObservableObject, Identifiable {
     @Published var total = 0            // the script's number of stages, once it says it
     let started = Date()
     @Published var finished: Date?
+    var gameBytes: Int64 = 0            // the game files' size: the stages' times scale with it
+    private var installStarted: Date?
     var installedBundleID: String?
     private var shown = 0.0             // the fraction shown last: the bar never goes back
 
@@ -107,6 +113,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
             appendLog("\(ok ? "✓" : "✗") [\(ev["k"] as? Int ?? 0)/\(total)] \(name) (\(time))" + (summary.isEmpty ? "" : ": \(summary)"))
             update { s in
                 s.done = ok; s.failed = !ok; s.time = time; s.fraction = ok ? 1 : s.fraction; s.eta = nil; s.count = ""
+                s.took = ev["elapsed"] as? Double ?? Date().timeIntervalSince(s.started)
                 if !summary.isEmpty { s.detail = summary }
             }
         case "say":
@@ -117,6 +124,9 @@ final class OunceGameBuild: ObservableObject, Identifiable {
                 if lastLines.count > 40 { lastLines.removeFirst() }
                 parse(line)
             }
+        case "ounce_expect":   // ounce_build.py: how long a stage should take (the rewrite, from its modules' sizes)
+            let stage = (ev["stage"] as? String ?? "").replacingOccurrences(of: #" v\d+\b"#, with: "", options: .regularExpression)
+            if let i = stages.lastIndex(where: { $0.id == stage }) { stages[i].expected = ev["seconds"] as? Double }
         case "game":
             if let n = ev["name"] as? String, !n.isEmpty { self.name = n }
             if icon == nil, let path = ev["icon"] as? String { icon = UIImage(contentsOfFile: path) }
@@ -180,51 +190,84 @@ final class OunceGameBuild: ObservableObject, Identifiable {
         if let i = stages.firstIndex(where: { $0.id == key }) { stages[i] = s } else { stages.append(s) }
     }
 
-    /// About how long a stage takes, relative to the others (BotW on an iPhone 15 Pro): the share of the bar it gets.
-    static func weight(of stage: String) -> Double {
-        let s = stage.lowercased()
-        if s.hasPrefix("extract") { return 8 }
-        if s.hasPrefix("check") { return 2 }
-        if s.hasPrefix("rewrite") { return 20 }
-        if s.hasPrefix("shader split") { return 20 }
-        if s.contains("shaders") { return 30 }
-        if s.contains("app build") || s.contains("ipa") { return 4 }
-        return 5
+    // MARK: Progress
+
+    /// The stages Ounce's builds go through, and about how long each takes per GB of game files on an iPhone, until
+    /// this one has built a game: then its own times (OunceStageTimes in the user defaults) take their place.
+    static let usualStages: [(String, Double)] = [("extract", 3), ("check files", 0.3), ("rewrite", 24), ("shader split", 5),
+                                                    ("iOS shaders", 1.5), ("app build", 1.2)]
+    static let timesKey = "OunceStageTimes"
+    static let installSeconds = 5.0
+
+    private var gigabytes: Double { max(0.3, Double(gameBytes) / 1e9) }
+
+    /// About how long a stage takes for this game: what the build said, else this iPhone's time per GB, else the usual.
+    private func expectedSeconds(_ key: String, said: Double? = nil) -> Double {
+        if let said { return max(1, said) }
+        let learnt = UserDefaults.standard.dictionary(forKey: Self.timesKey) as? [String: Double]
+        let perGB = learnt?[key] ?? Self.usualStages.first(where: { $0.0 == key })?.1 ?? 2
+        return max(1, perGB * gigabytes)
     }
 
-    /// How far a stage is: the script's count where it has one, else a share that grows with its time and slows down
-    /// (it never stands still, and never reaches the end before the stage does).
-    private func progress(of s: Stage, at now: Date) -> Double {
-        if s.done { return 1 }
-        if let f = s.fraction { return min(max(f, 0), 0.99) }
-        let expected = Self.weight(of: s.id) * 20   // seconds
-        return 0.85 * (1 - exp(-now.timeIntervalSince(s.started) / expected))
+    /// The time the build has spent and about the time it takes in all, by now: done stages by their real times, the
+    /// stage at work by what it says of itself (its count and ETA) or by what it usually takes, the stages still to
+    /// come by what they usually take. The bar is the one over the other, so it moves with the time.
+    func estimate(at now: Date = Date()) -> (spent: Double, total: Double) {
+        var spent = 0.0, total = 0.0
+        for s in stages {
+            if s.done || s.failed {
+                let t = s.took ?? 0
+                spent += t; total += t
+                continue
+            }
+            let elapsed = now.timeIntervalSince(s.started), usual = expectedSeconds(s.id, said: s.expected)
+            spent += elapsed
+            if let eta = s.eta, let f = s.fraction, f > 0.1 { total += elapsed + eta }
+            else if let f = s.fraction, f > 0.1 { total += elapsed / f }
+            else if let f = s.fraction, f > 0 { total += max(elapsed, (1 - f / 0.1) * usual + (f / 0.1) * (elapsed / 0.1)) }
+            else { total += max(usual, elapsed * 1.15) }
+        }
+        let seen = Set(stages.map(\.id))
+        for (key, _) in Self.usualStages where !seen.contains(key) { total += expectedSeconds(key) }
+        if let installStarted {
+            let t = now.timeIntervalSince(installStarted)
+            spent += t; total += max(Self.installSeconds, t * 1.15)
+        } else {
+            total += Self.installSeconds
+        }
+        return (spent, max(total, 1))
     }
 
-    /// How far the build is, 0...1: the stages by their weights (the ones the script has not started yet at the usual
-    /// weight), the install the last bit. It only goes forward.
+    /// How far the build is, 0...1. It only goes forward: where an estimate grows, the bar waits for the time.
     func fraction(at now: Date = Date()) -> Double {
         switch state {
         case .done: return 1
-        case .installing: shown = max(shown, 0.97); return shown
         case .failed: return shown
-        case .running: break
+        case .running, .installing: break
         }
-        let seen = stages.reduce(0.0) { $0 + Self.weight(of: $1.id) }
-        let all = seen + Double(max(0, total - stages.count)) * 8
-        guard all > 0 else { return 0.01 }
-        let done = stages.reduce(0.0) { $0 + Self.weight(of: $1.id) * progress(of: $1, at: now) }
-        shown = max(shown, min(0.96, 0.96 * done / all))
+        let e = estimate(at: now)
+        shown = max(shown, min(0.99, e.spent / e.total))
         return shown
     }
 
     var fraction: Double { fraction() }
 
-    /// About how long the build has left, from how fast it went so far (nil at the start, when that says nothing yet).
+    /// About how long the build has left (nil at its very start, before there is anything to go by).
     func remaining(at now: Date = Date()) -> Double? {
-        let f = fraction(at: now), t = now.timeIntervalSince(started)
-        guard case .running = state, f > 0.05, t > 60 else { return nil }
-        return t * (1 - f) / f
+        guard !isFinished, now.timeIntervalSince(started) > 10 else { return nil }
+        let e = estimate(at: now)
+        return max(0, e.total - e.spent)
+    }
+
+    /// After a build that worked: its stages' times per GB, for the next build's estimate (half the old, half the new).
+    private func learnTimes() {
+        var times = UserDefaults.standard.dictionary(forKey: Self.timesKey) as? [String: Double] ?? [:]
+        for s in stages where s.done && s.expected == nil {
+            guard let took = s.took else { continue }
+            let perGB = took / gigabytes
+            times[s.id] = times[s.id].map { 0.5 * $0 + 0.5 * perGB } ?? perGB
+        }
+        UserDefaults.standard.set(times, forKey: Self.timesKey)
     }
 
     /// The stage at work now.

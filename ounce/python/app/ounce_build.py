@@ -171,6 +171,7 @@ def estimated_rewrite(b, real, items, jobs, make_cmd, log_path, env, tool, poll)
         state['done'], state['since'] = n, time.monotonic()
         b.PROG.set(done=int(1000 * share()), total=1000, unit='‰', est=True)
 
+    b.PROG.event('ounce_expect', stage='rewrite', seconds=round(total / 2**20 * rate, 1))   # the app's bar takes this time for the stage
     threading.Thread(target=ticker, name='ounce-rewrite-progress', daemon=True).start()
     try:
         return real(items, jobs, make_cmd, log_path, env=env, tool=tool, on_done=done, poll=poll)
