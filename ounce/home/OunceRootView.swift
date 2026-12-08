@@ -1,32 +1,17 @@
-// Ounce's home screen over LiveContainer: LiveContainer's own views stay underneath (they keep doing their checks,
-// open its links and show its alerts), and open from the home screen's LiveContainer button.
+// Ounce's home screen over LiveContainer: LiveContainer's own views stay underneath, out of sight (they keep doing their
+// checks, open its links and show its alerts); Ounce shows only its own screens.
 import SwiftUI
 
 struct OunceRootView: View {
     @StateObject private var library = OunceLibrary.shared
-    @State private var showsLiveContainer = false
 
     var body: some View {
         ZStack {
             LCTabView()
-                .overlay(alignment: .bottomTrailing) {
-                    if showsLiveContainer {
-                        Button {
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) { showsLiveContainer = false }
-                        } label: {
-                            Label(L("home.back"), systemImage: "house.fill")
-                                .font(.headline)
-                                .padding(.horizontal, 18).padding(.vertical, 12)
-                                .background(.ultraThinMaterial, in: Capsule())
-                        }
-                        .padding(.trailing, 20).padding(.bottom, 90)
-                    }
-                }
-            if !showsLiveContainer {
-                OunceHomeView(showsLiveContainer: $showsLiveContainer)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
-            }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            OunceHomeView()
+                .zIndex(1)
         }
         .environmentObject(library)
         .task {

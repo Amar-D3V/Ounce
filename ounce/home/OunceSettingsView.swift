@@ -1,9 +1,8 @@
 // Ounce's settings: the signing certificate, the keys, the build's defaults, a self-check of
-// the build tools, LiveContainer's own settings, and the licences.
+// the build tools, and the licences.
 import SwiftUI
 
 struct OunceSettingsView: View {
-    let openLiveContainer: () -> Void
     @EnvironmentObject private var library: OunceLibrary
     @Environment(\.dismiss) private var dismiss
 
@@ -76,12 +75,6 @@ struct OunceSettingsView: View {
                             .textSelection(.enabled)
                     }
                 } footer: { Text(L("settings.check.footer")) }
-
-                Section {
-                    Button { dismiss(); openLiveContainer() } label: {
-                        Label(L("settings.livecontainer"), systemImage: "square.stack.3d.up.fill")
-                    }
-                } footer: { Text(L("settings.livecontainer.footer")) }
 
                 Section(L("settings.about")) {
                     LabeledContent(L("settings.version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")

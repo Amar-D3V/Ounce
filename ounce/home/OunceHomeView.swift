@@ -31,7 +31,6 @@ enum OunceHomeItem: Identifiable, Equatable {
 }
 
 struct OunceHomeView: View {
-    @Binding var showsLiveContainer: Bool
     @EnvironmentObject private var library: OunceLibrary
     @EnvironmentObject private var sharedModel: SharedModel
     @StateObject private var pad = OunceGamepad()
@@ -101,7 +100,7 @@ struct OunceHomeView: View {
         .sheet(item: $sheet) { s in
             switch s {
             case .add: OunceAddGameView { sheet = nil }
-            case .settings: OunceSettingsView(openLiveContainer: { sheet = nil; openLiveContainer() })
+            case .settings: OunceSettingsView()
             case .build(let b): OunceBuildDetailView(build: b) { sheet = nil }
             }
         }
@@ -199,7 +198,6 @@ struct OunceHomeView: View {
     private var buttons: some View {
         HStack(spacing: 28) {
             OunceRoundButton(symbol: "plus", tint: .green, label: L("home.add")) { sheet = .add }
-            OunceRoundButton(symbol: "square.stack.3d.up.fill", tint: .orange, label: L("home.livecontainer")) { openLiveContainer() }
             OunceRoundButton(symbol: "gearshape.fill", tint: .gray, label: L("home.settings")) { sheet = .settings }
         }
     }
@@ -272,12 +270,8 @@ struct OunceHomeView: View {
         Task { await library.play(app) }
     }
 
-    private func openLiveContainer() {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.9)) { showsLiveContainer = true }
-    }
-
     private func press(_ button: OunceGamepad.Button) {
-        guard sheet == nil, details == nil, !showsLiveContainer else {
+        guard sheet == nil, details == nil else {
             if button == .b { sheet = nil; details = nil }
             return
         }

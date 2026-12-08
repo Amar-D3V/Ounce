@@ -140,11 +140,6 @@ struct OunceGameInfoView: View {
                         LabeledContent(L("game.lastPlayed"), value: d.formatted(date: .abbreviated, time: .shortened))
                     }
                 }
-                Section {
-                    NavigationLink(L("game.lcSettings")) {
-                        LCAppSettingsView(model: app)
-                    }
-                }
             }
             .navigationTitle(L("game.info"))
             .navigationBarTitleDisplayMode(.inline)
