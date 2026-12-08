@@ -65,7 +65,7 @@ struct OunceHomeView: View {
         GeometryReader { geo in
             if geo.size.width > geo.size.height { landscape(geo.size) } else { portrait(geo.size) }
         }
-        .background(OunceTheme.background.ignoresSafeArea())
+        .background(ambience)
         .statusBarHidden()   // the home screen has its own clock
         .sheet(item: $sheet) { s in
             switch s {
@@ -102,25 +102,24 @@ struct OunceHomeView: View {
 
     /// Landscape, the Switch's own: a row of tiles from the left, the selected one's name above it.
     private func landscape(_ size: CGSize) -> some View {
-        let side = min(size.height * 0.5, size.width * 0.26)
+        // What the column holds besides the tiles: the top bar, the name, the tiles' padding, the buttons and the footer
+        let side = max(110, min(size.width * 0.26, size.height - 200))
         return VStack(spacing: 0) {
             topBar
                 .padding(.horizontal, 24).padding(.top, 8)
             Spacer(minLength: 8)
-            Text(title(of: selected))
+            name
                 .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(OunceTheme.accent)
                 .lineLimit(1)
                 .padding(.horizontal, 28)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(nil, value: selection)
             tiles(side: side)
                 .frame(height: side + 24)
             emptyNote
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
             banners
-            buttons
-            Spacer(minLength: 8)
+            buttons(labels: false)
+            Spacer(minLength: 4)
             footer(swipe: false)
         }
     }
@@ -135,22 +134,56 @@ struct OunceHomeView: View {
             Spacer(minLength: 12)
             carousel(side: side, width: size.width)
                 .frame(height: side + 32)
-            Text(title(of: selected))
+            name
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(OunceTheme.accent)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .padding(.horizontal, 32)
+                .frame(maxWidth: .infinity)
                 .frame(height: 64, alignment: .top)
                 .padding(.top, 12)
-                .animation(nil, value: selection)
             emptyNote
             Spacer(minLength: 12)
             banners
-            buttons
+            buttons(labels: true)
                 .padding(.bottom, 20)
             footer(swipe: true)
         }
+    }
+
+    /// The selected tile's name, which changes with a short slide.
+    private var name: some View {
+        Text(title(of: selected))
+            .foregroundStyle(OunceTheme.accent)
+            .id(selection)
+            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .opacity))
+            .animation(.easeOut(duration: 0.25), value: selection)
+    }
+
+    /// Behind everything: the selected game's art, blurred and dimmed, fading from one game to the next, with a slow glow
+    /// in Ounce's colour drifting over it.
+    private var ambience: some View {
+        ZStack {
+            OunceTheme.background
+            if case .game(let app) = selected, let art = OunceIcons.tile(for: app.appInfo) {
+                Image(uiImage: art)
+                    .resizable().scaledToFill()
+                    .blur(radius: 50, opaque: true)
+                    .saturation(1.4)
+                    .opacity(0.5)
+                    .id(selection)
+                    .transition(.opacity)
+            }
+            TimelineView(.animation(minimumInterval: 1 / 20)) { ctx in
+                let t = ctx.date.timeIntervalSinceReferenceDate
+                RadialGradient(colors: [OunceTheme.accent.opacity(0.22), .clear], center: UnitPoint(x: 0.5 + 0.35 * cos(t / 9), y: 0.35 + 0.2 * sin(t / 7)),
+                               startRadius: 0, endRadius: 420)
+                    .blendMode(.plusLighter)
+            }
+            LinearGradient(colors: [.clear, OunceTheme.background.opacity(0.85)], startPoint: .center, endPoint: .bottom)
+        }
+        .animation(.easeInOut(duration: 0.6), value: selection)
+        .ignoresSafeArea()
     }
 
     @ViewBuilder private var emptyNote: some View {
@@ -261,10 +294,10 @@ struct OunceHomeView: View {
         .buttonStyle(OuncePressStyle())
     }
 
-    private var buttons: some View {
-        HStack(spacing: 28) {
-            OunceRoundButton(symbol: "plus", tint: .green, label: L("home.add")) { sheet = .add }
-            OunceRoundButton(symbol: "gearshape.fill", tint: .gray, label: L("home.settings")) { sheet = .settings }
+    private func buttons(labels: Bool) -> some View {
+        HStack(spacing: labels ? 28 : 20) {
+            OunceRoundButton(symbol: "plus", tint: .green, label: L("home.add"), showsLabel: labels) { sheet = .add }
+            OunceRoundButton(symbol: "gearshape.fill", tint: .gray, label: L("home.settings"), showsLabel: labels) { sheet = .settings }
         }
     }
 
@@ -280,7 +313,7 @@ struct OunceHomeView: View {
                     Text(L(swipe ? "hint.swipe" : "hint.touch")).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .padding(.horizontal, 28).frame(height: 44)
+            .padding(.horizontal, 28).frame(height: swipe ? 44 : 34)
         }
     }
 
@@ -536,24 +569,29 @@ struct OunceRoundButton: View {
     let symbol: String
     let tint: Color
     let label: String
+    var showsLabel = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .semibold))
+                    .font(.system(size: showsLabel ? 22 : 20, weight: .semibold))
                     .foregroundStyle(tint)
-                    .frame(width: 58, height: 58)
-                    .background(OunceTheme.button, in: Circle())
-                    .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-                Text(label).font(.caption2).foregroundStyle(.secondary)
-                    .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
-                    .frame(height: 28, alignment: .top)
+                    .frame(width: showsLabel ? 58 : 50, height: showsLabel ? 58 : 50)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .overlay(Circle().strokeBorder(.white.opacity(0.08)))
+                    .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+                if showsLabel {
+                    Text(label).font(.caption2).foregroundStyle(.secondary)
+                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                        .frame(height: 28, alignment: .top)
+                }
             }
-            .frame(width: 92)
+            .frame(width: showsLabel ? 92 : 56)
         }
         .buttonStyle(OuncePressStyle())
+        .accessibilityLabel(label)
     }
 }
 
