@@ -401,7 +401,8 @@ pub extern "C" fn ounce_pair_host(
     let ctx = Ctx(ctx);
     let result = runtime().and_then(|rt| {
         rt.block_on(async move {
-            let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::UNSPECIFIED, 0)).await.map_err(|e| format!("bind: {e}"))?;
+            // IPv6 and IPv4 alike (Darwin's IPv6 sockets take both): iOS may come over either
+            let listener = tokio::net::TcpListener::bind((std::net::Ipv6Addr::UNSPECIFIED, 0)).await.map_err(|e| format!("bind: {e}"))?;
             let port = listener.local_addr().map_err(|e| format!("{e}"))?.port();
             let mut file = RpPairingFile::generate(&name);
             let mut info = PairableHostInfo::generate(&name, "Mac17,7");
@@ -413,17 +414,35 @@ pub extern "C" fn ounce_pair_host(
             let c = ctx;
             let j = CString::new(json).unwrap_or_default();
             ready(c.0, j.as_ptr());
+            let pin_shown = Arc::new(std::sync::atomic::AtomicBool::new(false));
             let pair = async {
-                let (stream, _) = listener.accept().await.map_err(|e| format!("accept: {e}"))?;
-                let mut host = PairableHost::new(RpPairingSocket::new_device(stream), info);
-                host.accept(&mut file, |p| async move {
-                    let c = ctx;
-                    let p = CString::new(p).unwrap_or_default();
-                    pin(c.0, p.as_ptr());
-                })
-                .await
-                .map_err(|e| format!("{e}"))?;
-                Ok::<_, String>(())
+                // iOS can connect more than once before the conversation that pairs (looking at the host first):
+                // a connection that ends before the PIN was asked for is waited past
+                let mut last = String::from("no device connected");
+                for _ in 0..8 {
+                    let (stream, _) = listener.accept().await.map_err(|e| format!("accept: {e}"))?;
+                    let mut host = PairableHost::new(RpPairingSocket::new_device(stream), info.clone());
+                    let shown = pin_shown.clone();
+                    let r = host
+                        .accept(&mut file, |p| async move {
+                            shown.store(true, std::sync::atomic::Ordering::SeqCst);
+                            let c = ctx;
+                            let p = CString::new(p).unwrap_or_default();
+                            pin(c.0, p.as_ptr());
+                        })
+                        .await;
+                    match r {
+                        Ok(_) => return Ok(()),
+                        Err(e) => {
+                            eprintln!("[ounce-account] pairing connection: {e}");
+                            last = format!("{e}");
+                            if pin_shown.load(std::sync::atomic::Ordering::SeqCst) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                Err::<(), String>(last)
             };
             tokio::select! {
                 biased;

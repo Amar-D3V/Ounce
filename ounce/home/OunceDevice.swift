@@ -4,7 +4,7 @@
 // the device's address (LocalDevVPN) with a pairing file. From iOS 27 the iPhone pairs with Ounce itself (Settings ›
 // Privacy & Security › Developer Mode, OuncePairingView); before, the pairing file is made once on a computer. So a
 // new certificate works at once, and Ounce with its games is refreshed in place, without installing it again.
-import BackgroundTasks
+import AVFoundation
 import Foundation
 import Security
 import SwiftUI
@@ -125,7 +125,6 @@ struct OunceDeviceSection: View {
     @State private var host = OunceDevice.host
     @State private var checking = false
     @State private var result: Result<Int, String>?
-    @State private var pairingHere = false
 
     var body: some View {
         Section {
@@ -144,7 +143,7 @@ struct OunceDeviceSection: View {
                 hasPairing = OunceDevice.hasPairing
             }
             if OunceDevice.canPairHere {
-                Button { pairingHere = true } label: { Label(L("pairing.start"), systemImage: "iphone.radiowaves.left.and.right") }
+                OuncePairingRows { hasPairing = OunceDevice.hasPairing; result = nil }
             }
             Button(hasPairing ? L("device.pairing.replace") : L("device.pairing.import")) { importing = true }
             if hasPairing {
@@ -181,18 +180,24 @@ struct OunceDeviceSection: View {
             }
         } header: { Text(L("device.title")) } footer: { Text(OunceDevice.canPairHere ? L("device.footer.here") : L("device.footer")) }
         .onDisappear { OunceDevice.host = host }
-        .sheet(isPresented: $pairingHere) { OuncePairingView { hasPairing = OunceDevice.hasPairing; result = nil } }
     }
 }
 
 // MARK: - Pairing on the iPhone itself
 
-/// Runs Ounce as a pairable host (ounce/account): it listens, advertises itself over Bonjour, and shows the PIN the
-/// person types under Settings › Privacy & Security › Developer Mode.
+/// Runs Ounce as a pairable host (ounce/account): it listens, advertises itself over Bonjour, and the person pairs
+/// under Settings › Privacy & Security › Developer Mode, typing the PIN Ounce posts as a notification. One pairing
+/// for the whole app, shown in the settings; it keeps running while the person is in Settings.
 final class OuncePairing: NSObject, ObservableObject, NetServiceDelegate {
-    enum State: Equatable { case starting, waiting, pin(String), done, failed(String) }
-    @Published var state = State.starting
+    static let shared = OuncePairing()
+
+    enum State: Equatable { case idle, waiting, pin(String), done, failed(String) }
+    @Published private(set) var state = State.idle
+    var isActive: Bool { if case .waiting = state { return true }; if case .pin = state { return true }; return false }
+
     private var service: NetService?
+    private let keepAlive = OunceKeepAlive()
+    private var run = 0
 
     private typealias Ready = @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<CChar>?) -> Void
     private typealias Host = @convention(c) (UnsafePointer<CChar>, Bool, Ready, Ready, UnsafeMutableRawPointer?,
@@ -200,57 +205,62 @@ final class OuncePairing: NSObject, ObservableObject, NetServiceDelegate {
                                              UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> Int32
     private typealias Cancel = @convention(c) () -> Void
 
-    /// First without a PIN (the person only confirms in Settings); after a failure, with one.
-    private var pinless = true
-
     func start() {
-        guard let run = OunceSignIn.symbol("ounce_pair_host", Host.self) else { state = .failed(L("signin.error.missing")); return }
-        state = .starting
-        keepRunning()
+        guard !isActive else { return }
+        guard let host = OunceSignIn.symbol("ounce_pair_host", Host.self) else { state = .failed(L("signin.error.missing")); return }
+        run += 1
+        state = .waiting
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        keepAlive.start()
         let me = Unmanaged.passRetained(self)
-        let pinless = self.pinless
         Thread.detachNewThread {
             defer { me.release() }
             var out: UnsafeMutablePointer<CChar>?
             var error: UnsafeMutablePointer<CChar>?
-            let code = run("Ounce", pinless,
-                           { ctx, json in
-                               guard let ctx, let json else { return }
-                               let me = Unmanaged<OuncePairing>.fromOpaque(ctx).takeUnretainedValue()
-                               let data = Data(String(cString: json).utf8)
-                               DispatchQueue.main.async { me.advertise(data) }
-                           },
-                           { ctx, pin in
-                               guard let ctx, let pin else { return }
-                               let me = Unmanaged<OuncePairing>.fromOpaque(ctx).takeUnretainedValue()
-                               let p = String(cString: pin)
-                               DispatchQueue.main.async { me.state = .pin(p); me.notify(pin: p) }
-                           },
-                           me.toOpaque(), &out, &error)
+            let code = host("Ounce", false,
+                            { ctx, json in
+                                guard let ctx, let json else { return }
+                                let me = Unmanaged<OuncePairing>.fromOpaque(ctx).takeUnretainedValue()
+                                let data = Data(String(cString: json).utf8)
+                                DispatchQueue.main.async { me.advertise(data) }
+                            },
+                            { ctx, pin in
+                                guard let ctx, let pin else { return }
+                                let me = Unmanaged<OuncePairing>.fromOpaque(ctx).takeUnretainedValue()
+                                let p = String(cString: pin)
+                                DispatchQueue.main.async {
+                                    me.state = .pin(p)
+                                    OuncePairing.notify(L("pairing.notification %@", p))
+                                }
+                            },
+                            me.toOpaque(), &out, &error)
             let answer = out.flatMap { try? JSONSerialization.jsonObject(with: Data(String(cString: $0).utf8)) as? [String: Any] }
             let reason = error.map { String(cString: $0) }
             OunceSignIn.free(out); OunceSignIn.free(error)
             let me = me.takeUnretainedValue()
-            DispatchQueue.main.async {
-                me.service?.stop(); me.service = nil
-                me.stopRunning(success: code == 0)
-                if code == 0, let b = answer?["pairing"] as? String, let file = Data(base64Encoded: b) {
-                    OunceDevice.store(file)
-                    me.state = .done
-                    me.notify(pin: nil)
-                } else if reason != "canceled" {
-                    NSLog("[Ounce] pairing: %@", reason ?? "?")
-                    me.pinless = false
-                    me.state = .failed(L("pairing.failed"))
-                }
-            }
+            DispatchQueue.main.async { me.finish(answer?["pairing"] as? String, reason) }
+        }
+    }
+
+    private func finish(_ file: String?, _ reason: String?) {
+        service?.stop(); service = nil
+        keepAlive.stop()
+        if let file, let data = Data(base64Encoded: file) {
+            OunceDevice.store(data)
+            state = .done
+            Self.notify(L("pairing.done"))
+        } else if reason == "canceled" {
+            state = .idle
+        } else {
+            NSLog("[Ounce] pairing: %@", reason ?? "?")
+            state = .failed(L("pairing.failed"))
+            Self.notify(L("pairing.failed"))
         }
     }
 
     /// Advertises the listening host as `_remotepairing-pairable-host._tcp` with the TXT record iOS checks.
     private func advertise(_ json: Data) {
-        guard let o = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
+        guard isActive, let o = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
               let port = o["port"] as? Int, let identifier = o["identifier"] as? String,
               let txt = o["txt"] as? [String: String] else { return }
         let s = NetService(domain: "local.", type: "_remotepairing-pairable-host._tcp.", name: identifier, port: Int32(port))
@@ -258,108 +268,100 @@ final class OuncePairing: NSObject, ObservableObject, NetServiceDelegate {
         s.delegate = self
         s.publish()
         service = s
-        state = .waiting
+        NSLog("[Ounce] pairing: listening on port %d", port)
     }
 
     func netService(_ sender: NetService, didNotPublish errorDict: [String: NSNumber]) {
         NSLog("[Ounce] pairing advert: %@", errorDict)
+        cancel()
         state = .failed(L("pairing.network"))
     }
 
     func cancel() {
+        guard isActive else { return }
         service?.stop(); service = nil
         OunceSignIn.symbol("ounce_pair_cancel", Cancel.self)?()
-        stopRunning(success: false)
     }
 
-    /// The person is in Settings meanwhile: the pairing runs on as a continued task the system shows (and, where
-    /// that is not offered, as long as a background task lasts).
-    private static let taskID = (Bundle.main.bundleIdentifier ?? "dev.ounce-nx.app") + ".pairing"
-    private static var registered = false
-    private static var task: AnyObject?   // BGContinuedProcessingTask (iOS 26)
-    private var background = UIBackgroundTaskIdentifier.invalid
-
-    private func keepRunning() {
-        background = UIApplication.shared.beginBackgroundTask(withName: "Ounce pairing") { [weak self] in self?.stopRunning(success: false) }
-        guard #available(iOS 26, *) else { return }
-        if !Self.registered {
-            Self.registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.taskID, using: .main) { t in
-                guard let t = t as? BGContinuedProcessingTask else { t.setTaskCompleted(success: false); return }
-                t.progress.totalUnitCount = 1
-                t.expirationHandler = { OuncePairing.task = nil }
-                OuncePairing.task = t
-            }
-        }
-        let request = BGContinuedProcessingTaskRequest(identifier: Self.taskID, title: L("pairing.title"), subtitle: L("pairing.task"))
-        request.strategy = .fail
-        do { try BGTaskScheduler.shared.submit(request) } catch { NSLog("[Ounce] pairing task: %@", "\(error)") }
-    }
-
-    private func stopRunning(success: Bool) {
-        if #available(iOS 26, *), let t = Self.task as? BGContinuedProcessingTask {
-            t.progress.completedUnitCount = 1; t.setTaskCompleted(success: success); Self.task = nil
-        }
-        if background != .invalid { UIApplication.shared.endBackgroundTask(background); background = .invalid }
-    }
-
-    /// The PIN, over Settings (where the person types it); nil: pairing done.
-    private func notify(pin: String?) {
+    private static func notify(_ body: String) {
         let c = UNMutableNotificationContent()
         c.title = L("pairing.title")
-        c.body = pin.map { L("pairing.notification %@", $0) } ?? L("pairing.done")
-        c.sound = pin == nil ? nil : .default
-        let r = UNNotificationRequest(identifier: "dev.ounce-nx.pairing", content: c, trigger: nil)
-        UNUserNotificationCenter.current().add(r)
+        c.body = body
+        c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "dev.ounce-nx.pairing", content: c, trigger: nil))
     }
 }
 
-struct OuncePairingView: View {
-    var onDone: () -> Void = {}
-    @StateObject private var pairing = OuncePairing()
-    @Environment(\.dismiss) private var dismiss
+/// Keeps Ounce running in the background while the person pairs in Settings: silent audio, mixed with what plays.
+final class OunceKeepAlive {
+    private var player: AVAudioPlayer?
+
+    func start() {
+        guard player == nil else { return }
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+        guard let p = try? AVAudioPlayer(data: Self.silence) else { return }
+        p.numberOfLoops = -1
+        p.play()
+        player = p
+    }
+
+    func stop() {
+        player?.stop()
+        player = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// One second of silence, as a WAVE file.
+    private static let silence: Data = {
+        let rate: UInt32 = 8000
+        let samples = Data(count: Int(rate) * 2)
+        var d = Data()
+        func put<T: FixedWidthInteger>(_ v: T) { withUnsafeBytes(of: v.littleEndian) { d.append(contentsOf: $0) } }
+        d.append(contentsOf: Array("RIFF".utf8)); put(UInt32(36 + samples.count)); d.append(contentsOf: Array("WAVE".utf8))
+        d.append(contentsOf: Array("fmt ".utf8)); put(UInt32(16)); put(UInt16(1)); put(UInt16(1))
+        put(rate); put(rate * 2); put(UInt16(2)); put(UInt16(16))
+        d.append(contentsOf: Array("data".utf8)); put(UInt32(samples.count)); d.append(samples)
+        return d
+    }()
+}
+
+/// The pairing, inline in the settings' Refresh section.
+struct OuncePairingRows: View {
+    var onPaired: () -> Void
+    @ObservedObject private var pairing = OuncePairing.shared
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                Spacer()
-                switch pairing.state {
-                case .starting:
-                    ProgressView()
-                case .waiting:
-                    Image(systemName: "iphone.radiowaves.left.and.right").font(.system(size: 56)).foregroundStyle(OunceTheme.accent)
-                    Text(L("pairing.steps")).multilineTextAlignment(.center)
-                    Button(L("pairing.settings")) {
-                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                case .pin(let pin):
-                    Text(L("pairing.pin")).multilineTextAlignment(.center)
-                    Text(pin).font(.system(size: 52, weight: .bold, design: .monospaced)).textSelection(.enabled)
-                    ProgressView()
-                case .done:
-                    Image(systemName: "checkmark.seal.fill").font(.system(size: 56)).foregroundStyle(.green)
-                    Text(L("pairing.done")).multilineTextAlignment(.center)
-                case .failed(let e):
-                    Image(systemName: "xmark.octagon.fill").font(.system(size: 56)).foregroundStyle(.red)
-                    Text(e).multilineTextAlignment(.center)
-                    Button(L("pairing.again")) { pairing.start() }.buttonStyle(.borderedProminent)
-                }
-                Spacer()
-                Text(L("pairing.footer")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        Group { rows }
+            .onChange(of: pairing.state) { _, s in if s == .done { onPaired() } }
+    }
+
+    @ViewBuilder private var rows: some View {
+        switch pairing.state {
+        case .idle, .done, .failed:
+            Button { pairing.start() } label: { Label(L("pairing.start"), systemImage: "iphone.radiowaves.left.and.right") }
+            if case .failed(let e) = pairing.state { Text(e).font(.footnote).foregroundStyle(.red) }
+        case .waiting:
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) { ProgressView(); Text(L("pairing.task")).bold() }
+                Text(L("pairing.steps")).font(.callout)
+                Text(L("pairing.footer")).font(.footnote).foregroundStyle(.secondary)
             }
-            .padding(24)
-            .navigationTitle(L("pairing.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(pairing.state == .done ? L("common.done") : L("common.cancel")) {
-                        if pairing.state != .done { pairing.cancel() } else { onDone() }
-                        dismiss()
-                    }
+            .padding(.vertical, 4)
+            Button(L("pairing.settings")) {
+                // Settings' privacy page where it opens, else Ounce's own page in Settings
+                UIApplication.shared.open(URL(string: "App-prefs:Privacy")!) { ok in
+                    if !ok, let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                 }
             }
-            .onAppear { if pairing.state == .starting { pairing.start() } }
-            .onDisappear { if pairing.state != .done { pairing.cancel() } else { onDone() } }
+            Button(L("common.cancel"), role: .destructive) { pairing.cancel() }
+        case .pin(let pin):
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L("pairing.pin"))
+                Text(pin).font(.system(size: 40, weight: .bold, design: .monospaced)).textSelection(.enabled)
+            }
+            Button(L("common.cancel"), role: .destructive) { pairing.cancel() }
         }
     }
 }

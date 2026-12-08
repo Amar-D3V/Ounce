@@ -65,8 +65,6 @@ plutil -replace CFBundleAllowMixedLocalizations -bool YES "$P"
 plutil -insert CFBundleURLTypes.1 -json '{"CFBundleURLName":"dev.ounce-nx.app.urlscheme","CFBundleURLSchemes":["ounce-nx"]}' "$P"
 plutil -insert LSApplicationQueriesSchemes.0 -string altstore-classic "$P"
 plutil -insert LSApplicationQueriesSchemes.0 -string altstore "$P"
-# Pairing the iPhone with Ounce runs on while the person is in Settings (ounce/home/OunceDevice.swift)
-plutil -insert BGTaskSchedulerPermittedIdentifiers.0 -string '$(PRODUCT_BUNDLE_IDENTIFIER).pairing' "$P"
 for k in UILaunchStoryboardName UILaunchImages UILaunchImageFile CFBundleIconUsesAutomaticDarkModeVariant; do plutil -remove "$k" "$P" 2>/dev/null || true; done
 plutil -replace UILaunchScreen -json '{}' "$P"
 ln -sfn "$L/work" "$HERE/LiveContainer"

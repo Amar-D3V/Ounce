@@ -46,6 +46,8 @@ extension OunceLibrary {
     /// as the home screen's Add button would.
     func runAutomation() {
         let args = ProcessInfo.processInfo.arguments
+        // `--ounce-pair`: starts pairing this iPhone with Ounce, as the settings' button does
+        if args.contains("--ounce-pair") { OuncePairing.shared.start() }
         // `--ounce-check-device [address]`: connects to the iPhone's services as the refresh does, and logs the result
         if let i = args.firstIndex(of: "--ounce-check-device") {
             if i + 1 < args.count, !args[i + 1].hasPrefix("--") { OunceDevice.host = args[i + 1] }

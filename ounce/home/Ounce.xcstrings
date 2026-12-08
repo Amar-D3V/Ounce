@@ -7566,95 +7566,6 @@
         }
       }
     },
-    "pairing.again": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch einmal"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try again"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一度"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 시도"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opnieuw"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spróbuj ponownie"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tentar de novo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё раз"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeniden dene"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重试"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重試"
-          }
-        }
-      }
-    },
     "pairing.done": {
       "extractionState": "manual",
       "localizations": {
@@ -7750,85 +7661,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Kopplung ist nicht zustande gekommen. Versuch es noch einmal; diesmal fragen die Einstellungen nach einem Code."
+            "value": "Die Kopplung ist nicht zustande gekommen. Versuch es noch einmal."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The pairing did not finish. Try again; this time Settings asks for a code."
+            "value": "The pairing did not finish. Try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El emparejamiento no se completó. Inténtalo de nuevo; esta vez Ajustes pedirá un código."
+            "value": "El emparejamiento no se completó. Inténtalo de nuevo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’appairage n’a pas abouti. Réessaie ; cette fois Réglages demandera un code."
+            "value": "L’appairage n’a pas abouti. Réessaie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’abbinamento non è riuscito. Riprova; questa volta Impostazioni chiederà un codice."
+            "value": "L’abbinamento non è riuscito. Riprova."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリングが完了しませんでした。もう一度お試しください。今回は設定でコードを求められます。"
+            "value": "ペアリングが完了しませんでした。もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "페어링이 완료되지 않았습니다. 다시 시도하세요. 이번에는 설정에서 코드를 묻습니다."
+            "value": "페어링이 완료되지 않았습니다. 다시 시도하세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De koppeling is niet gelukt. Probeer het opnieuw; deze keer vraagt Instellingen om een code."
+            "value": "De koppeling is niet gelukt. Probeer het opnieuw."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parowanie się nie udało. Spróbuj ponownie; tym razem Ustawienia poproszą o kod."
+            "value": "Parowanie się nie udało. Spróbuj ponownie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O pareamento não foi concluído. Tente de novo; desta vez os Ajustes pedem um código."
+            "value": "O pareamento não foi concluído. Tente de novo."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сопряжение не завершилось. Попробуй ещё раз; теперь Настройки попросят код."
+            "value": "Сопряжение не завершилось. Попробуй ещё раз."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşleme tamamlanmadı. Yeniden dene; bu kez Ayarlar bir kod isteyecek."
+            "value": "Eşleme tamamlanmadı. Yeniden dene."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配对未完成。请重试；这次“设置”会要求输入代码。"
+            "value": "配对未完成。请重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "配對未完成。請重試；這次「設定」會要求輸入代碼。"
+            "value": "配對未完成。請重試。"
           }
         }
       }
