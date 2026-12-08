@@ -44,6 +44,7 @@ struct OunceHomeView: View {
     @State private var optionsArmed: String?
     @State private var refreshing = false
     @State private var gridAppeared = false
+    @State private var gridAtTop = true
     @State private var carouselDrag: CGFloat = 0
     @State private var wide = false
     @State private var backdrop: [UIImage?] = [nil, nil]
@@ -323,6 +324,10 @@ struct OunceHomeView: View {
         let resumeGame = showingFavorites || showingSearch ? nil : resume
         return ScrollViewReader { scroller in
             ScrollView(showsIndicators: false) {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: OunceGridOffsetKey.self, value: proxy.frame(in: .named("ounceGrid")).minY)
+                }
+                .frame(height: 0)
                 VStack(spacing: 0) {
                     if let resumeGame {
                         resumeCard(resumeGame)
@@ -343,13 +348,22 @@ struct OunceHomeView: View {
                     .padding(.bottom, 110)
                 }
             }
-            .refreshable { if !showingSearch { showingSearch = true } }
+            .coordinateSpace(name: "ounceGrid")
             .onChange(of: selectedId) { _, id in
                 guard let id else { return }
                 withAnimation(.easeInOut(duration: 0.25)) { scroller.scrollTo(id, anchor: .center) }
             }
         }
         .onAppear { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { gridAppeared = true } }
+        .onPreferenceChange(OunceGridOffsetKey.self) { gridAtTop = $0 >= -2 }
+        // Pulled down from the top: the search opens (no spinner, as the list has nothing to reload)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24)
+                .onEnded { value in
+                    guard gridAtTop, !showingSearch, value.translation.height > 110,
+                          abs(value.translation.width) * 2 < value.translation.height else { return }
+                    showingSearch = true
+                })
     }
 
     private func gridCell(_ item: OunceHomeItem) -> some View {
@@ -770,6 +784,11 @@ struct OunceHomeView: View {
         case .plus: sheet = .settings
         }
     }
+}
+
+private struct OunceGridOffsetKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 /// A game's or a build's cover with rounded corners.
