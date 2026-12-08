@@ -132,6 +132,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
 
     static func count(done: Double?, total: Double?, unit: String, estimate: Bool) -> String {
         guard let done else { return "" }
+        if unit == "‰" { return "" }   // an estimate per mille (the rewrite): the bar alone says it
         let approx = estimate ? "~" : ""
         if unit == "B" {
             let d = ByteCountFormatter.string(fromByteCount: Int64(done), countStyle: .file)

@@ -9,6 +9,9 @@ nxnative's script runs unchanged; what an iOS app lacks is supplied around it:
 - the checks for tools only a Mac has (Xcode, xcodegen, make, zstd, glslang) are left out, and so is the Rosetta check;
 - a RomFS image whose file identity changes while its file formats are checked is checked again (twice at most), with
   what changed in the log: on the iPhone the image the extraction has just finished has changed under that check;
+- the rewrite (patch_nso.py, one module after another) reports how far it is only when a module is done, and main is
+  most of the work: its progress is estimated from the modules' sizes and this iPhone's rate, learnt from the last
+  rewrites (rewrite_rate.json in Application Support/Ounce), so the bar moves while main is rewritten;
 - the 5 GB the script wants free in the IPA's folder before its app build are not asked for: ounce_ipa.py writes no IPA
   and makes the app from clones of the build's files, which take no space (OUNCE_APP_OUT);
 - the environment holds what those tools would answer (the iOS SDK's version for xcrun) and keeps the work in this
@@ -114,6 +117,70 @@ def patch(b, argv):
                 time.sleep(5)
     check_formats.__wrapped__ = real_check_formats
     b.check_formats = check_formats
+
+    real_run_parallel = b.proc_group.run_parallel
+
+    def run_parallel(items, jobs, make_cmd, log_path, *, env=None, tool='subprocess', on_done=None, poll=0.2):
+        if tool != 'patch_nso.py' or on_done is None:
+            return real_run_parallel(items, jobs, make_cmd, log_path, env=env, tool=tool, on_done=on_done, poll=poll)
+        return estimated_rewrite(b, real_run_parallel, list(items), jobs, make_cmd, log_path, env, tool, poll)
+    run_parallel.__wrapped__ = real_run_parallel
+    b.proc_group.run_parallel = run_parallel
+
+
+RATE_FILE = 'rewrite_rate.json'
+RATE_DEFAULT = 4.0   # seconds per MB of module file, before this iPhone has rewritten anything
+
+
+def rate_path():
+    return Path(os.environ.get('OUNCE_APP_SUPPORT') or Path.home() / 'Library/Application Support') / 'Ounce' / RATE_FILE
+
+
+def estimated_rewrite(b, real, items, jobs, make_cmd, log_path, env, tool, poll):
+    """nxnative's rewrite with a progress estimate: the modules run one after another here (run_python is serialized),
+    each expected to take its file's size times the learnt rate; the stage's count is per mille, as an estimate."""
+    import json, threading
+    sizes = {}
+    for m in items:
+        try: sizes[m] = max(os.path.getsize(make_cmd(m)[2]), 1)
+        except (OSError, IndexError): sizes[m] = 1 << 20
+    total = sum(sizes.values())
+    try: rate = float(json.loads(rate_path().read_text())['seconds_per_mb'])
+    except (OSError, ValueError, KeyError, TypeError): rate = RATE_DEFAULT
+    state = {'done': 0, 'since': time.monotonic(), 'rate': rate}
+    stop = threading.Event()
+
+    def share():
+        if state['done'] >= len(items): return 1.0
+        cur = items[state['done']]
+        expected = max(1.0, sizes[cur] / 2**20 * state['rate'])
+        t = time.monotonic() - state['since']
+        part = t / expected if t < 0.9 * expected else 0.9 + 0.09 * (1 - 2.718 ** (-(t - 0.9 * expected) / expected))
+        return (sum(sizes[m] for m in items[:state['done']]) + min(part, 0.99) * sizes[cur]) / total
+
+    def ticker():
+        while not stop.wait(0.5):
+            b.PROG.set(done=int(1000 * share()), total=1000, unit='‰', est=True)
+
+    def done(n):
+        m = items[n - 1] if 0 < n <= len(items) else None
+        if m is not None:
+            took = time.monotonic() - state['since']
+            measured = took / (sizes[m] / 2**20)
+            if sizes[m] >= 1 << 20: state['rate'] = 0.5 * state['rate'] + 0.5 * measured if state['rate'] != RATE_DEFAULT else measured
+        state['done'], state['since'] = n, time.monotonic()
+        b.PROG.set(done=int(1000 * share()), total=1000, unit='‰', est=True)
+
+    threading.Thread(target=ticker, name='ounce-rewrite-progress', daemon=True).start()
+    try:
+        return real(items, jobs, make_cmd, log_path, env=env, tool=tool, on_done=done, poll=poll)
+    finally:
+        stop.set()
+        try:
+            rate_path().parent.mkdir(parents=True, exist_ok=True)
+            rate_path().write_text(json.dumps({'seconds_per_mb': state['rate']}))
+        except OSError:
+            pass
 
 
 def output_folder(argv):
