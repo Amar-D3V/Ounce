@@ -124,8 +124,14 @@ from any branch.
 - [isideload](https://crates.io/crates/isideload) (MIT) for the Apple ID sign-in, and
   [idevice](https://github.com/jkcoxson/idevice) (MIT) for the pairing and installing profiles.
 - [EspressU](https://github.com/Amar-D3V/EspressU-Emu) (MPL-2.0), my other project, a Wii U emulator for iPhone
-  and iPad: Ounce's way of pairing with the iPhone it runs on (pairing as a host, the code shown in a notification)
-  comes from it, rebuilt for Ounce.
+  and iPad. Ounce takes from it:
+  - the home screen, [`ounce/home/OunceHomeScreen.swift`](../ounce/home/OunceHomeScreen.swift), ported from
+    EspressU's library: the large title, the card to go on with the last game and the two-column grid upright, the
+    carousel across, the blurred cover behind it, the floating glass bar, the search that slides in when you pull down
+    and closes its keyboard when you tap elsewhere, favourites, the options menu, and the game controller input. This
+    file stays MPL-2.0.
+  - the way Ounce pairs with the iPhone it runs on (pairing as a host, the code shown in a notification, kept awake
+    in the background), rebuilt for Ounce.
 - The host's fonts are cut from Noto Sans and Nunito (OFL).
 - CPython for iOS (PSF licence), LibHac, Ryujinx's shader translator and SPIRV-Cross, as nxnative uses them.
 
