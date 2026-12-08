@@ -1,6 +1,8 @@
 // Ounce's home screen: getting the signing certificate by signing in with the Apple ID Ounce was installed with, as
-// SideStore does. The sign-in and Apple's developer services run in OunceAccount.framework (ounce/account); this
-// file answers its questions (the two-factor code, which old certificates to revoke) through the sign-in sheet.
+// SideStore does, together with a fresh provisioning profile for Ounce that lists it (installed by OunceDevice.swift).
+// The same sign-in refreshes Ounce every week. The sign-in and Apple's developer services run in
+// OunceAccount.framework (ounce/account); this file answers its questions (the two-factor code, which old
+// certificates to revoke) through the sign-in sheet.
 import Foundation
 import Security
 import SwiftUI
@@ -28,10 +30,12 @@ final class OunceSignIn: ObservableObject {
     }
 
     enum State: Equatable {
-        case idle, working, twoFactor(TwoFactor), tooManyCertificates([Certificate]), done, failed(String)
+        case idle, working, twoFactor(TwoFactor), tooManyCertificates([Certificate]), installing, done, failed(String)
     }
 
     @Published var state = State.idle
+    /// After the sign-in: what became of the profile (installed until a date, or why not)
+    @Published var note: String?
     private var answer: String?
     private let answered = DispatchSemaphore(value: 0)
 
@@ -40,15 +44,33 @@ final class OunceSignIn: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: "OunceAppleID") }
     }
 
+    /// The Apple ID's password, kept on this iPhone only (the keychain) so that the weekly refresh needs no typing.
+    static var password: String? {
+        get {
+            var out: CFTypeRef?
+            let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "dev.ounce-nx.account",
+                                    kSecAttrAccount as String: email, kSecReturnData as String: true]
+            guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data else { return nil }
+            return String(data: d, encoding: .utf8)
+        }
+        set {
+            let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "dev.ounce-nx.account"]
+            SecItemDelete(q as CFDictionary)
+            guard let newValue, !email.isEmpty else { return }
+            var add = q
+            add[kSecAttrAccount as String] = email
+            add[kSecValueData as String] = Data(newValue.utf8)
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
+
     // MARK: The framework
 
     private typealias Ask = @convention(c) (UnsafeMutableRawPointer?, UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>?
-    private typealias Run = @convention(c) (UnsafePointer<CChar>, UnsafePointer<CChar>, UnsafePointer<CChar>, UnsafePointer<CChar>,
-                                            UnsafePointer<CChar>, UnsafePointer<CChar>, UnsafePointer<CChar>, UnsafePointer<CChar>,
-                                            Ask, Ask, UnsafeMutableRawPointer?,
-                                            UnsafeMutablePointer<UnsafeMutablePointer<UInt8>?>, UnsafeMutablePointer<Int>,
+    private typealias Run = @convention(c) (UnsafePointer<CChar>, Ask, Ask, UnsafeMutableRawPointer?,
+                                            UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>,
                                             UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>) -> Int32
-    private typealias FreeData = @convention(c) (UnsafeMutablePointer<UInt8>?, Int) -> Void
     private typealias FreeString = @convention(c) (UnsafeMutablePointer<CChar>?) -> Void
 
     private static let library: UnsafeMutableRawPointer? = {
@@ -58,43 +80,81 @@ final class OunceSignIn: ObservableObject {
         return h
     }()
 
-    private static func symbol<T>(_ name: String, _ type: T.Type) -> T? {
+    static func symbol<T>(_ name: String, _ type: T.Type) -> T? {
         guard let library, let s = dlsym(library, name) else { return nil }
         return unsafeBitCast(s, to: type)
     }
 
+    /// Frees a string the framework returned.
+    static func free(_ p: UnsafeMutablePointer<CChar>?) {
+        if let p { symbol("ounce_account_free_string", FreeString.self)?(p) }
+    }
+
+    private struct Answer: Decodable {
+        struct Profile: Decodable { let bundle_id: String; let profile: String }
+        let p12: String?
+        let profiles: [Profile]?
+    }
+
     // MARK: Signing in
 
-    /// Signs in and stores the certificate where LiveContainer signs with it.
+    /// Signs in, stores the certificate where LiveContainer signs with it, and installs a fresh profile for Ounce
+    /// that lists it (when a pairing file is set up). Run again, it finds the same certificate and only refreshes.
     func start(email: String, password: String) {
-        guard let run = Self.symbol("ounce_account_certificate", Run.self) else { state = .failed(L("signin.error.missing")); return }
+        guard let run = Self.symbol("ounce_account_run", Run.self) else { state = .failed(L("signin.error.missing")); return }
         Self.email = email
         state = .working
-        let team = LCSharedUtils.teamIdentifier() ?? ""
-        let keep = (try? JSONSerialization.data(withJSONObject: Self.ownCertificateSerials())).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        note = nil
         let p12Password = UUID().uuidString
-        let storage = OuncePaths.support.appendingPathComponent("Account").path
-        let machine = "Ounce (\(UIDevice.current.name))"
+        let bundleID = Bundle.main.bundleIdentifier ?? "dev.ounce-nx.app"
+        let request: [String: Any] = [
+            "email": email, "password": password, "team": LCSharedUtils.teamIdentifier() ?? "",
+            "machine": "Ounce (\(UIDevice.current.name))", "storage": OuncePaths.support.appendingPathComponent("Account").path,
+            "keep": Self.ownCertificateSerials(), "p12_password": p12Password, "profiles": [bundleID],
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: request)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let me = Unmanaged.passRetained(self)
         Thread.detachNewThread { [self] in
             defer { me.release() }
-            var out: UnsafeMutablePointer<UInt8>?
-            var length = 0
+            var out: UnsafeMutablePointer<CChar>?
             var error: UnsafeMutablePointer<CChar>?
-            let code = run(email, password, team, machine, p12Password, storage, keep, "",
+            let code = run(json,
                            { ctx, json in OunceSignIn.ask(ctx, json, twoFactor: true) },
                            { ctx, json in OunceSignIn.ask(ctx, json, twoFactor: false) },
-                           me.toOpaque(), &out, &length, &error)
-            var result = State.failed(L("signin.error.generic"))
-            if code == 0, let out {
-                let p12 = Data(bytes: out, count: length)
-                Self.symbol("ounce_account_free_data", FreeData.self)?(out, length)
-                if let e = OunceCertificates.store(p12, password: p12Password) { result = .failed(e) } else { result = .done }
-            } else if let error {
-                result = .failed(Self.explain(String(cString: error)))
-                Self.symbol("ounce_account_free_string", FreeString.self)?(error)
+                           me.toOpaque(), &out, &error)
+            let answer = out.flatMap { try? JSONDecoder().decode(Answer.self, from: Data(String(cString: $0).utf8)) }
+            let failure = error.map { Self.explain(String(cString: $0)) }
+            Self.free(out); Self.free(error)
+            guard code == 0, let answer, let p12 = answer.p12.flatMap({ Data(base64Encoded: $0) }) else {
+                DispatchQueue.main.async { self.state = .failed(failure ?? L("signin.error.generic")) }
+                return
             }
-            DispatchQueue.main.async { self.state = result }
+            if let e = OunceCertificates.store(p12, password: p12Password) {
+                DispatchQueue.main.async { self.state = .failed(e) }
+                return
+            }
+            Self.password = password
+            var note: String?
+            if let profile = answer.profiles?.first.flatMap({ Data(base64Encoded: $0.profile) }) {
+                if OunceDevice.hasPairing {
+                    DispatchQueue.main.async { self.state = .installing }
+                    switch OunceDevice.install([profile]) {
+                    case .success:
+                        try? profile.write(to: OunceProfiles.installedFile, options: .atomic)
+                        let until = OunceProfiles.info(profile)?.expires.formatted(date: .abbreviated, time: .shortened) ?? ""
+                        note = L("refresh.done %@", until)
+                    case .failure(let e):
+                        note = e
+                    }
+                } else if !OunceCertificates.isKnownToIOS {
+                    note = L("certificate.refresh")
+                }
+            }
+            DispatchQueue.main.async {
+                self.note = note
+                self.state = .done
+                OunceLibrary.shared.objectWillChange.send()
+            }
         }
     }
 
@@ -165,6 +225,8 @@ final class OunceSignIn: ObservableObject {
 // MARK: - The sheet
 
 struct OunceSignInView: View {
+    /// Refreshing (Ounce's profile) rather than setting up: starts without asking when the password is kept
+    var refresh = false
     @StateObject private var signIn = OunceSignIn()
     @Environment(\.dismiss) private var dismiss
     @State private var email = OunceSignIn.email
@@ -180,6 +242,8 @@ struct OunceSignInView: View {
                     credentials
                 case .working:
                     Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.working")) } }
+                case .installing:
+                    Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.installing")) } }
                 case .twoFactor(let q):
                     twoFactor(q)
                 case .tooManyCertificates(let certs):
@@ -188,21 +252,26 @@ struct OunceSignInView: View {
                     Section {
                         Label(L("signin.done"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
                     } footer: {
-                        if !OunceCertificates.isKnownToIOS { Text(L("certificate.refresh")) }
+                        if let n = signIn.note { Text(n) }
                     }
                 }
             }
-            .navigationTitle(L("signin.title"))
+            .navigationTitle(refresh ? L("refresh.title") : L("signin.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(signIn.state == .done ? L("common.done") : L("common.cancel")) { signIn.cancel(); dismiss() }
                 }
             }
-            .interactiveDismissDisabled(signIn.state == .working)
+            .interactiveDismissDisabled(signIn.state == .working || signIn.state == .installing)
             .onChange(of: signIn.state) { _, s in
-                if s == .done, OunceCertificates.isKnownToIOS { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { dismiss() } }
                 if case .twoFactor = s { code = "" }
+            }
+            .onAppear {
+                // The refresh: with the password kept from the last sign-in, it starts at once
+                if refresh, signIn.state == .idle, !email.isEmpty, let p = OunceSignIn.password {
+                    signIn.start(email: email, password: p)
+                }
             }
         }
     }

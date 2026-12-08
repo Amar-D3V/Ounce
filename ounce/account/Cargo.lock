@@ -1860,8 +1860,12 @@ dependencies = [
 name = "ounce-account"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "idevice",
  "isideload",
+ "plist",
  "rustls",
+ "serde",
  "serde_json",
  "tokio",
 ]

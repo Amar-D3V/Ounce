@@ -19,6 +19,7 @@ struct OunceSettingsView: View {
     @State private var checking = false
     @State private var checkOutput: [String] = []
     @State private var checkCode: Int32?
+    @State private var refreshing = false
 
     var body: some View {
         NavigationStack {
@@ -31,6 +32,8 @@ struct OunceSettingsView: View {
                         Button(L("certificate.setup.store %@", store.name)) { OunceCertificates.request(from: store) }
                     }
                 } header: { Text(L("add.certificate")) } footer: { Text(L("settings.certificate.footer")) }
+
+                OunceDeviceSection(refreshing: $refreshing)
 
                 Section {
                     status(hasKeys, L("add.keys.stored"), L("add.keys.missing"))
@@ -111,6 +114,7 @@ struct OunceSettingsView: View {
                     Text(L("settings.about.licence")).font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
             .navigationTitle(L("home.settings"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { save(); dismiss() } } }

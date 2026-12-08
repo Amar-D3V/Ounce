@@ -67,8 +67,8 @@ enum OunceCertificates {
         return nil
     }
 
-    /// Whether iOS accepts code signed with the stored certificate: it has to be one of the certificates in the
-    /// profile Ounce was installed with. A certificate made after that (signing in here) needs Ounce refreshed once.
+    /// Whether iOS accepts code signed with the stored certificate: it has to be one of the certificates of a
+    /// profile iOS holds for Ounce (the one it was installed with, or one Ounce installed since, OunceDevice.swift).
     static var isKnownToIOS: Bool {
         guard let data = LCUtils.certificateData(), let password = LCSharedUtils.certificatePassword() else { return false }
         var items: CFArray?
@@ -77,12 +77,8 @@ enum OunceCertificates {
         var cert: SecCertificate?
         guard SecIdentityCopyCertificate(any as! SecIdentity, &cert) == errSecSuccess, let cert else { return true }
         let der = SecCertificateCopyData(cert) as Data
-        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
-              let cms = try? Data(contentsOf: url),
-              let start = cms.range(of: Data("<?xml".utf8)), let end = cms.range(of: Data("</plist>".utf8)),
-              let plist = try? PropertyListSerialization.propertyList(from: cms[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
-              let certs = plist["DeveloperCertificates"] as? [Data] else { return true }
-        return certs.contains(der)
+        let profiles = OunceProfiles.current
+        return profiles.isEmpty || profiles.contains { $0.certificates.contains(der) }
     }
 }
 

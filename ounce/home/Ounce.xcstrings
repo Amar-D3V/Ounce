@@ -2766,85 +2766,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS kennt dieses Zertifikat noch nicht. Aktualisiere Ounce einmal mit der App, mit der du es installiert hast (SideStore, AltStore oder Xcode), dann starten deine Spiele."
+            "value": "iOS kennt dieses Zertifikat noch nicht. Richte in den Einstellungen unter „Auffrischen“ eine Pairing-Datei ein, dann installiert Ounce das passende Profil selbst. Oder aktualisiere Ounce einmal mit SideStore, AltStore oder Xcode."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS doesn't know this certificate yet. Refresh Ounce once with the app you installed it with (SideStore, AltStore or Xcode), then your games start."
+            "value": "iOS doesn't know this certificate yet. Set up a pairing file in Settings under Refresh, then Ounce installs the matching profile itself. Or refresh Ounce once with SideStore, AltStore or Xcode."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS aún no conoce este certificado. Actualiza Ounce una vez con la app con la que lo instalaste (SideStore, AltStore o Xcode) y tus juegos se iniciarán."
+            "value": "iOS aún no conoce este certificado. Configura un archivo de emparejamiento en Ajustes, en Renovación, y Ounce instalará el perfil adecuado. O actualiza Ounce una vez con SideStore, AltStore o Xcode."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS ne connaît pas encore ce certificat. Actualise Ounce une fois avec l’app qui l’a installé (SideStore, AltStore ou Xcode), puis tes jeux démarreront."
+            "value": "iOS ne connaît pas encore ce certificat. Configure un fichier d’appairage dans Réglages, sous Actualisation, et Ounce installera lui-même le profil. Ou actualise Ounce une fois avec SideStore, AltStore ou Xcode."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS non conosce ancora questo certificato. Aggiorna Ounce una volta con l’app con cui l’hai installato (SideStore, AltStore o Xcode) e i giochi si avvieranno."
+            "value": "iOS non conosce ancora questo certificato. Imposta un file di abbinamento in Impostazioni, sotto Aggiornamento, e Ounce installerà da solo il profilo. Oppure aggiorna Ounce una volta con SideStore, AltStore o Xcode."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOSはまだこの証明書を認識していません。Ounceをインストールしたアプリ（SideStore、AltStore、Xcode）で一度更新すると、ゲームを起動できます。"
+            "value": "iOSはまだこの証明書を認識していません。設定の「更新」でペアリングファイルを設定すると、Ounceが対応するプロファイルを自分でインストールします。またはSideStore、AltStore、XcodeでOunceを一度更新してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS가 아직 이 인증서를 알지 못합니다. Ounce를 설치한 앱(SideStore, AltStore 또는 Xcode)으로 한 번 새로 고치면 게임이 실행됩니다."
+            "value": "iOS가 아직 이 인증서를 알지 못합니다. 설정의 ‘갱신’에서 페어링 파일을 설정하면 Ounce가 맞는 프로파일을 직접 설치합니다. 또는 SideStore, AltStore, Xcode로 Ounce를 한 번 새로 고치세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS kent dit certificaat nog niet. Ververs Ounce één keer met de app waarmee je het hebt geïnstalleerd (SideStore, AltStore of Xcode), dan starten je games."
+            "value": "iOS kent dit certificaat nog niet. Stel in Instellingen onder Verversen een koppelingsbestand in, dan installeert Ounce zelf het juiste profiel. Of ververs Ounce één keer met SideStore, AltStore of Xcode."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS jeszcze nie zna tego certyfikatu. Odśwież Ounce raz aplikacją, którą go zainstalowano (SideStore, AltStore lub Xcode), a gry się uruchomią."
+            "value": "iOS jeszcze nie zna tego certyfikatu. Ustaw plik parowania w Ustawieniach w sekcji Odświeżanie, a Ounce sam zainstaluje właściwy profil. Albo odśwież Ounce raz przez SideStore, AltStore lub Xcode."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O iOS ainda não conhece este certificado. Atualize o Ounce uma vez com o app usado para instalá-lo (SideStore, AltStore ou Xcode) e seus jogos vão abrir."
+            "value": "O iOS ainda não conhece este certificado. Configure um arquivo de pareamento em Ajustes, em Renovação, e o Ounce instala o perfil sozinho. Ou atualize o Ounce uma vez com SideStore, AltStore ou Xcode."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS ещё не знает этот сертификат. Обнови Ounce один раз через приложение, которым ты его установил (SideStore, AltStore или Xcode), и игры запустятся."
+            "value": "iOS ещё не знает этот сертификат. Настрой файл сопряжения в настройках в разделе «Обновление», и Ounce сам установит нужный профиль. Или обнови Ounce один раз через SideStore, AltStore или Xcode."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS bu sertifikayı henüz tanımıyor. Ounce’u yüklediğin uygulamayla (SideStore, AltStore veya Xcode) bir kez yenile, oyunların başlasın."
+            "value": "iOS bu sertifikayı henüz tanımıyor. Ayarlar’da Yenileme altında bir eşleme dosyası ayarla, Ounce uygun profili kendisi yükler. Ya da Ounce’u bir kez SideStore, AltStore veya Xcode ile yenile."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 还不认识这个证书。请用安装 Ounce 的 App（SideStore、AltStore 或 Xcode）刷新一次 Ounce，之后游戏即可启动。"
+            "value": "iOS 还不认识这个证书。在设置的“刷新”中设置配对文件，Ounce 就会自行安装对应的描述文件。或者用 SideStore、AltStore 或 Xcode 刷新一次 Ounce。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS 還不認得這個憑證。請用安裝 Ounce 的 App（SideStore、AltStore 或 Xcode）重新整理一次 Ounce，之後遊戲即可啟動。"
+            "value": "iOS 還不認得這個憑證。在設定的「重新整理」中設定配對檔案，Ounce 就會自行安裝對應的描述檔。或用 SideStore、AltStore 或 Xcode 重新整理一次 Ounce。"
           }
         }
       }
@@ -3646,6 +3646,1074 @@
           "stringUnit": {
             "state": "translated",
             "value": "好"
+          }
+        }
+      }
+    },
+    "device.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung prüfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check connection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprobar conexión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier la connexion"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica connessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続を確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결 확인"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinding controleren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdź połączenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verificar conexão"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить соединение"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı denetle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查連線"
+          }
+        }
+      }
+    },
+    "device.check.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbindung steht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결됨"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединение есть"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlandı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連線"
+          }
+        }
+      }
+    },
+    "device.error.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Verbindung zum iPhone. Ist LocalDevVPN eingeschaltet?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection to the iPhone. Is LocalDevVPN switched on?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin conexión con el iPhone. ¿Está activado LocalDevVPN?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion à l’iPhone. LocalDevVPN est-il activé ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna connessione all’iPhone. LocalDevVPN è attivo?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneに接続できません。LocalDevVPNはオンになっていますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에 연결할 수 없습니다. LocalDevVPN이 켜져 있나요?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen verbinding met de iPhone. Staat LocalDevVPN aan?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak połączenia z iPhone’em. Czy LocalDevVPN jest włączony?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem conexão com o iPhone. O LocalDevVPN está ligado?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет соединения с iPhone. LocalDevVPN включён?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’a bağlanılamıyor. LocalDevVPN açık mı?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 iPhone。LocalDevVPN 是否已打开？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線 iPhone。LocalDevVPN 是否已開啟？"
+          }
+        }
+      }
+    },
+    "device.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer Pairing-Datei (einmal am Computer erstellt, z. B. mit iloader oder jitterbugpair) und eingeschaltetem LocalDevVPN installiert Ounce das Profil für ein neues Zertifikat selbst und frischt sich und deine Spiele jede Woche auf, ohne Ounce neu zu installieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With a pairing file (made once on a computer, e.g. with iloader or jitterbugpair) and LocalDevVPN switched on, Ounce installs the profile for a new certificate itself and refreshes itself and your games every week, without installing Ounce again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un archivo de emparejamiento (creado una vez en un ordenador, p. ej. con iloader o jitterbugpair) y LocalDevVPN activado, Ounce instala por sí mismo el perfil de un certificado nuevo y se renueva a sí mismo y a tus juegos cada semana, sin reinstalar Ounce."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un fichier d’appairage (créé une fois sur un ordinateur, p. ex. avec iloader ou jitterbugpair) et LocalDevVPN activé, Ounce installe lui-même le profil d’un nouveau certificat et s’actualise avec tes jeux chaque semaine, sans réinstaller Ounce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un file di abbinamento (creato una volta su un computer, ad es. con iloader o jitterbugpair) e LocalDevVPN attivo, Ounce installa da solo il profilo di un nuovo certificato e aggiorna sé stesso e i tuoi giochi ogni settimana, senza reinstallare Ounce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイル（iloaderやjitterbugpairなどでコンピュータ上で一度作成）とLocalDevVPNをオンにしておくと、Ounceは新しい証明書のプロファイルを自分でインストールし、Ounceを再インストールせずに毎週自分とゲームを更新します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일(iloader나 jitterbugpair 등으로 컴퓨터에서 한 번 생성)과 LocalDevVPN을 켜 두면, Ounce가 새 인증서의 프로파일을 직접 설치하고 Ounce를 다시 설치하지 않고도 매주 자신과 게임을 갱신합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Met een koppelingsbestand (één keer gemaakt op een computer, bijv. met iloader of jitterbugpair) en LocalDevVPN aan installeert Ounce zelf het profiel voor een nieuw certificaat en ververst het zichzelf en je games elke week, zonder Ounce opnieuw te installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z plikiem parowania (utworzonym raz na komputerze, np. w iloader lub jitterbugpair) i włączonym LocalDevVPN Ounce sam instaluje profil nowego certyfikatu i co tydzień odświeża siebie i gry bez ponownej instalacji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com um arquivo de pareamento (criado uma vez num computador, por ex. com iloader ou jitterbugpair) e o LocalDevVPN ligado, o Ounce instala sozinho o perfil de um certificado novo e renova a si mesmo e seus jogos toda semana, sem reinstalar o Ounce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С файлом сопряжения (создаётся один раз на компьютере, например в iloader или jitterbugpair) и включённым LocalDevVPN Ounce сам устанавливает профиль для нового сертификата и каждую неделю обновляет себя и игры без переустановки."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir eşleme dosyası (bir kez bilgisayarda, ör. iloader veya jitterbugpair ile oluşturulur) ve açık LocalDevVPN ile Ounce yeni bir sertifikanın profilini kendisi yükler ve Ounce’u yeniden yüklemeden kendini ve oyunlarını her hafta yeniler."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有了配对文件（在电脑上创建一次，例如用 iloader 或 jitterbugpair）并打开 LocalDevVPN，Ounce 会自行安装新证书的描述文件，并每周刷新自身和游戏，无需重新安装 Ounce。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有了配對檔案（在電腦上建立一次，例如用 iloader 或 jitterbugpair）並開啟 LocalDevVPN，Ounce 會自行安裝新憑證的描述檔，並每週重新整理自身與遊戲，無需重新安裝 Ounce。"
+          }
+        }
+      }
+    },
+    "device.host": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indirizzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アドレス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주소"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endereço"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adres"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地址"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位址"
+          }
+        }
+      }
+    },
+    "device.pairing.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing-Datei importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import pairing file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar archivo de emparejamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un fichier d’appairage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa file di abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイルを読み込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일 가져오기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppelingsbestand importeren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importuj plik parowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar arquivo de pareamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать файл сопряжения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme dosyasını içe aktar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入配对文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入配對檔案"
+          }
+        }
+      }
+    },
+    "device.pairing.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Pairing-Datei"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pairing file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin archivo de emparejamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun fichier d’appairage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun file di abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイルなし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen koppelingsbestand"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak pliku parowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum arquivo de pareamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет файла сопряжения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme dosyası yok"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有配对文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有配對檔案"
+          }
+        }
+      }
+    },
+    "device.pairing.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing-Datei importiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing file imported"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de emparejamiento importado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier d’appairage importé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File di abbinamento importato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイルを読み込み済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일 가져옴"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppelingsbestand geïmporteerd"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik parowania zaimportowany"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo de pareamento importado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл сопряжения импортирован"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme dosyası içe aktarıldı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对文件已导入"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配對檔案已匯入"
+          }
+        }
+      }
+    },
+    "device.pairing.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing-Datei entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove pairing file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar archivo de emparejamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le fichier d’appairage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi file di abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイルを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일 삭제"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppelingsbestand verwijderen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń plik parowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover arquivo de pareamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить файл сопряжения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme dosyasını kaldır"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除配对文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除配對檔案"
+          }
+        }
+      }
+    },
+    "device.pairing.replace": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing-Datei ersetzen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace pairing file"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar archivo de emparejamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer le fichier d’appairage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci file di abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングファイルを置き換える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일 교체"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppelingsbestand vervangen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastąp plik parowania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir arquivo de pareamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заменить файл сопряжения"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme dosyasını değiştir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换配对文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代配對檔案"
+          }
+        }
+      }
+    },
+    "device.pairing.wrong": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Pairing-Datei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a pairing file."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto no es un archivo de emparejamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un fichier d’appairage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo non è un file di abbinamento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはペアリングファイルではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 파일이 아닙니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen koppelingsbestand."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest plik parowania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto não é um arquivo de pareamento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это не файл сопряжения."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir eşleme dosyası değil."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是配对文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是配對檔案。"
+          }
+        }
+      }
+    },
+    "device.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auffrischen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갱신"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verversen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odświeżanie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenileme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
           }
         }
       }
@@ -6405,6 +7473,540 @@
           "stringUnit": {
             "state": "translated",
             "value": "此遊戲需要 JIT，而 Ounce 不使用 JIT。"
+          }
+        }
+      }
+    },
+    "refresh.banner.text %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce und deine Spiele laufen bis %@. Tippe zum Auffrischen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce and your games run until %@. Tap to refresh."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce y tus juegos funcionan hasta el %@. Toca para renovar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce et tes jeux fonctionnent jusqu’au %@. Touche pour actualiser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce e i tuoi giochi funzionano fino al %@. Tocca per aggiornare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounceとゲームは%@まで使えます。タップして更新。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce와 게임은 %@까지 실행됩니다. 탭하여 갱신하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce en je games werken tot %@. Tik om te verversen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce i gry działają do %@. Stuknij, aby odświeżyć."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ounce e seus jogos funcionam até %@. Toque para renovar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce и игры работают до %@. Нажми, чтобы обновить."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce ve oyunların %@ tarihine kadar çalışır. Yenilemek için dokun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 和游戏可用至 %@。轻点以刷新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 與遊戲可用至 %@。點一下以重新整理。"
+          }
+        }
+      }
+    },
+    "refresh.banner.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce auffrischen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Ounce"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar Ounce"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser Ounce"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna Ounce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounceを更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 갱신"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce verversen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odśwież Ounce"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar o Ounce"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить Ounce"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce’u yenile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新 Ounce"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理 Ounce"
+          }
+        }
+      }
+    },
+    "refresh.done %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil installiert. Ounce und deine Spiele laufen bis %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile installed. Ounce and your games run until %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil instalado. Ounce y tus juegos funcionan hasta el %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil installé. Ounce et tes jeux fonctionnent jusqu’au %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profilo installato. Ounce e i tuoi giochi funzionano fino al %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロファイルをインストールしました。Ounceとゲームは%@まで使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로파일을 설치했습니다. Ounce와 게임은 %@까지 실행됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiel geïnstalleerd. Ounce en je games werken tot %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil zainstalowany. Ounce i gry działają do %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil instalado. O Ounce e seus jogos funcionam até %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Профиль установлен. Ounce и игры работают до %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil yüklendi. Ounce ve oyunların %@ tarihine kadar çalışır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述文件已安装。Ounce 和游戏可用至 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述檔已安裝。Ounce 與遊戲可用至 %@。"
+          }
+        }
+      }
+    },
+    "refresh.expires": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft bis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runs until"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona hasta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne jusqu’au"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funziona fino al"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有効期限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용 가능 기한"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Werkt tot"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa do"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciona até"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работает до"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu tarihe kadar çalışır"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用至"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用至"
+          }
+        }
+      }
+    },
+    "refresh.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce jetzt auffrischen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh Ounce now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar Ounce ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser Ounce maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna Ounce ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐOunceを更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 Ounce 갱신"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce nu verversen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odśwież Ounce teraz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar o Ounce agora"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить Ounce сейчас"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce’u şimdi yenile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即刷新 Ounce"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即重新整理 Ounce"
+          }
+        }
+      }
+    },
+    "refresh.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auffrischen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refresh"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갱신"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verversen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odśwież"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renovar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновление"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刷新"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新整理"
           }
         }
       }
@@ -10503,6 +12105,95 @@
         }
       }
     },
+    "signin.installing": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil wird installiert…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing the profile…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalando el perfil…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation du profil…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installazione del profilo…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロファイルをインストール中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로파일 설치 중…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiel installeren…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalowanie profilu…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalando o perfil…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установка профиля…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil yükleniyor…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在安装描述文件…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在安裝描述檔…"
+          }
+        }
+      }
+    },
     "signin.password": {
       "extractionState": "manual",
       "localizations": {
@@ -10598,85 +12289,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Passwort geht nur an Apple. Apples Anmeldung braucht außerdem Gerätedaten, die ein Community-Server (ani.iloader.app) liefert; dein Passwort sieht er nie."
+            "value": "Dein Passwort geht nur an Apple. Apples Anmeldung braucht außerdem Gerätedaten, die ein Community-Server (ani.iloader.app) liefert; dein Passwort sieht er nie. Für das wöchentliche Auffrischen bleibt dein Passwort nur im Schlüsselbund dieses iPhones."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your password goes only to Apple. Apple's sign-in also needs device data, which a community server (ani.iloader.app) provides; it never sees your password."
+            "value": "Your password goes only to Apple. Apple's sign-in also needs device data, which a community server (ani.iloader.app) provides; it never sees your password. For the weekly refresh, your password is kept in this iPhone's keychain only."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu contraseña solo va a Apple. El inicio de sesión de Apple también necesita datos de dispositivo que aporta un servidor comunitario (ani.iloader.app); nunca ve tu contraseña."
+            "value": "Tu contraseña solo va a Apple. El inicio de sesión de Apple también necesita datos de dispositivo que aporta un servidor comunitario (ani.iloader.app); nunca ve tu contraseña. Para la renovación semanal, tu contraseña se guarda solo en el llavero de este iPhone."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton mot de passe ne va qu’à Apple. La connexion d’Apple demande aussi des données d’appareil, fournies par un serveur communautaire (ani.iloader.app) ; il ne voit jamais ton mot de passe."
+            "value": "Ton mot de passe ne va qu’à Apple. La connexion d’Apple demande aussi des données d’appareil, fournies par un serveur communautaire (ani.iloader.app) ; il ne voit jamais ton mot de passe. Pour l’actualisation hebdomadaire, ton mot de passe reste uniquement dans le trousseau de cet iPhone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La password va solo ad Apple. L’accesso di Apple richiede anche dati del dispositivo, forniti da un server della community (ani.iloader.app), che non vede mai la password."
+            "value": "La password va solo ad Apple. L’accesso di Apple richiede anche dati del dispositivo, forniti da un server della community (ani.iloader.app), che non vede mai la password. Per l’aggiornamento settimanale, la password resta solo nel portachiavi di questo iPhone."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パスワードはAppleにだけ送られます。Appleのサインインには端末データも必要で、コミュニティのサーバー（ani.iloader.app）が提供します。このサーバーがパスワードを見ることはありません。"
+            "value": "パスワードはAppleにだけ送られます。Appleのサインインには端末データも必要で、コミュニティのサーバー（ani.iloader.app）が提供します。このサーバーがパスワードを見ることはありません。 毎週の更新のため、パスワードはこのiPhoneのキーチェーンにのみ保存されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "암호는 Apple에만 전송됩니다. Apple 로그인에는 기기 데이터도 필요하며 커뮤니티 서버(ani.iloader.app)가 제공합니다. 이 서버는 암호를 볼 수 없습니다."
+            "value": "암호는 Apple에만 전송됩니다. Apple 로그인에는 기기 데이터도 필요하며 커뮤니티 서버(ani.iloader.app)가 제공합니다. 이 서버는 암호를 볼 수 없습니다. 매주 갱신을 위해 암호는 이 iPhone의 키체인에만 저장됩니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je wachtwoord gaat alleen naar Apple. Apples inlog heeft ook apparaatgegevens nodig, die een communityserver (ani.iloader.app) levert; die ziet je wachtwoord nooit."
+            "value": "Je wachtwoord gaat alleen naar Apple. Apples inlog heeft ook apparaatgegevens nodig, die een communityserver (ani.iloader.app) levert; die ziet je wachtwoord nooit. Voor het wekelijks verversen blijft je wachtwoord alleen in de sleutelhanger van deze iPhone."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasło trafia tylko do Apple. Logowanie Apple wymaga też danych urządzenia, które dostarcza serwer społeczności (ani.iloader.app); nigdy nie widzi on hasła."
+            "value": "Hasło trafia tylko do Apple. Logowanie Apple wymaga też danych urządzenia, które dostarcza serwer społeczności (ani.iloader.app); nigdy nie widzi on hasła. Na potrzeby cotygodniowego odświeżania hasło jest przechowywane tylko w pęku kluczy tego iPhone’a."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sua senha vai só para a Apple. O login da Apple também precisa de dados do aparelho, fornecidos por um servidor da comunidade (ani.iloader.app), que nunca vê sua senha."
+            "value": "Sua senha vai só para a Apple. O login da Apple também precisa de dados do aparelho, fornecidos por um servidor da comunidade (ani.iloader.app), que nunca vê sua senha. Para a renovação semanal, sua senha fica guardada apenas no Porta-chaves deste iPhone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пароль отправляется только в Apple. Для входа Apple нужны ещё данные устройства, их даёт сервер сообщества (ani.iloader.app); пароль он не видит."
+            "value": "Пароль отправляется только в Apple. Для входа Apple нужны ещё данные устройства, их даёт сервер сообщества (ani.iloader.app); пароль он не видит. Для еженедельного обновления пароль хранится только в связке ключей этого iPhone."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parolan yalnızca Apple’a gider. Apple girişi ayrıca cihaz verisi ister; bunu bir topluluk sunucusu (ani.iloader.app) sağlar ve parolanı asla görmez."
+            "value": "Parolan yalnızca Apple’a gider. Apple girişi ayrıca cihaz verisi ister; bunu bir topluluk sunucusu (ani.iloader.app) sağlar ve parolanı asla görmez. Haftalık yenileme için parolan yalnızca bu iPhone’un anahtar zincirinde saklanır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的密码只发送给 Apple。Apple 登录还需要设备数据，由社区服务器（ani.iloader.app）提供，它永远看不到你的密码。"
+            "value": "你的密码只发送给 Apple。Apple 登录还需要设备数据，由社区服务器（ani.iloader.app）提供，它永远看不到你的密码。 为了每周刷新，你的密码只保存在这台 iPhone 的钥匙串中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的密碼只會傳送給 Apple。Apple 登入還需要裝置資料，由社群伺服器（ani.iloader.app）提供，它永遠看不到你的密碼。"
+            "value": "你的密碼只會傳送給 Apple。Apple 登入還需要裝置資料，由社群伺服器（ani.iloader.app）提供，它永遠看不到你的密碼。 為了每週重新整理，你的密碼只保存在這台 iPhone 的鑰匙圈中。"
           }
         }
       }

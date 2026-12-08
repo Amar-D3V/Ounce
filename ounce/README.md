@@ -32,7 +32,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/runtime/` | code linked into the game's executable: compiles the bridge's shader source containers on the device (see its README) |
 | `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`): LiveContainer's launcher with OunceBuild.framework (the embedded Python and the build). `prepare.sh` builds what it embeds, `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
 | `ounce/home/` | the home screen (SwiftUI, compiled into LiveContainer's views): the games, adding one (its files and prod.keys from Files), the build's steps, the host's download, settings; text in `Ounce.xcstrings` |
-| `ounce/account/` | the Apple ID sign-in that gets the signing certificate on the iPhone (isideload; see its README) |
+| `ounce/account/` | the Apple ID sign-in that gets the signing certificate and fresh profiles on the iPhone (isideload, idevice; see its README) |
 | `ounce/livecontainer/` | LiveContainer (AGPL-3.0) at a pinned commit, built with the home screen and the patches in `patches/` (`build.sh`) |
 | `ounce/python/` | the embedded Python, and the game build on the iPhone (`ounce_build.py`, `ounce_ipa.py`; see its README) |
 | `ounce/dotnet/`, `ounce/spirv_cross/` | nx_extract, dmsh_xlate and spirv-cross as libraries for iOS |

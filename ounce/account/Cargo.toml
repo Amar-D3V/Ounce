@@ -3,7 +3,7 @@ name = "ounce-account"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Gets the signing certificate of the person's Apple ID on the iPhone (Apple's sign-in and developer services, through isideload), for LiveContainer to sign games with"
+description = "Gets the signing certificate of the person's Apple ID on the iPhone and installs fresh provisioning profiles for it (Apple's sign-in and developer services through isideload, the device's services through idevice), for LiveContainer to sign games with"
 publish = false
 
 [lib]
@@ -15,9 +15,18 @@ crate-type = ["rlib", "cdylib"]
 isideload = { version = "=0.6.0", default-features = false, features = ["install", "fs-storage", "tokio-mt"] }
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros"] }
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+plist = "1.10"
+# The iPhone's own services, for installing provisioning profiles (misagent) over a VPN to the device's address
+idevice = { version = "=0.1.68", default-features = false, features = ["ring", "misagent", "tcp"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 
 [profile.release]
 lto = "thin"
 opt-level = "s"
 strip = true
+
+[dev-dependencies]
+# examples/device_profiles.rs: the pairing record of a device connected to this Mac
+idevice = { version = "=0.1.68", default-features = false, features = ["ring", "usbmuxd"] }

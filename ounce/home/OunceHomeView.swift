@@ -40,6 +40,7 @@ struct OunceHomeView: View {
     @State private var sheet: Sheet?
     @State private var removing: LCAppModel?
     @State private var details: LCAppModel?
+    @State private var refreshing = false
 
     enum Sheet: Identifiable {
         case add, settings, build(OunceGameBuild)
@@ -87,6 +88,8 @@ struct OunceHomeView: View {
                 Spacer(minLength: 8)
                 if !library.hasCertificate {
                     certificateBanner.padding(.horizontal, 24).padding(.bottom, 16)
+                } else if OunceProfiles.expiresSoon {
+                    refreshBanner.padding(.horizontal, 24).padding(.bottom, 16)
                 }
                 buttons
                 Spacer(minLength: 8)
@@ -104,6 +107,7 @@ struct OunceHomeView: View {
         }
         .sheet(item: $details) { app in OunceGameInfoView(app: app) }
         .sheet(isPresented: $library.needsCertificate) { OunceCertificateSetupView() }
+        .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
         .confirmationDialog(removing.map { L("game.remove.title %@", $0.appInfo.displayName() ?? "") } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
@@ -164,12 +168,24 @@ struct OunceHomeView: View {
     }
 
     private var certificateBanner: some View {
-        Button { library.needsCertificate = true } label: {
+        banner(symbol: "signature", title: L("home.certificate.title"), text: L("home.certificate.text")) { library.needsCertificate = true }
+    }
+
+    /// A free account's profile lasts a week: before it ends, the home screen offers the refresh.
+    private var refreshBanner: some View {
+        let until = OunceProfiles.expires?.formatted(date: .abbreviated, time: .shortened) ?? ""
+        return banner(symbol: "clock.arrow.circlepath", title: L("refresh.banner.title"), text: L("refresh.banner.text %@", until)) {
+            refreshing = true
+        }
+    }
+
+    private func banner(symbol: String, title: String, text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: "signature").font(.title3).foregroundStyle(OunceTheme.accent)
+                Image(systemName: symbol).font(.title3).foregroundStyle(OunceTheme.accent)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(L("home.certificate.title")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                    Text(L("home.certificate.text")).font(.caption).foregroundStyle(.secondary)
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    Text(text).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)

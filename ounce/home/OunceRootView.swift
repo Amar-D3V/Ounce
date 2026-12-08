@@ -46,6 +46,11 @@ extension OunceLibrary {
     /// as the home screen's Add button would.
     func runAutomation() {
         let args = ProcessInfo.processInfo.arguments
+        // `--ounce-check-device [address]`: connects to the iPhone's services as the refresh does, and logs the result
+        if let i = args.firstIndex(of: "--ounce-check-device") {
+            if i + 1 < args.count, !args[i + 1].hasPrefix("--") { OunceDevice.host = args[i + 1] }
+            DispatchQueue.global().async { NSLog("[Ounce] device check %@: %@", OunceDevice.host, String(describing: OunceDevice.install([]))) }
+        }
         guard let i = args.firstIndex(of: "--ounce-build"), !OunceLibrary.automationRan else { return }
         OunceLibrary.automationRan = true
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
