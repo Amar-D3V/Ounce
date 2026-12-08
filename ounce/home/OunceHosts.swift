@@ -4,14 +4,14 @@
 // A host fits the nxnative sources it was built from: the release is named after their key (ounce-hosts-<key>), which
 // the app carries in its copy of nxnative (.ounce-host-key, written by ounce/python/install_in_app.sh); a new Ounce with
 // other sources downloads its host again.
-// Source: the releases of the public repository Amar-D3V/Ounce-Hosts (no game data in them).
+// Source: the releases of Ounce's public repository, Amar-D3V/Ounce (no game data in them).
 import Foundation
 
 final class OunceHosts {
     static let shared = OunceHosts()
 
     /// The public repository whose releases hold the hosts: no sign-in or token needed to download them.
-    static let repository = "Amar-D3V/Ounce-Hosts"
+    static let repository = "Amar-D3V/Ounce"
 
     final class Download {
         enum State: Equatable { case downloading(Double), unpacking, ready, failed(String) }

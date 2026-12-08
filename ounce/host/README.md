@@ -17,4 +17,4 @@ read `dm_game_cur()`), and `ounce_profiles.c`, which gives that table the runnin
 
 The host carries the stand-ins for the console's shared fonts (`dm/font`), cut by `open_fonts.py` from Noto Sans JP,
 SC, TC and KR and Nunito (SIL Open Font License 1.1, its text in `dm/font/OFL.txt`) rather than from macOS's Arial as
-nxnative's `make_shared_fonts.py` does, so the hosts can be published (the public repository Amar-D3V/Ounce-Hosts, release `ounce-hosts-<key>`, `host.zip`).
+nxnative's `make_shared_fonts.py` does, so the hosts can be published (the public repository Amar-D3V/Ounce, release `ounce-hosts-<key>`, `host.zip`).

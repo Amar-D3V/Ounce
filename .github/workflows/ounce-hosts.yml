@@ -2,13 +2,13 @@
 # (ounce/host/build_host.sh all), and publishes it as host.zip on the release ounce-hosts-<key> (ounce/host/host_key.sh:
 # the sources the host is built from), which the Ounce app downloads once to finish games' apps on the iPhone.
 # Unsigned; no game data is involved.
-# The releases are on the public repository Amar-D3V/Ounce-Hosts, so the app downloads without a token. Publishing
-# there needs the secret OUNCE_HOSTS_TOKEN: a fine-grained token with Contents read and write on that repository.
+# The releases are on this public repository, so the app downloads without a token; the workflow's own token
+# publishes them.
 name: ounce-hosts
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write   # the release with host.zip
 concurrency:
   group: ounce-hosts-${{ github.sha }}
   cancel-in-progress: false
@@ -35,12 +35,11 @@ jobs:
           shasum -a 256 host.zip
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.OUNCE_HOSTS_TOKEN }}
-          HOSTS: Amar-D3V/Ounce-Hosts
+          GH_TOKEN: ${{ github.token }}
+          HOSTS: ${{ github.repository }}
         run: |
-          [ -n "$GH_TOKEN" ] || { echo "::error::Set the secret OUNCE_HOSTS_TOKEN (Contents read and write on $HOSTS)"; exit 1; }
           KEY=$(ounce/host/host_key.sh); TAG=ounce-hosts-$KEY
           gh release view "$TAG" -R "$HOSTS" > /dev/null 2>&1 || \
-            gh release create "$TAG" -R "$HOSTS" --prerelease --title "Ounce hosts $KEY" \
+            gh release create "$TAG" -R "$HOSTS" --target "$GITHUB_SHA" --prerelease --title "Ounce hosts $KEY" \
               --notes "nxnative's iOS host without a game, with every game profile (ounce/host/build_host.sh all), built from Ounce ${GITHUB_SHA::12}." || true
           gh release upload "$TAG" -R "$HOSTS" --clobber "$RUNNER_TEMP/out/host.zip"
