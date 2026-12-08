@@ -40,6 +40,7 @@ struct OunceHomeView: View {
     @State private var removing: LCAppModel?
     @State private var details: LCAppModel?
     @State private var refreshing = false
+    @State private var isLandscape = false
 
     enum Sheet: Identifiable {
         case add, settings, build(OunceGameBuild)
@@ -63,10 +64,13 @@ struct OunceHomeView: View {
 
     var body: some View {
         GeometryReader { geo in
-            if geo.size.width > geo.size.height { landscape(geo.size) } else { portrait(geo.size) }
+            let wide = geo.size.width > geo.size.height
+            Group { if wide { landscape(geo.size) } else { portrait(geo.size) } }
+                .onAppear { isLandscape = wide }
+                .onChange(of: wide) { _, w in isLandscape = w }
         }
         .background(ambience)
-        .statusBarHidden()   // the home screen has its own clock
+        .statusBarHidden(isLandscape)   // the landscape home screen has its own clock
         .sheet(item: $sheet) { s in
             switch s {
             case .add: OunceAddGameView { sheet = nil }
@@ -121,35 +125,125 @@ struct OunceHomeView: View {
             banners
             buttons(labels: false)
             Spacer(minLength: 4)
-            footer(swipe: false)
+            footer
         }
     }
 
-    /// Portrait: one large tile in the middle, the others beside it to swipe to, the name under it, the buttons at the
-    /// bottom within reach of the thumb.
+    /// Portrait, a library: the last played game to go on with, every game as a cover in two columns, and a floating
+    /// bar with adding a game and the settings. A tap starts a game; holding it offers the rest.
     private func portrait(_ size: CGSize) -> some View {
-        let side = min(size.width * 0.72, size.height * 0.42)
-        return VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, 24).padding(.top, 8)
-            Spacer(minLength: 12)
-            carousel(side: side, width: size.width)
-                .frame(height: side + 32)
-            name
-                .font(.system(size: 22, weight: .semibold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .padding(.horizontal, 32)
-                .frame(maxWidth: .infinity)
-                .frame(height: 64, alignment: .top)
-                .padding(.top, 12)
-            emptyNote
-            Spacer(minLength: 12)
-            banners
-            buttons(labels: true)
-                .padding(.bottom, 20)
-            footer(swipe: true)
+        let column = (size.width - 20 * 2 - 16) / 2
+        let last = library.games.first { $0.appInfo.lastLaunched != nil }
+        let builds = library.builds.filter { $0.state != .done }
+        let installing = Set(library.builds.compactMap { $0.state == .done ? nil : $0.installedBundleID })
+        let games = library.games.filter { !installing.contains($0.appInfo.bundleIdentifier() ?? "") }
+        return ZStack(alignment: .bottom) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    Text(L("home.library"))
+                        .font(.system(size: 34, weight: .bold))
+                        .padding(.top, 12)
+                    banners.padding(.horizontal, -24).padding(.bottom, -16)
+                    if let last { continueCard(last) }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)], alignment: .center, spacing: 22) {
+                        ForEach(builds) { b in
+                            cover(.build(b), side: column)
+                        }
+                        ForEach(games) { g in
+                            cover(.game(g), side: column)
+                        }
+                        cover(.add, side: column)
+                    }
+                    emptyNote.frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 120)
+            }
+            .scrollIndicators(.hidden)
+            dock
+                .padding(.horizontal, 20).padding(.bottom, 8)
         }
+    }
+
+    /// The last played game, to go on with in one tap.
+    private func continueCard(_ app: LCAppModel) -> some View {
+        Button { play(app) } label: {
+            HStack(spacing: 16) {
+                OunceGameTile(app: app)
+                    .frame(width: 84, height: 84)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("home.continue")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(app.appInfo.displayName() ?? "")
+                        .font(.system(size: 19, weight: .semibold)).foregroundStyle(.primary)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "play.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(.black.opacity(0.75))
+                    .frame(width: 50, height: 50)
+                    .background(.white.opacity(0.9), in: Circle())
+            }
+            .padding(12)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(.white.opacity(0.1)))
+        }
+        .buttonStyle(OuncePressStyle())
+        .contextMenu { menu(for: .game(app)) }
+    }
+
+    /// A cover in the library's grid with its name under it.
+    private func cover(_ item: OunceHomeItem, side: CGFloat) -> some View {
+        Button { start(item) } label: {
+            VStack(spacing: 10) {
+                OunceTile(item: item, side: side, selected: false, plain: true)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(alignment: .bottomTrailing) {
+                        if case .game = item {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                                .frame(width: 32, height: 32)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .padding(10)
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.3), radius: 10, y: 6)
+                Text(title(of: item))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(maxWidth: side)
+            }
+        }
+        .buttonStyle(OuncePressStyle())
+        .contextMenu { menu(for: item) }
+    }
+
+    /// The floating bar at the bottom of the portrait library.
+    private var dock: some View {
+        HStack(spacing: 0) {
+            dockButton("plus", L("home.add")) { sheet = .add }
+            Divider().frame(height: 26).overlay(.white.opacity(0.15))
+            dockButton("gearshape.fill", L("home.settings")) { sheet = .settings }
+        }
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.1)))
+        .shadow(color: .black.opacity(0.3), radius: 16, y: 8)
+    }
+
+    private func dockButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(OuncePressStyle())
+        .accessibilityLabel(label)
     }
 
     /// The selected tile's name, which changes with a short slide.
@@ -161,18 +255,24 @@ struct OunceHomeView: View {
             .animation(.easeOut(duration: 0.25), value: selection)
     }
 
+    /// Whose art is behind the home screen: the selected game in landscape, the last played one in portrait.
+    private var ambientGame: LCAppModel? {
+        if isLandscape { if case .game(let app) = selected { return app }; return nil }
+        return library.games.first
+    }
+
     /// Behind everything: the selected game's art, blurred and dimmed, fading from one game to the next, with a slow glow
     /// in Ounce's colour drifting over it.
     private var ambience: some View {
         ZStack {
             OunceTheme.background
-            if case .game(let app) = selected, let art = OunceIcons.tile(for: app.appInfo) {
+            if let app = ambientGame, let art = OunceIcons.tile(for: app.appInfo) {
                 Image(uiImage: art)
                     .resizable().scaledToFill()
                     .blur(radius: 50, opaque: true)
                     .saturation(1.4)
                     .opacity(0.5)
-                    .id(selection)
+                    .id(app.id)
                     .transition(.opacity)
             }
             TimelineView(.animation(minimumInterval: 1 / 20)) { ctx in
@@ -242,30 +342,6 @@ struct OunceHomeView: View {
         }
     }
 
-    /// Portrait's tiles: centred, one at a time; swiping selects, tapping the selected tile starts it.
-    private func carousel(side: CGFloat, width: CGFloat) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 20) {
-                ForEach(items) { item in
-                    OunceTile(item: item, side: side, selected: item.id == selection)
-                        .id(item.id)
-                        .onTapGesture { tap(item) }
-                        .contextMenu { menu(for: item) }
-                }
-            }
-            .scrollTargetLayout()
-            .padding(.vertical, 16)
-        }
-        .contentMargins(.horizontal, max(0, (width - side) / 2), for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: Binding<String?>(get: { selection }, set: { id in
-            guard let id, id != selection else { return }
-            UISelectionFeedbackGenerator().selectionChanged()
-            selection = id
-        }), anchor: .center)
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: selection)
-    }
-
     private var certificateBanner: some View {
         banner(symbol: "signature", title: L("home.certificate.title"), text: L("home.certificate.text")) { library.needsCertificate = true }
     }
@@ -302,7 +378,7 @@ struct OunceHomeView: View {
         }
     }
 
-    private func footer(swipe: Bool) -> some View {
+    private var footer: some View {
         VStack(spacing: 0) {
             Rectangle().fill(OunceTheme.line).frame(height: 1).padding(.horizontal, 20)
             HStack(spacing: 18) {
@@ -311,10 +387,10 @@ struct OunceHomeView: View {
                     hint("a.circle.fill", L("hint.start"))
                     hint("x.circle.fill", L("hint.options"))
                 } else {
-                    Text(L(swipe ? "hint.swipe" : "hint.touch")).font(.caption).foregroundStyle(.secondary)
+                    Text(L("hint.touch")).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .padding(.horizontal, 28).frame(height: swipe ? 44 : 34)
+            .padding(.horizontal, 28).frame(height: 34)
         }
     }
 
@@ -398,9 +474,18 @@ struct OunceTile: View {
     let item: OunceHomeItem
     let side: CGFloat
     let selected: Bool
+    var plain = false   // the portrait library's cover: no selection frame
     @State private var glow = false
 
     var body: some View {
+        if plain {
+            content.frame(width: side, height: side)
+        } else {
+            framed
+        }
+    }
+
+    private var framed: some View {
         content
             .frame(width: side, height: side)
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
