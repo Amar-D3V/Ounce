@@ -63,37 +63,7 @@ struct OunceHomeView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let landscape = geo.size.width > geo.size.height
-            let side = landscape ? min(geo.size.height * 0.5, geo.size.width * 0.26) : min(geo.size.width * 0.6, geo.size.height * 0.34)
-            VStack(spacing: 0) {
-                topBar
-                    .padding(.horizontal, 24).padding(.top, 8)
-                Spacer(minLength: 8)
-                Text(title(of: selected))
-                    .font(.system(size: landscape ? 22 : 20, weight: .medium))
-                    .foregroundStyle(OunceTheme.accent)
-                    .lineLimit(1)
-                    .padding(.horizontal, 28)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .animation(nil, value: selection)
-                tiles(side: side)
-                    .frame(height: side + 24)
-                if library.games.isEmpty && library.builds.isEmpty {
-                    Text(L("home.empty"))
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32).padding(.top, 4)
-                }
-                Spacer(minLength: 8)
-                if !library.hasCertificate {
-                    certificateBanner.padding(.horizontal, 24).padding(.bottom, 16)
-                } else if OunceProfiles.expiresSoon {
-                    refreshBanner.padding(.horizontal, 24).padding(.bottom, 16)
-                }
-                buttons
-                Spacer(minLength: 8)
-                footer
-            }
+            if geo.size.width > geo.size.height { landscape(geo.size) } else { portrait(geo.size) }
         }
         .background(OunceTheme.background.ignoresSafeArea())
         .statusBarHidden()   // the home screen has its own clock
@@ -125,6 +95,78 @@ struct OunceHomeView: View {
         .onChange(of: library.builds.count) {
             // A new build takes the selection
             if let b = library.builds.last, !b.isFinished { withAnimation { selection = OunceHomeItem.build(b).id } }
+        }
+    }
+
+    // MARK: Layouts
+
+    /// Landscape, the Switch's own: a row of tiles from the left, the selected one's name above it.
+    private func landscape(_ size: CGSize) -> some View {
+        let side = min(size.height * 0.5, size.width * 0.26)
+        return VStack(spacing: 0) {
+            topBar
+                .padding(.horizontal, 24).padding(.top, 8)
+            Spacer(minLength: 8)
+            Text(title(of: selected))
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(OunceTheme.accent)
+                .lineLimit(1)
+                .padding(.horizontal, 28)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(nil, value: selection)
+            tiles(side: side)
+                .frame(height: side + 24)
+            emptyNote
+            Spacer(minLength: 8)
+            banners
+            buttons
+            Spacer(minLength: 8)
+            footer(swipe: false)
+        }
+    }
+
+    /// Portrait: one large tile in the middle, the others beside it to swipe to, the name under it, the buttons at the
+    /// bottom within reach of the thumb.
+    private func portrait(_ size: CGSize) -> some View {
+        let side = min(size.width * 0.72, size.height * 0.42)
+        return VStack(spacing: 0) {
+            topBar
+                .padding(.horizontal, 24).padding(.top, 8)
+            Spacer(minLength: 12)
+            carousel(side: side, width: size.width)
+                .frame(height: side + 32)
+            Text(title(of: selected))
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(OunceTheme.accent)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .padding(.horizontal, 32)
+                .frame(height: 64, alignment: .top)
+                .padding(.top, 12)
+                .animation(nil, value: selection)
+            emptyNote
+            Spacer(minLength: 12)
+            banners
+            buttons
+                .padding(.bottom, 20)
+            footer(swipe: true)
+        }
+    }
+
+    @ViewBuilder private var emptyNote: some View {
+        if library.games.isEmpty && library.builds.isEmpty {
+            Text(L("home.empty"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32).padding(.top, 4)
+        }
+    }
+
+    @ViewBuilder private var banners: some View {
+        if !library.hasCertificate {
+            certificateBanner.padding(.horizontal, 24).padding(.bottom, 16)
+        } else if OunceProfiles.expiresSoon {
+            refreshBanner.padding(.horizontal, 24).padding(.bottom, 16)
         }
     }
 
@@ -166,6 +208,30 @@ struct OunceHomeView: View {
         }
     }
 
+    /// Portrait's tiles: centred, one at a time; swiping selects, tapping the selected tile starts it.
+    private func carousel(side: CGFloat, width: CGFloat) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 20) {
+                ForEach(items) { item in
+                    OunceTile(item: item, side: side, selected: item.id == selection)
+                        .id(item.id)
+                        .onTapGesture { tap(item) }
+                        .contextMenu { menu(for: item) }
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.vertical, 16)
+        }
+        .contentMargins(.horizontal, max(0, (width - side) / 2), for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollPosition(id: Binding<String?>(get: { selection }, set: { id in
+            guard let id, id != selection else { return }
+            UISelectionFeedbackGenerator().selectionChanged()
+            selection = id
+        }), anchor: .center)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: selection)
+    }
+
     private var certificateBanner: some View {
         banner(symbol: "signature", title: L("home.certificate.title"), text: L("home.certificate.text")) { library.needsCertificate = true }
     }
@@ -202,7 +268,7 @@ struct OunceHomeView: View {
         }
     }
 
-    private var footer: some View {
+    private func footer(swipe: Bool) -> some View {
         VStack(spacing: 0) {
             Rectangle().fill(OunceTheme.line).frame(height: 1).padding(.horizontal, 20)
             HStack(spacing: 18) {
@@ -211,7 +277,7 @@ struct OunceHomeView: View {
                     hint("a.circle.fill", L("hint.start"))
                     hint("x.circle.fill", L("hint.options"))
                 } else {
-                    Text(L("hint.touch")).font(.caption).foregroundStyle(.secondary)
+                    Text(L(swipe ? "hint.swipe" : "hint.touch")).font(.caption).foregroundStyle(.secondary)
                 }
             }
             .padding(.horizontal, 28).frame(height: 44)
