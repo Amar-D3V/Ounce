@@ -45,6 +45,7 @@ struct OunceHomeView: View {
     @State private var refreshing = false
     @State private var gridAppeared = false
     @State private var gridAtTop = true
+    @State private var keyboardUp = false
     @State private var carouselDrag: CGFloat = 0
     @State private var wide = false
     @State private var backdrop: [UIImage?] = [nil, nil]
@@ -130,6 +131,7 @@ struct OunceHomeView: View {
                 }
 
                 OunceMenuBar(items: barItems(wide: isWide), compact: !isWide)
+                    .overlay { if searchTapCatcher { Color.clear.contentShape(Rectangle()).onTapGesture { tapAwayFromSearch() } } }
                     .padding(.horizontal, isWide ? 40 : 16)
                     .padding(.bottom, 8)
 
@@ -280,6 +282,18 @@ struct OunceHomeView: View {
         }
     }
 
+    /// While the keyboard is up (or an empty search is just opening), a tap anywhere but the search field is the
+    /// search's: with nothing typed it closes the search, with text it only puts the keyboard away so the results stay.
+    private var searchTapCatcher: Bool { keyboardUp || (showingSearch && searchText.isEmpty && !wide) }
+
+    private func tapAwayFromSearch() {
+        if searchText.isEmpty {
+            closeSearch()
+        } else {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+    }
+
     private func closeSearch() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         showingSearch = false
@@ -355,6 +369,9 @@ struct OunceHomeView: View {
             }
         }
         .onAppear { withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { gridAppeared = true } }
+        .overlay { if searchTapCatcher { Color.clear.contentShape(Rectangle()).onTapGesture { tapAwayFromSearch() } } }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardUp = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardUp = false }
         .onPreferenceChange(OunceGridOffsetKey.self) { gridAtTop = $0 >= -2 }
         // Pulled down from the top: the search opens (no spinner, as the list has nothing to reload)
         .simultaneousGesture(
