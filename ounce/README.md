@@ -7,7 +7,7 @@ Ounce is a fork of [nxnative](https://github.com/seedds/nxnative) whose goal is 
 Ounce never edits a file that comes from nxnative. That keeps every update a conflict-free merge.
 
 - `upstream` is nxnative (`https://github.com/seedds/nxnative.git`, pushing disabled). Update with `ounce/tools/sync_upstream.sh`.
-- Everything of Ounce's lives under `ounce/`; the only other files of its own are `CLAUDE.md` at the root, its workflows `.github/workflows/ounce-*.yml` and its page on GitHub, `.github/README.md` (GitHub shows it instead of nxnative's `README.md`).
+- Everything of Ounce's lives under `ounce/`; the only other files of its own are its workflows `.github/workflows/ounce-*.yml` and its page on GitHub, `.github/README.md` (GitHub shows it instead of nxnative's `README.md`).
 - `ounce/tools/check_untouched.py` fails when an upstream file differs from upstream, is missing, or when an Ounce file lies outside `ounce/`. Run it before every commit.
 - Behaviour is changed from the outside: through the options and environment variables nxnative already offers (`--bundle-id`, `DM_BUNDLE_ID`, `DM_DISPLAY_NAME`, `DM_PYTHON`, `DM_ENTITLEMENTS`, ...), through tools on `PATH`, and on iOS through a `sitecustomize.py` that routes `subprocess` to the bridge.
 - When an upstream file truly has to change: a patch in `ounce/patches/`, applied only to a build copy, or a pull request to nxnative.
@@ -19,7 +19,6 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | Bundle | ID |
 |---|---|
 | the Ounce app | `dev.ounce-nx.app` |
-| its JIT helper extension | `dev.ounce-nx.app.StikJITHelper` |
 | a game IPA Ounce builds | `dev.ounce-nx.game.<base game title ID in lowercase>` (nxnative's `--bundle-id` / `DM_BUNDLE_ID`; its own default is `org.nxnative.<title ID>`) |
 
 ## Layout
@@ -27,7 +26,6 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | Path | Contents |
 |---|---|
 | `ounce/tools/` | upstream sync and the zero-touch check |
-| `ounce/ios/JIT/` | the JIT enabler (StikJIT) |
 | `ounce/bridge/` | the Rust bridge: plutil, codesign, xcrun, metal and metallib so far (see its README) |
 | `ounce/runtime/` | code linked into the game's executable: compiles the bridge's shader source containers on the device (see its README) |
 | `ounce/app/` | the Ounce iOS app (`dev.ounce-nx.app`): LiveContainer's launcher with OunceBuild.framework (the embedded Python and the build). `prepare.sh` builds what it embeds, `open_in_xcode.sh` opens it in Xcode, `build_ipa.sh` builds an unsigned IPA |
