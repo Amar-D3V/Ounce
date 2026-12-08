@@ -9,6 +9,7 @@ struct OunceAddGameView: View {
     @State private var files: [URL] = []
     @State private var picking: Picker?
     @State private var showFPS = OunceSettings.showFPS
+    @State private var storageProblem: String?
     @State private var hasKeys = OunceLibrary.shared.hasKeys
     @State private var settingUpCertificate = false
 
@@ -58,6 +59,9 @@ struct OunceAddGameView: View {
                 }
             }
             .sheet(isPresented: $settingUpCertificate) { OunceCertificateSetupView() }
+            .alert(L("build.space.title"), isPresented: Binding(get: { storageProblem != nil }, set: { if !$0 { storageProblem = nil } })) {
+                Button(L("common.ok")) { storageProblem = nil }
+            } message: { Text(storageProblem ?? "") }
             .navigationTitle(L("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -65,8 +69,7 @@ struct OunceAddGameView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("add.build")) {
                         OunceSettings.showFPS = showFPS
-                        library.build(files: files, showFPS: showFPS)
-                        close()
+                        if let e = library.build(files: files, showFPS: showFPS) { storageProblem = e } else { close() }
                     }
                     .bold()
                     .disabled(!canBuild)

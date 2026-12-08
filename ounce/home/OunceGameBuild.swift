@@ -104,6 +104,12 @@ final class OunceGameBuild: ObservableObject, Identifiable {
 
     var isFinished: Bool { if case .running = state { return false }; if case .installing = state { return false }; return true }
 
+    /// The storage ran full: the build stops, and the home screen says so at once (not only in the build's details).
+    private func ranFull() {
+        state = .failed(L("build.space.full"))
+        OunceLibrary.shared.message = L("build.space.full")
+    }
+
     /// The reason the script stopped: its last [RED] or FAIL lines.
     var failureReason: String {
         let red = lastLines.filter { $0.contains("[RED]") || $0.hasPrefix("FAIL") || $0.contains("Error") }
@@ -131,7 +137,9 @@ final class OunceGameBuild: ObservableObject, Identifiable {
             try? fm.removeItem(at: folder)
             DispatchQueue.main.async { [self] in
                 guard code == 0 else {
-                    state = .failed(failureReason.isEmpty ? L("build.failed.generic") : failureReason)
+                    if OunceStorage.ranFull(log) { ranFull() } else {
+                        state = .failed(failureReason.isEmpty ? L("build.failed.generic") : failureReason)
+                    }
                     OunceLibrary.shared.cleanUp()
                     return
                 }
@@ -143,12 +151,49 @@ final class OunceGameBuild: ObservableObject, Identifiable {
                         try await installer(app, self)
                         self.state = .done
                     } catch {
-                        self.state = .failed(error.localizedDescription)
+                        if OunceStorage.ranFull(error) { self.ranFull() } else { self.state = .failed(error.localizedDescription) }
                     }
                     OunceLibrary.shared.cleanUp()
                 }
             }
         }
+    }
+}
+
+/// The storage a build needs, and what to say when there is too little.
+enum OunceStorage {
+    /// Room left over besides the game's own files: the host, the rewritten code, the signing.
+    static let margin: Int64 = 1 << 30
+
+    /// What iOS can give Ounce now, counting what it would clear from caches to make room.
+    static var free: Int64 {
+        let v = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return v?.volumeAvailableCapacityForImportantUsage ?? .max
+    }
+
+    /// About what building these game files takes: their contents, unpacked once (the app's files are clones of
+    /// them, no second copy), a quarter more for what the build makes alongside, and the margin. NSZ and XCZ are
+    /// compressed and unpack to about twice their size.
+    static func needed(for files: [URL]) -> Int64 {
+        let content = files.reduce(Int64(0)) { sum, u in
+            let size = Int64((try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+            return sum + (["nsz", "xcz"].contains(u.pathExtension.lowercased()) ? size * 2 : size)
+        }
+        return content + content / 4 + margin
+    }
+
+    static func text(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
+
+    /// Whether the build's log says a write failed because the storage was full.
+    static func ranFull(_ log: [String]) -> Bool {
+        log.contains { $0.contains("No space left on device") || $0.contains("[Errno 28]") || $0.contains("ENOSPC") }
+    }
+
+    static func ranFull(_ error: Error) -> Bool {
+        let e = error as NSError
+        if e.domain == NSCocoaErrorDomain && e.code == NSFileWriteOutOfSpaceError { return true }
+        if e.domain == NSPOSIXErrorDomain && e.code == Int(ENOSPC) { return true }
+        return (e.userInfo[NSUnderlyingErrorKey] as? Error).map(ranFull) ?? false
     }
 }
 

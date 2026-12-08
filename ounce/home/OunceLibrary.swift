@@ -33,12 +33,15 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
     // MARK: Building
 
     /// Builds a game from the files picked in Files (NSP / XCI; .keys files among them become the stored keys).
-    func build(files: [URL], showFPS: Bool) {
+    /// Returns why it cannot start (too little storage), or nil once the build runs.
+    @discardableResult
+    func build(files: [URL], showFPS: Bool) -> String? {
         let fm = FileManager.default
         let folder = OuncePaths.imports.appendingPathComponent(UUID().uuidString)
         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
         try? fm.createDirectory(at: OuncePaths.keys, withIntermediateDirectories: true)
         var access: [URL] = []
+        var gameFiles: [URL] = []
         for u in files {
             let scoped = u.startAccessingSecurityScopedResource()
             let name = u.lastPathComponent
@@ -51,13 +54,22 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
             }
             // The game files stay where they are: a link to each, read while the build holds access to it
             try? fm.createSymbolicLink(at: folder.appendingPathComponent(name), withDestinationURL: u)
+            gameFiles.append(u)
             if scoped { access.append(u) }
+        }
+        // Too little storage for the game: said now, not after a long build that stops when the storage is full
+        let needed = OunceStorage.needed(for: gameFiles), free = OunceStorage.free
+        if needed > free {
+            for u in access { u.stopAccessingSecurityScopedResource() }
+            try? fm.removeItem(at: folder)
+            return L("build.space.needed %@ %@", OunceStorage.text(needed), OunceStorage.text(free))
         }
         let b = OunceGameBuild()
         builds.append(b)
         b.start(folder: folder, keepAccess: access, showFPS: showFPS) { [weak self] app, build in
             try await self?.install(app, from: build)
         }
+        return nil
     }
 
     func dismiss(_ b: OunceGameBuild) { builds.removeAll { $0 === b } }

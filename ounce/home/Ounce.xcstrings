@@ -2404,6 +2404,273 @@
         }
       }
     },
+    "build.space.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Speicher ist während des Builds voll gelaufen, deshalb wurde er abgebrochen. Gib unter Einstellungen › Allgemein › iPhone-Speicher Platz frei und bau das Spiel noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The storage ran full during the build, so it stopped. Free up storage in Settings › General › iPhone Storage and build the game again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El almacenamiento se llenó durante la creación y se detuvo. Libera espacio en Ajustes › General › Almacenamiento del iPhone y vuelve a crear el juego."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le stockage s’est rempli pendant la création, qui s’est donc arrêtée. Libère de l’espace dans Réglages › Général › Stockage iPhone et recrée le jeu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo spazio si è esaurito durante la creazione, che si è interrotta. Libera spazio in Impostazioni › Generali › Spazio iPhone e crea di nuovo il gioco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルド中にストレージがいっぱいになったため、中断しました。設定 › 一般 › iPhoneストレージで空き容量を増やしてから、もう一度ビルドしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드 중 저장 공간이 가득 차서 중단되었습니다. 설정 › 일반 › iPhone 저장 공간에서 공간을 확보한 뒤 게임을 다시 빌드하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De opslag raakte vol tijdens het bouwen, dus het is gestopt. Maak ruimte vrij via Instellingen › Algemeen › iPhone-opslag en bouw de game opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podczas budowania zabrakło miejsca, więc zostało przerwane. Zwolnij miejsce w Ustawienia › Ogólne › Pamięć iPhone’a i zbuduj grę ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O armazenamento encheu durante a criação, que foi interrompida. Libere espaço em Ajustes › Geral › Armazenamento do iPhone e crie o jogo de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Во время сборки закончилось место, поэтому она остановилась. Освободи место в Настройках › Основные › Хранилище iPhone и собери игру снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluşturma sırasında depolama alanı doldu ve işlem durdu. Ayarlar › Genel › iPhone Saklama Alanı’ndan yer açıp oyunu yeniden oluştur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建过程中存储空间已满，构建已停止。请在“设置 › 通用 › iPhone 储存空间”中释放空间，然后重新构建游戏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建置過程中儲存空間已滿，建置已停止。請在「設定 › 一般 › iPhone 儲存空間」中釋放空間，然後重新建置遊戲。"
+          }
+        }
+      }
+    },
+    "build.space.needed %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Spiel braucht der Build etwa %1$@ freien Speicher, frei sind nur %2$@. Gib unter Einstellungen › Allgemein › iPhone-Speicher Platz frei und versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This game needs about %1$@ free to build, but only %2$@ is free. Free up storage in Settings › General › iPhone Storage and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este juego necesita unos %1$@ libres para crearse, pero solo hay %2$@ libres. Libera espacio en Ajustes › General › Almacenamiento del iPhone e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce jeu a besoin d’environ %1$@ libres pour être créé, mais seuls %2$@ sont libres. Libère de l’espace dans Réglages › Général › Stockage iPhone et réessaie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per creare questo gioco servono circa %1$@ liberi, ma ne restano solo %2$@. Libera spazio in Impostazioni › Generali › Spazio iPhone e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このゲームのビルドには約%1$@の空き容量が必要ですが、空きは%2$@しかありません。設定 › 一般 › iPhoneストレージで空き容量を増やしてから、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 게임을 빌드하려면 약 %1$@의 여유 공간이 필요하지만 %2$@만 남아 있습니다. 설정 › 일반 › iPhone 저장 공간에서 공간을 확보한 뒤 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor deze game is ongeveer %1$@ vrije ruimte nodig, maar er is maar %2$@ vrij. Maak ruimte vrij via Instellingen › Algemeen › iPhone-opslag en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do zbudowania tej gry potrzeba około %1$@ wolnego miejsca, a wolne jest tylko %2$@. Zwolnij miejsce w Ustawienia › Ogólne › Pamięć iPhone’a i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jogo precisa de cerca de %1$@ livres para ser criado, mas só há %2$@ livres. Libere espaço em Ajustes › Geral › Armazenamento do iPhone e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сборки этой игры нужно около %1$@ свободного места, а свободно только %2$@. Освободи место в Настройках › Основные › Хранилище iPhone и попробуй снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oyunu oluşturmak için yaklaşık %1$@ boş alan gerekiyor, ancak yalnızca %2$@ boş. Ayarlar › Genel › iPhone Saklama Alanı’ndan yer açıp yeniden dene."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "构建此游戏大约需要 %1$@ 可用空间，但只剩 %2$@。请在“设置 › 通用 › iPhone 储存空间”中释放空间后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建置此遊戲大約需要 %1$@ 可用空間，但只剩 %2$@。請在「設定 › 一般 › iPhone 儲存空間」中釋放空間後再試一次。"
+          }
+        }
+      }
+    },
+    "build.space.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht genug Speicher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough storage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficiente almacenamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stockage insuffisant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spazio insufficiente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストレージが足りません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 공간 부족"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet genoeg opslag"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za mało miejsca"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armazenamento insuficiente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недостаточно места"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeterli depolama alanı yok"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储空间不足"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存空間不足"
+          }
+        }
+      }
+    },
     "build.starting": {
       "extractionState": "manual",
       "localizations": {
