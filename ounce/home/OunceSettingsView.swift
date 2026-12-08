@@ -1,4 +1,4 @@
-// Ounce's settings: the signing certificate, the keys, where hosts come from, the build's defaults, a self-check of
+// Ounce's settings: the signing certificate, the keys, the build's defaults, a self-check of
 // the build tools, LiveContainer's own settings, and the licences.
 import SwiftUI
 
@@ -11,9 +11,6 @@ struct OunceSettingsView: View {
     @State private var hasKeys = OunceLibrary.shared.hasKeys
     @State private var importingCertificate = false
     @State private var importingKeys = false
-    @State private var repository = OunceHosts.Source.repository
-    @State private var token = ""
-    @State private var hasToken = OunceHosts.Source.token != nil
     @State private var showFPS = OunceSettings.showFPS
     @State private var storage = ""
     @State private var checking = false
@@ -50,23 +47,6 @@ struct OunceSettingsView: View {
                         }
                     }
                 } header: { Text(L("add.keys")) } footer: { Text(L("add.keys.footer")) }
-
-                Section {
-                    TextField(L("settings.hosts.repository"), text: $repository)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .onSubmit { OunceHosts.Source.repository = repository.trimmingCharacters(in: .whitespaces) }
-                    if hasToken {
-                        HStack {
-                            Label(L("settings.hosts.token.stored"), systemImage: "checkmark.seal.fill").foregroundStyle(.green)
-                            Spacer()
-                            Button(L("settings.hosts.token.remove"), role: .destructive) { OunceHosts.Source.token = nil; hasToken = false }
-                        }
-                    } else {
-                        SecureField(L("settings.hosts.token"), text: $token)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .onSubmit { OunceHosts.Source.token = token; token = ""; hasToken = OunceHosts.Source.token != nil }
-                    }
-                } header: { Text(L("settings.hosts")) } footer: { Text(L("settings.hosts.footer")) }
 
                 Section {
                     Toggle(L("add.fps"), isOn: $showFPS).onChange(of: showFPS) { OunceSettings.showFPS = $1 }
@@ -117,17 +97,10 @@ struct OunceSettingsView: View {
             .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
             .navigationTitle(L("home.settings"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { save(); dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { dismiss() } } }
             .onAppear { storage = library.buildDataSize() }
             .onReceive(library.objectWillChange) { DispatchQueue.main.async { hasCertificate = library.hasCertificate } }
-            .onDisappear(perform: save)
         }
-    }
-
-    private func save() {
-        let r = repository.trimmingCharacters(in: .whitespaces)
-        if !r.isEmpty { OunceHosts.Source.repository = r }
-        if !token.isEmpty { OunceHosts.Source.token = token; token = "" }
     }
 
     private func status(_ ok: Bool, _ okText: String, _ missing: String) -> some View {

@@ -2,36 +2,14 @@
 // Actions: .github/workflows/ounce-hosts.yml), downloaded when the game is first built on this device.
 // A host fits the nxnative sources it was built from: the release is named after their key (ounce-hosts-<key>), which
 // the app carries in its copy of nxnative (.ounce-host-key, written by ounce/python/install_in_app.sh).
-// Source: a GitHub repository's releases, public, or private with a token (Settings).
+// Source: the releases of the public repository Amar-D3V/Ounce-Hosts (no game data in them).
 import Foundation
 
 final class OunceHosts {
     static let shared = OunceHosts()
 
-    enum Source {
-        static var repository: String {
-            get { UserDefaults.standard.string(forKey: "OunceHostRepository") ?? "Amar-D3V/Ounce" }
-            set { UserDefaults.standard.set(newValue, forKey: "OunceHostRepository") }
-        }
-        /// A GitHub token that can read the repository's releases (a private repository), in the keychain.
-        static var token: String? {
-            get {
-                var item: CFTypeRef?
-                let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "dev.ounce-nx.hosts",
-                                        kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
-                guard SecItemCopyMatching(q as CFDictionary, &item) == errSecSuccess, let d = item as? Data else { return nil }
-                return String(data: d, encoding: .utf8)
-            }
-            set {
-                let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "dev.ounce-nx.hosts"]
-                SecItemDelete(q as CFDictionary)
-                if let newValue, !newValue.isEmpty {
-                    var a = q; a[kSecValueData as String] = Data(newValue.utf8)
-                    SecItemAdd(a as CFDictionary, nil)
-                }
-            }
-        }
-    }
+    /// The public repository whose releases hold the hosts: no sign-in or token needed to download them.
+    static let repository = "Amar-D3V/Ounce-Hosts"
 
     final class Download {
         enum State: Equatable { case downloading(Double), unpacking, ready, failed(String) }
@@ -94,25 +72,7 @@ final class OunceHosts {
     private func fetch(titleID: String, progress: @escaping (Double) -> Void) async throws -> URL {
         let tag = "ounce-hosts-\(Self.key)", asset = "host-\(titleID).zip"
         guard !Self.key.isEmpty else { throw L("host.error.nokey") }
-        var request: URLRequest
-        if let token = Source.token {
-            // A private repository: the asset through the API
-            var r = URLRequest(url: URL(string: "https://api.github.com/repos/\(Source.repository)/releases/tags/\(tag)")!)
-            r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            r.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            let (data, resp) = try await URLSession.shared.data(for: r)
-            guard (resp as? HTTPURLResponse)?.statusCode == 200,
-                  let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let assets = json["assets"] as? [[String: Any]],
-                  let a = assets.first(where: { $0["name"] as? String == asset }), let url = a["url"] as? String else {
-                throw L("host.error.missing", titleID)
-            }
-            request = URLRequest(url: URL(string: url)!)
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
-        } else {
-            request = URLRequest(url: URL(string: "https://github.com/\(Source.repository)/releases/download/\(tag)/\(asset)")!)
-        }
+        let request = URLRequest(url: URL(string: "https://github.com/\(Self.repository)/releases/download/\(tag)/\(asset)")!)
         let session = URLSession(configuration: .default, delegate: ProgressDelegate(progress), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         let (file, resp) = try await session.download(for: request)

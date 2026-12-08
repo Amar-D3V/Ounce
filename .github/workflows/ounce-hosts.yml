@@ -1,6 +1,8 @@
 # Ounce: builds nxnative's iOS host app without a game for the chosen game profiles (ounce/host/build_host.sh) and
 # publishes each as host-<title ID>.zip on the release ounce-hosts-<key> (ounce/host/host_key.sh: the sources a host is
 # built from), which the Ounce app downloads to finish a game's app on the iPhone. Unsigned; no game data is involved.
+# The releases are on the public repository Amar-D3V/Ounce-Hosts, so the app downloads without a token. Publishing
+# there needs the secret OUNCE_HOSTS_TOKEN: a fine-grained token with Contents read and write on that repository.
 name: ounce-hosts
 on:
   workflow_dispatch:
@@ -10,7 +12,7 @@ on:
         required: true
         default: "01000B900D8B0000"
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: ounce-hosts-${{ github.sha }}
   cancel-in-progress: false
@@ -58,10 +60,12 @@ jobs:
           shasum -a 256 "host-${{ matrix.game }}.zip"
       - name: Publish
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.OUNCE_HOSTS_TOKEN }}
+          HOSTS: Amar-D3V/Ounce-Hosts
         run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::Set the secret OUNCE_HOSTS_TOKEN (Contents read and write on $HOSTS)"; exit 1; }
           KEY=$(ounce/host/host_key.sh); TAG=ounce-hosts-$KEY
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Ounce hosts $KEY" \
-              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh), built from ${GITHUB_SHA::12}." || true
-          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/out/host-${{ matrix.game }}.zip"
+          gh release view "$TAG" -R "$HOSTS" > /dev/null 2>&1 || \
+            gh release create "$TAG" -R "$HOSTS" --prerelease --title "Ounce hosts $KEY" \
+              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh), built from Ounce ${GITHUB_SHA::12}." || true
+          gh release upload "$TAG" -R "$HOSTS" --clobber "$RUNNER_TEMP/out/host-${{ matrix.game }}.zip"

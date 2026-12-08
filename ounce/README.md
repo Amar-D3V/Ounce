@@ -36,7 +36,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/livecontainer/` | LiveContainer (AGPL-3.0) at a pinned commit, built with the home screen and the patches in `patches/` (`build.sh`) |
 | `ounce/python/` | the embedded Python, and the game build on the iPhone (`ounce_build.py`, `ounce_ipa.py`; see its README) |
 | `ounce/dotnet/`, `ounce/spirv_cross/` | nx_extract, dmsh_xlate and spirv-cross as libraries for iOS |
-| `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`, on the release `ounce-hosts-<host_key.sh>`) |
+| `ounce/host/` | nxnative's iOS host built without a game, per game profile (`build_host.sh`; GitHub Actions: `.github/workflows/ounce-hosts.yml`, on the release `ounce-hosts-<host_key.sh>` of the public repository Amar-D3V/Ounce-Hosts, which the app downloads from without a token) |
 | `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
 
 ## Bridge: Xcode tools and their replacements on iOS
