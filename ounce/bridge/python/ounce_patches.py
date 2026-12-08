@@ -12,6 +12,11 @@ themselves; this module wraps those functions when their module is imported (an 
 - native_c (on iOS): the C helpers nxnative builds at first use (yaz0.c) cannot be compiled on an iPhone; the app
   carries them compiled (OunceBuild.framework, ounce/app/project.yml), and load() gives the app's copy. Without it
   shader_split.py decodes Yaz0 in Python, on one core: about 15x slower, minutes for Breath of the Wild's 15.7 GB.
+- romfs_image (on iOS): a file's identity, by which the packer tells that a dump's RomFS changed while it was packed,
+  leaves out the inode's change time, which iOS can change on files nothing writes to (a folder picked in Files: the system
+  may set its own extended attributes as they are read), and a dump folder failed with "RomFS changed while
+  packing". The size, the modification time and the inode still catch a file that really changed. If the packer
+  still finds a change, the error names the files.
 - dmsh_side.cut(lib, *groups) splits one compile into a base library and one per group of functions by rewriting
   Apple's library format. A container keeps the source, so each piece is the whole container: the base library
   then also holds the groups' entry points, which the host never asks it for (it looks each function up in the
@@ -103,6 +108,33 @@ def _patch_vol_space(mod):
     mod._cf = _cf
 
 
+def _patch_romfs_image(mod):
+    if not _on_ios(): return
+
+    def file_identity(path):
+        st = os.stat(path)
+        return [st.st_ino, st.st_size, st.st_mtime_ns]
+    file_identity.__wrapped__ = mod.file_identity
+    mod.file_identity = file_identity
+    orig = mod.pack
+
+    def pack(src, dst, reuse=False):
+        def identities():
+            try: return {e[1]: mod.file_identity(e[1]) for e in mod.entries(os.fspath(src))}
+            except OSError: return {}
+        before = identities()
+        try: return orig(src, dst, reuse)
+        except RuntimeError as e:
+            after = identities()
+            changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+            if not changed: raise
+            names = ', '.join(f'{os.path.relpath(p, os.fspath(src))} {before.get(p)} -> {after.get(p)}' for p in changed[:5])
+            raise RuntimeError(f'{e} (changed: {names}{", ..." if len(changed) > 5 else ""})') from e
+    pack.__doc__ = orig.__doc__
+    pack.__wrapped__ = orig
+    mod.pack = pack
+
+
 BUILT_IN = {'yaz0': 'dm_yaz0'}   # C sources of nxnative compiled into OunceBuild.framework: their file stem, a function of each
 
 
@@ -123,7 +155,7 @@ def _patch_native_c(mod):
     mod.load = load
 
 
-PATCHES = {'native_c': _patch_native_c, 'dmsh_side': _patch_dmsh_side, 'proc_group': _patch_proc_group, 'vol_space': _patch_vol_space}
+PATCHES = {'native_c': _patch_native_c, 'romfs_image': _patch_romfs_image, 'dmsh_side': _patch_dmsh_side, 'proc_group': _patch_proc_group, 'vol_space': _patch_vol_space}
 
 
 class _Loader(importlib.abc.Loader):
