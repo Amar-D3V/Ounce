@@ -29,6 +29,8 @@ if [ -z "$ONLY" ]; then
 
 # The bridge as a framework
 command -v cargo > /dev/null || PATH=$(brew --prefix rustup 2>/dev/null)/bin:$PATH
+# The panic messages of Rust crates name their source files: keep the builder's home folder (and user name) out of the app
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=~"
 (cd "$HERE/../bridge" && CARGO_TARGET_DIR="$B/cargo" IPHONEOS_DEPLOYMENT_TARGET=17.4 cargo build --release --lib --target aarch64-apple-ios -q)
 F=$B/OunceBridge.framework
 rm -rf "$F"; mkdir -p "$F"

@@ -23,5 +23,9 @@ xcodebuild -quiet -project "$HERE/Ounce.xcodeproj" -scheme Ounce -sdk iphoneos -
     ${OUNCE_VERSION:+MARKETING_VERSION=$OUNCE_VERSION} ${OUNCE_BUILD_NUMBER:+CURRENT_PROJECT_VERSION=$OUNCE_BUILD_NUMBER} build
 rm -rf "$W/Payload"; mkdir -p "$W/Payload"
 cp -R "$W/dd/Build/Products/Release-iphoneos/Ounce.app" "$W/Payload/"
+# Debug symbols name the folders the app was built in (the builder's home folder and user name): strip them
+find "$W/Payload" -type f \( -perm -u+x -o -name '*.dylib' -o -name '*.so' \) | while read -r f; do
+    file -b "$f" | grep -q Mach-O && grep -qaE "$HOME/|/tmp/" "$f" && xcrun strip -S -x "$f" 2> /dev/null || true
+done
 rm -f "$OUT"; (cd "$W" && zip -qry "$OUT" Payload)
 echo "$OUT"
