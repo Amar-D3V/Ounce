@@ -7,7 +7,7 @@ Ounce is a fork of [nxnative](https://github.com/seedds/nxnative) whose goal is 
 Ounce never edits a file that comes from nxnative. That keeps every update a conflict-free merge.
 
 - `upstream` is nxnative (`https://github.com/seedds/nxnative.git`, pushing disabled). Update with `ounce/tools/sync_upstream.sh`.
-- Everything of Ounce's lives under `ounce/`; the only other file of its own is `CLAUDE.md` at the root.
+- Everything of Ounce's lives under `ounce/`; the only other files of its own are `CLAUDE.md` at the root, its workflows `.github/workflows/ounce-*.yml` and its page on GitHub, `.github/README.md` (GitHub shows it instead of nxnative's `README.md`).
 - `ounce/tools/check_untouched.py` fails when an upstream file differs from upstream, is missing, or when an Ounce file lies outside `ounce/`. Run it before every commit.
 - Behaviour is changed from the outside: through the options and environment variables nxnative already offers (`--bundle-id`, `DM_BUNDLE_ID`, `DM_DISPLAY_NAME`, `DM_PYTHON`, `DM_ENTITLEMENTS`, ...), through tools on `PATH`, and on iOS through a `sitecustomize.py` that routes `subprocess` to the bridge.
 - When an upstream file truly has to change: a patch in `ounce/patches/`, applied only to a build copy, or a pull request to nxnative.
