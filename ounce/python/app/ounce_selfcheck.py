@@ -89,6 +89,20 @@ def nxnative_check(root):
     return f'build_ipa_from_nsp loads ({len([k for k in vars(b) if not k.startswith("_")])} names), repo {repo}, {n} game profiles'
 
 
+def yaz0_check(root):
+    """nxnative's C Yaz0 decoder (shader_split.py), which the app carries compiled (ounce_patches.py: native_c)"""
+    import ctypes
+    sys.path.insert(0, os.path.join(root, 'dm', 'tools'))
+    import native_c
+    lib = native_c.load(os.path.join(root, 'dm', 'gfx', 'tools', 'yaz0.c'))
+    assert lib is not None, 'no C Yaz0 decoder: shader_split.py decodes in Python, on one core'
+    data = bytes(range(256)) * 4
+    stream = b'Yaz0' + len(data).to_bytes(4, 'big') + bytes(8) + b''.join(b'\xff' + data[i:i + 8] for i in range(0, len(data), 8))
+    out = ctypes.create_string_buffer(len(data))
+    assert lib.dm_yaz0(stream, len(stream), out, len(data)) == 0 and out.raw == data, 'the C Yaz0 decoder decodes wrongly'
+    return 'C decoder'
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else ''
     print(f'Python {platform.python_version()} on {sys.platform} ({platform.machine()}), {os.cpu_count()} cores')
@@ -101,6 +115,7 @@ def main():
     if root:
         check('nx_extract, dmsh_xlate', lambda: dotnet_check(root))
         check('nxnative scripts', lambda: nxnative_check(root))
+        check('yaz0', lambda: yaz0_check(root))
     print('all checks passed' if not failed else f'{len(failed)} failed: {", ".join(failed)}')
     return 1 if failed else 0
 

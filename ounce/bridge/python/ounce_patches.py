@@ -9,6 +9,9 @@ themselves; this module wraps those functions when their module is imported (an 
   becomes the command alone: the bridge runs it in this process, so there is no group to signal or wait for, and its
   output is read once it has run.
 - vol_space (on iOS): free space counts what the system can purge, as on macOS.
+- native_c (on iOS): the C helpers nxnative builds at first use (yaz0.c) cannot be compiled on an iPhone; the app
+  carries them compiled (OunceBuild.framework, ounce/app/project.yml), and load() gives the app's copy. Without it
+  shader_split.py decodes Yaz0 in Python, on one core: about 15x slower, minutes for Breath of the Wild's 15.7 GB.
 - dmsh_side.cut(lib, *groups) splits one compile into a base library and one per group of functions by rewriting
   Apple's library format. A container keeps the source, so each piece is the whole container: the base library
   then also holds the groups' entry points, which the host never asks it for (it looks each function up in the
@@ -95,7 +98,27 @@ def _patch_vol_space(mod):
     mod._cf = _cf
 
 
-PATCHES = {'dmsh_side': _patch_dmsh_side, 'proc_group': _patch_proc_group, 'vol_space': _patch_vol_space}
+BUILT_IN = {'yaz0': 'dm_yaz0'}   # C sources of nxnative compiled into OunceBuild.framework: their file stem, a function of each
+
+
+def _patch_native_c(mod):
+    if sys.platform != 'ios': return
+    orig = mod.load
+
+    def load(src, cache=None):
+        import ctypes
+        from pathlib import Path
+        symbol = BUILT_IN.get(Path(src).stem)
+        if symbol:
+            lib = ctypes.CDLL(None)   # the app's own images, OunceBuild.framework among them (the build runs in it)
+            if hasattr(lib, symbol): return lib
+        return orig(src, cache)
+    load.__doc__ = orig.__doc__
+    load.__wrapped__ = orig
+    mod.load = load
+
+
+PATCHES = {'native_c': _patch_native_c, 'dmsh_side': _patch_dmsh_side, 'proc_group': _patch_proc_group, 'vol_space': _patch_vol_space}
 
 
 class _Loader(importlib.abc.Loader):

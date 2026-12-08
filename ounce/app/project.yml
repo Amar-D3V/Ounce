@@ -104,6 +104,8 @@ targets:
     platform: iOS
     sources:
       - Build
+      # nxnative's C helpers, which its scripts compile at first use where there is a compiler (dm/tools/native_c.py)
+      - path: ../../dm/gfx/tools/yaz0.c
     dependencies:
       - framework: Python.xcframework
         embed: false
