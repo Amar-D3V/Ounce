@@ -204,7 +204,7 @@ final class OunceSignIn: ObservableObject {
         guard let profile = uninstalledProfile else { return }
         state = .installing
         Thread.detachNewThread { [self] in
-            let r = Self.install(profile)
+            let r: Result<String, String> = OunceDevice.vpnIsOn() ? Self.install(profile) : .failure(L("vpn.off.footer"))
             DispatchQueue.main.async {
                 switch r {
                 case .success(let n): self.note = n; self.uninstalledProfile = nil
@@ -291,17 +291,22 @@ struct OunceSignInView: View {
     @State private var password = ""
     @State private var code = ""
     @State private var revoking: Set<String> = []
+    /// Before a refresh: whether LocalDevVPN is on (nil while checking). Without it the profile cannot be installed.
+    @State private var vpn: Bool?
 
     var body: some View {
         NavigationStack {
             Form {
+                if needsVPN && vpn != true {
+                    vpnCheck
+                } else {
                 switch signIn.state {
                 case .idle, .failed:
                     credentials
                 case .working:
                     Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.working")) } }
                 case .installing:
-                    Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.installing")) } } footer: { Text(L("signin.installing.footer")) }
+                    Section { HStack(spacing: 12) { ProgressView(); Text(L("signin.installing")) } }
                 case .twoFactor(let q):
                     twoFactor(q)
                 case .tooManyCertificates(let certs):
@@ -322,6 +327,7 @@ struct OunceSignInView: View {
                         }
                     }
                 }
+                }
             }
             .navigationTitle(refresh ? L("refresh.title") : L("signin.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -334,12 +340,40 @@ struct OunceSignInView: View {
             .onChange(of: signIn.state) { _, s in
                 if case .twoFactor = s { code = "" }
             }
-            .onAppear {
-                // The refresh: with the password kept from the last sign-in, it starts at once
-                if refresh, signIn.state == .idle, !email.isEmpty, let p = OunceSignIn.password {
-                    signIn.start(email: email, password: p)
-                }
+            .onAppear { checkVPN() }
+        }
+    }
+
+    /// A refresh installs a profile through LocalDevVPN: it only starts with the VPN on.
+    private var needsVPN: Bool { refresh && OunceDevice.hasPairing && signIn.state == .idle }
+
+    private func checkVPN() {
+        guard needsVPN else { startRefresh(); return }
+        vpn = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let on = OunceDevice.vpnIsOn()
+            DispatchQueue.main.async {
+                vpn = on
+                if on { startRefresh() }
             }
+        }
+    }
+
+    /// The refresh: with the password kept from the last sign-in, it starts at once
+    private func startRefresh() {
+        if refresh, signIn.state == .idle, !email.isEmpty, let p = OunceSignIn.password {
+            signIn.start(email: email, password: p)
+        }
+    }
+
+    @ViewBuilder private var vpnCheck: some View {
+        if vpn == nil {
+            Section { HStack(spacing: 12) { ProgressView(); Text(L("vpn.checking")) } }
+        } else {
+            Section {
+                Label(L("vpn.off"), systemImage: "network.slash").foregroundStyle(.orange)
+                Button(L("vpn.again")) { checkVPN() }.bold()
+            } footer: { Text(L("vpn.off.footer")) }
         }
     }
 

@@ -388,6 +388,9 @@ async fn misagent_any_port(
     let mut last = String::from("connect: no connection");
     // Whether the iPhone answered at all (a port refused or got further than the connection)
     let mut reachable = false;
+    // remotepairingd answered but closed on the pairing: the iPhone no longer knows it (paired again elsewhere,
+    // or removed in Settings). No other port will do better, and the person has to pair again.
+    let rejected = |e: &str| e.starts_with("pair-verify") && !e.contains("timed out");
     for &p in ports.iter().chain(std::iter::once(&49152)) {
         if p == 0 || tried.contains(&p) {
             continue;
@@ -397,6 +400,9 @@ async fn misagent_any_port(
             Ok((c, t)) => return Ok((c, t, p)),
             Err(e) => {
                 note(&format!("port {p}: {e}"));
+                if rejected(&e) {
+                    return Err(e);
+                }
                 if e.starts_with("connect: refused") || !e.starts_with("connect") {
                     reachable = true;
                 }
@@ -434,6 +440,9 @@ async fn misagent_any_port(
                 Ok((c, t)) => return Ok((c, t, p)),
                 Err(e) => {
                     note(&format!("port {p}: {e}"));
+                    if rejected(&e) {
+                        return Err(e);
+                    }
                     if !e.starts_with("connect") {
                         last = e;
                     }

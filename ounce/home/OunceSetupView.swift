@@ -449,7 +449,9 @@ enum OunceCheck {
     }
 
     static var pairing: Item {
-        OunceDevice.hasPairing ? Item(level: .ok, detail: L("status.pairing.ok")) : Item(level: .missing, detail: L("status.pairing.missing"))
+        if !OunceDevice.hasPairing { return Item(level: .missing, detail: L("status.pairing.missing")) }
+        if OunceDevice.pairingRejected { return Item(level: .warning, detail: L("status.pairing.rejected")) }
+        return Item(level: .ok, detail: L("status.pairing.ok"))
     }
 
     static var keys: Item {

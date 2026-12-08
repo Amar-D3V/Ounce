@@ -48,6 +48,39 @@ enum OunceDevice {
 
     static func store(_ data: Data) {
         try? data.write(to: pairingFile, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        pairingRejected = false
+    }
+
+    /// The iPhone answered but no longer accepted the pairing (it was paired again or removed in Settings): it has
+    /// to be paired again. Set by the last install, cleared by a new pairing or a working install.
+    static var pairingRejected: Bool {
+        get { UserDefaults.standard.bool(forKey: "OuncePairingRejected") }
+        set { UserDefaults.standard.set(newValue, forKey: "OuncePairingRejected") }
+    }
+
+    /// Whether the VPN to this iPhone is on: the device's address answers at once (lockdownd's port, open or
+    /// refused); without the VPN nothing answers. Blocks up to `timeout`; call it off the main thread.
+    static func vpnIsOn(timeout: Double = 2) -> Bool {
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = in_port_t(62078).bigEndian
+        guard inet_pton(AF_INET, host, &addr.sin_addr) == 1 else { return true }
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return true }
+        defer { close(fd) }
+        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
+        let r = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        if r == 0 || errno == ECONNREFUSED { return true }
+        guard errno == EINPROGRESS else { return false }
+        var p = pollfd(fd: fd, events: Int16(POLLOUT), revents: 0)
+        guard poll(&p, 1, Int32(timeout * 1000)) > 0 else { return false }
+        var err: Int32 = 0
+        var len = socklen_t(MemoryLayout<Int32>.size)
+        getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &len)
+        return err == 0 || err == ECONNREFUSED
     }
 
     /// iOS 27 pairs with a "pairable host" on the device itself.
@@ -74,6 +107,7 @@ enum OunceDevice {
         let code = run(s, &out, &error)
         defer { OunceSignIn.free(out); OunceSignIn.free(error) }
         if code == 0 {
+            pairingRejected = false
             if let o = out.flatMap({ try? JSONSerialization.jsonObject(with: Data(String(cString: $0).utf8)) as? [String: Any] }),
                let p = o["port"] as? Int { UserDefaults.standard.set(p, forKey: "OunceDevicePort") }
             return .success(profiles.count)
@@ -81,7 +115,10 @@ enum OunceDevice {
         let reason = error.map { String(cString: $0) } ?? ""
         NSLog("[Ounce] installing profiles: %@", reason)
         let r = reason.lowercased()
-        if r.contains("pair-verify") && !r.contains("timed out") { return .failure(L("device.error.paired")) }
+        if r.contains("pair-verify") && !r.contains("timed out") {
+            pairingRejected = true
+            return .failure(L("device.error.paired"))
+        }
         if ["no connection", "refused", "unreachable", "socket", "timed out", "connect"].contains(where: r.contains) {
             return .failure(L("device.error.connect"))
         }
@@ -141,7 +178,10 @@ struct OunceDeviceSection: View {
                 if let e = OunceDevice.importPairing(u) { result = .failure(e) } else { result = nil }
                 hasPairing = OunceDevice.hasPairing
             }
-            if OunceDevice.canPairHere && !hasPairing {
+            if OunceDevice.pairingRejected && hasPairing {
+                Label(L("device.error.paired"), systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            }
+            if OunceDevice.canPairHere && (!hasPairing || OunceDevice.pairingRejected) {
                 OuncePairingPanel()
                     .padding(.vertical, 6)
                     .onReceive(OuncePairing.shared.$state) { s in if s == .done { hasPairing = OunceDevice.hasPairing; result = nil } }
