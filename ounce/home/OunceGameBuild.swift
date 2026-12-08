@@ -111,6 +111,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
             let ok = ev["ok"] as? Bool ?? true, summary = ev["summary"] as? String ?? ""
             let time = Self.clock(ev["elapsed"] as? Double ?? 0)
             appendLog("\(ok ? "✓" : "✗") [\(ev["k"] as? Int ?? 0)/\(total)] \(name) (\(time))" + (summary.isEmpty ? "" : ": \(summary)"))
+            defer { traceBar() }
             update { s in
                 s.done = ok; s.failed = !ok; s.time = time; s.fraction = ok ? 1 : s.fraction; s.eta = nil; s.count = ""
                 s.took = ev["elapsed"] as? Double ?? Date().timeIntervalSince(s.started)
@@ -133,6 +134,13 @@ final class OunceGameBuild: ObservableObject, Identifiable {
         default:
             break
         }
+    }
+
+    /// The bar against the clock, in the log: what the estimate gets wrong shows there (each stage's end).
+    private func traceBar() {
+        let now = Date(), e = estimate(at: now)
+        appendLog(String(format: "[Ounce] bar %.1f %% after %@ (spent %.0f s of about %.0f s)", fraction(at: now) * 100,
+                         Self.clock(now.timeIntervalSince(started)), e.spent, e.total))
     }
 
     private func appendLog(_ line: String) {
