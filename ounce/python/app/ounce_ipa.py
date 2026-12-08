@@ -15,8 +15,9 @@ packed (Ounce's launcher runs the app from that folder). Not here yet: games of 
 pipeline archive (it needs a Mac; the device builds those pipelines on its first start).
 
 Environment: build_ipa.sh's (GAME, W, PATCHED, ROMFS, MSL_IOS, GFXAPI, DM_DISPLAY_NAME, DM_BUNDLE_ID, ...), and
-OUNCE_HOST_APP: the host app for this game (DmIOS.app, from ounce/host/build_host.sh / the ounce-hosts release);
-default: $OUNCE_HOSTS/<title ID>/DmIOS.app (in the app: Application Support/Ounce/Hosts).
+OUNCE_HOST_APP: the host app (DmIOS.app, from ounce/host/build_host.sh: the universal one, `all`, or one game's; the
+ounce-hosts release has the universal one); default: $OUNCE_HOSTS/Universal/DmIOS.app (in the app: Application
+Support/Ounce/Hosts).
 nxnative's default bundle ID (org.nxnative.<id>) becomes Ounce's, dev.ounce-nx.game.<id>.
 """
 import json, os, plistlib, re, shutil, subprocess, sys, time
@@ -60,14 +61,16 @@ def main(argv):
     DM = IOS.parent
     game = env.get('GAME') or ''
     if not game: raise Fail('GAME is not set')
-    host = Path(env.get('OUNCE_HOST_APP') or Path(env.get('OUNCE_HOSTS', '.')) / game / 'DmIOS.app')
-    pending = Path(env.get('OUNCE_HOSTS', '.')) / f'{game}.downloading'   # the app is still downloading this game's host
+    host = Path(env.get('OUNCE_HOST_APP') or Path(env.get('OUNCE_HOSTS', '.')) / 'Universal' / 'DmIOS.app')
+    pending = Path(env.get('OUNCE_HOSTS', '.')) / 'host.downloading'   # the app is still downloading the host
     if not (host / 'Info.plist').is_file() and pending.exists():
         t('waiting for the host download …')
         for _ in range(3600):
             if not pending.exists(): break
             time.sleep(0.5)
-    if not (host / 'Info.plist').is_file(): raise Fail(f'no host app for {game} (OUNCE_HOST_APP={host}): build it with ounce/host/build_host.sh or take it from the ounce-hosts release')
+    if not (host / 'Info.plist').is_file(): raise Fail(f'no host app (OUNCE_HOST_APP={host}): build it with ounce/host/build_host.sh or take it from the ounce-hosts release')
+    titles = host / 'ounce-titles.txt'   # a universal host: the games it has profiles for
+    if titles.is_file() and game.upper() not in titles.read_text().upper().split(): raise Fail(f'the host has no profile for {game}')
     GD = Path(py(DM / 'games/game.py', 'dir', game).strip())
     gp = lambda key: py(DM / 'games/game.py', game, key).strip()
     W = Path(env['W'])

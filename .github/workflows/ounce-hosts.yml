@@ -1,46 +1,21 @@
-# Ounce: builds nxnative's iOS host app without a game for the chosen game profiles (ounce/host/build_host.sh) and
-# publishes each as host-<title ID>.zip on the release ounce-hosts-<key> (ounce/host/host_key.sh: the sources a host is
-# built from), which the Ounce app downloads to finish a game's app on the iPhone. Unsigned; no game data is involved.
+# Ounce: builds the universal host, nxnative's iOS host app without a game and with every game profile in dm/games
+# (ounce/host/build_host.sh all), and publishes it as host.zip on the release ounce-hosts-<key> (ounce/host/host_key.sh:
+# the sources the host is built from), which the Ounce app downloads once to finish games' apps on the iPhone.
+# Unsigned; no game data is involved.
 # The releases are on the public repository Amar-D3V/Ounce-Hosts, so the app downloads without a token. Publishing
 # there needs the secret OUNCE_HOSTS_TOKEN: a fine-grained token with Contents read and write on that repository.
 name: ounce-hosts
 on:
   workflow_dispatch:
-    inputs:
-      games:
-        description: "Title IDs separated by spaces, or 'all' for every profile in dm/games"
-        required: true
-        default: "01000B900D8B0000"
 permissions:
   contents: read
 concurrency:
   group: ounce-hosts-${{ github.sha }}
   cancel-in-progress: false
 jobs:
-  plan:
-    runs-on: ubuntu-24.04
-    outputs:
-      games: ${{ steps.list.outputs.games }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: list
-        env:
-          GAMES: ${{ inputs.games }}
-        run: |
-          if [ "$GAMES" = all ]; then GAMES=$(python3 dm/games/game.py list | cut -f1); fi
-          for g in $GAMES; do python3 dm/games/game.py dir "$g" > /dev/null || { echo "no profile $g"; exit 1; }; done
-          echo "games=$(printf '%s\n' $GAMES | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')" >> "$GITHUB_OUTPUT"
   host:
-    needs: plan
     runs-on: xcode-27
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      max-parallel: 5
-      matrix:
-        game: ${{ fromJSON(needs.plan.outputs.games) }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,14 +25,14 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           command -v xcodegen || brew install xcodegen
-          python3 -c 'import fontTools' 2> /dev/null || python3 -m pip install --user --break-system-packages fonttools   # the shared fonts (make_shared_fonts.py)
+          python3 -c 'import fontTools' 2> /dev/null || python3 -m pip install --user --break-system-packages fonttools   # the shared fonts (open_fonts.py)
       - name: Build the host
-        run: ounce/host/build_host.sh "${{ matrix.game }}" "$RUNNER_TEMP/out"
+        run: ounce/host/build_host.sh all "$RUNNER_TEMP/out"
       - name: Pack
         run: |
           cd "$RUNNER_TEMP/out"
-          ditto -c -k --keepParent DmIOS.app "host-${{ matrix.game }}.zip"
-          shasum -a 256 "host-${{ matrix.game }}.zip"
+          ditto -c -k --keepParent DmIOS.app host.zip
+          shasum -a 256 host.zip
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.OUNCE_HOSTS_TOKEN }}
@@ -67,5 +42,5 @@ jobs:
           KEY=$(ounce/host/host_key.sh); TAG=ounce-hosts-$KEY
           gh release view "$TAG" -R "$HOSTS" > /dev/null 2>&1 || \
             gh release create "$TAG" -R "$HOSTS" --prerelease --title "Ounce hosts $KEY" \
-              --notes "nxnative's iOS host without a game, per game profile (ounce/host/build_host.sh), built from Ounce ${GITHUB_SHA::12}." || true
-          gh release upload "$TAG" -R "$HOSTS" --clobber "$RUNNER_TEMP/out/host-${{ matrix.game }}.zip"
+              --notes "nxnative's iOS host without a game, with every game profile (ounce/host/build_host.sh all), built from Ounce ${GITHUB_SHA::12}." || true
+          gh release upload "$TAG" -R "$HOSTS" --clobber "$RUNNER_TEMP/out/host.zip"

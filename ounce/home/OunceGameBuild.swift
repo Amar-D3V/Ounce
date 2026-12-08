@@ -53,7 +53,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
     private func parse(_ line: String) {
         if let m = line.firstMatch(#"^game profile: ([0-9A-Fa-f]{16})"#) {
             titleID = m[1].uppercased()
-            OunceHosts.shared.ensure(titleID: m[1].uppercased()) { [weak self] s in self?.hostState = s }
+            OunceHosts.shared.ensure(titleID: titleID) { [weak self] s in self?.hostState = s }
             return
         }
         if let m = line.firstMatch(#"^app name: (.*?); version:"#) { name = m[1]; return }

@@ -6860,85 +6860,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für %@ gibt es noch keinen Host in den Releases."
+            "value": "Der Host für diese Ounce-Version ist noch nicht in den Releases."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no host for %@ in the releases yet."
+            "value": "The host for this Ounce version is not in the releases yet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay host para %@ en las versiones publicadas."
+            "value": "El host de esta versión de Ounce aún no está en las versiones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il n’y a pas encore d’hôte pour %@ dans les versions publiées."
+            "value": "L’hôte de cette version d’Ounce n’est pas encore dans les versions."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non c’è ancora un host per %@ nelle release."
+            "value": "L’host di questa versione di Ounce non è ancora nelle release."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ のホストはまだリリースにありません。"
+            "value": "このバージョンのOunce用のホストはまだリリースにありません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@의 호스트가 아직 릴리스에 없습니다."
+            "value": "이 Ounce 버전의 호스트가 아직 릴리스에 없습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er is nog geen host voor %@ in de releases."
+            "value": "De host voor deze Ounce-versie staat nog niet in de releases."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W wydaniach nie ma jeszcze hosta dla %@."
+            "value": "Hosta dla tej wersji Ounce nie ma jeszcze w wydaniach."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não há host para %@ nas versões publicadas."
+            "value": "O host desta versão do Ounce ainda não está nas versões."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хоста для %@ в релизах пока нет."
+            "value": "Хоста для этой версии Ounce ещё нет в релизах."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sürümlerde henüz %@ için ana uygulama yok."
+            "value": "Bu Ounce sürümünün ana uygulaması henüz sürümlerde yok."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发布中还没有 %@ 的主机。"
+            "value": "此 Ounce 版本的主机尚未发布。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "發佈中還沒有 %@ 的主機。"
+            "value": "此 Ounce 版本的主機尚未發佈。"
           }
         }
       }
@@ -7117,6 +7117,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法解壓縮主機。"
+          }
+        }
+      }
+    },
+    "host.error.unsupported %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce hat für das Spiel %@ noch kein Profil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce has no profile for the game %@ yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce aún no tiene perfil para el juego %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce n’a pas encore de profil pour le jeu %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce non ha ancora un profilo per il gioco %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounceにはゲーム%@のプロファイルがまだありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce에는 아직 게임 %@의 프로필이 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce heeft nog geen profiel voor de game %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce nie ma jeszcze profilu dla gry %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ounce ainda não tem perfil para o jogo %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Ounce пока нет профиля для игры %@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce’ta %@ oyunu için henüz profil yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 尚无游戏 %@ 的配置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 尚無遊戲 %@ 的設定檔。"
           }
         }
       }
