@@ -62,7 +62,9 @@ enum OunceDevice {
     static func install(_ profiles: [Data]) -> Result<Int, String> {
         guard hasPairing, let pairing = try? Data(contentsOf: pairingFile) else { return .failure(L("device.pairing.missing")) }
         guard let run = OunceSignIn.symbol("ounce_device_install_profiles", Install.self) else { return .failure(L("signin.error.missing")) }
-        let request: [String: Any] = ["pairing": pairing.base64EncodedString(), "host": host,
+        // remotepairingd's port as found last time (it moves only when the iPhone restarts)
+        let port = UserDefaults.standard.integer(forKey: "OunceDevicePort")
+        let request: [String: Any] = ["pairing": pairing.base64EncodedString(), "host": host, "ports": port > 0 ? [port] : [],
                                       "profiles": profiles.map { $0.base64EncodedString() }]
         guard let json = try? JSONSerialization.data(withJSONObject: request), let s = String(data: json, encoding: .utf8) else {
             return .failure(L("signin.error.generic"))
@@ -71,7 +73,11 @@ enum OunceDevice {
         var error: UnsafeMutablePointer<CChar>?
         let code = run(s, &out, &error)
         defer { OunceSignIn.free(out); OunceSignIn.free(error) }
-        if code == 0 { return .success(profiles.count) }
+        if code == 0 {
+            if let o = out.flatMap({ try? JSONSerialization.jsonObject(with: Data(String(cString: $0).utf8)) as? [String: Any] }),
+               let p = o["port"] as? Int { UserDefaults.standard.set(p, forKey: "OunceDevicePort") }
+            return .success(profiles.count)
+        }
         let reason = error.map { String(cString: $0) } ?? ""
         NSLog("[Ounce] installing profiles: %@", reason)
         let r = reason.lowercased()

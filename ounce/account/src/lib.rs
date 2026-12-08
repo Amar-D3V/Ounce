@@ -262,9 +262,11 @@ struct DeviceRequest {
     pairing: String,
     /// The device's own address through the VPN
     host: String,
-    /// The RemotePairing port (remotepairingd's; the first one iOS hands out)
+    /// Where remotepairingd may listen: the port the iPhone advertises (`_remotepairing._tcp`) and the one found
+    /// last time. It takes the first free port at boot, often 49152, not always: when none of these answers, the
+    /// dynamic ports are knocked on.
     #[serde(default)]
-    port: Option<u16>,
+    ports: Vec<u16>,
     /// Profiles to install (base64); empty: only checks the connection
     #[serde(default)]
     profiles: Vec<String>,
@@ -324,6 +326,63 @@ async fn misagent_remote_pairing(
     Ok((client, adapter))
 }
 
+/// Tries the given ports, then 49152, then knocks on the dynamic ports for the one that answers.
+async fn misagent_any_port(
+    addr: std::net::IpAddr,
+    ports: &[u16],
+    file: idevice::remote_pairing::RpPairingFile,
+) -> Result<(idevice::services::misagent::MisagentClient, idevice::tcp::handle::AdapterHandle, u16), String> {
+    let mut tried = Vec::new();
+    let mut last = String::from("connect: no connection");
+    for &p in ports.iter().chain(std::iter::once(&49152)) {
+        if p == 0 || tried.contains(&p) {
+            continue;
+        }
+        tried.push(p);
+        match misagent_remote_pairing(addr, p, file.clone()).await {
+            Ok((c, t)) => return Ok((c, t, p)),
+            Err(e) => {
+                eprintln!("[ounce-account] port {p}: {e}");
+                last = e;
+            }
+        }
+    }
+    // The open ports among the dynamic ones (lockdownd's 62078 aside), 64 at a time
+    let candidates: Vec<u16> = (49152..=65535u16).filter(|p| *p != 62078 && !tried.contains(p)).collect();
+    let mut open = Vec::new();
+    for chunk in candidates.chunks(64) {
+        let mut set = tokio::task::JoinSet::new();
+        for &p in chunk {
+            set.spawn(async move {
+                let ok = matches!(
+                    tokio::time::timeout(std::time::Duration::from_millis(800), tokio::net::TcpStream::connect((addr, p))).await,
+                    Ok(Ok(_))
+                );
+                (p, ok)
+            });
+        }
+        while let Some(Ok((p, ok))) = set.join_next().await {
+            if ok {
+                open.push(p);
+            }
+        }
+        open.sort();
+        for &p in &open {
+            match misagent_remote_pairing(addr, p, file.clone()).await {
+                Ok((c, t)) => return Ok((c, t, p)),
+                Err(e) => {
+                    eprintln!("[ounce-account] port {p}: {e}");
+                    if !e.starts_with("connect") {
+                        last = e;
+                    }
+                }
+            }
+        }
+        open.clear();
+    }
+    Err(last)
+}
+
 /// Installs provisioning profiles on this iPhone (its misagent service), then removes the older profiles of the
 /// same apps. Returns 0 and JSON in `out` ({"installed": n, "removed": n}), or not 0 and a message in `err`.
 #[unsafe(no_mangle)]
@@ -335,9 +394,11 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
         let addr: std::net::IpAddr = req.host.parse().map_err(|e| format!("{}: {e}", req.host))?;
         let profiles: Vec<Vec<u8>> = req.profiles.iter().map(|p| B64.decode(p)).collect::<Result<_, _>>().map_err(|e| format!("{e}"))?;
         runtime()?.block_on(async move {
+            let mut found_port: Option<u16> = None;
             // (the tunnel's TCP stack lives as long as `_tunnel`)
             let (mut client, _tunnel) = if let Ok(file) = RpPairingFile::from_bytes(&pairing) {
-                let (c, t) = misagent_remote_pairing(addr, req.port.unwrap_or(49152), file).await?;
+                let (c, t, port) = misagent_any_port(addr, &req.ports, file).await?;
+                found_port = Some(port);
                 (c, Some(t))
             } else {
                 let pairing_file = PairingFile::from_bytes(&pairing).map_err(|e| format!("pairing file: {e}"))?;
@@ -358,7 +419,7 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
                     }
                 }
             }
-            Ok(serde_json::json!({ "installed": profiles.len(), "removed": removed }))
+            Ok(serde_json::json!({ "installed": profiles.len(), "removed": removed, "port": found_port }))
         })
     })();
     match result {
