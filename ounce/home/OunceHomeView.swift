@@ -103,7 +103,7 @@ struct OunceHomeView: View {
     /// Landscape, the Switch's own: a row of tiles from the left, the selected one's name above it.
     private func landscape(_ size: CGSize) -> some View {
         // What the column holds besides the tiles: the top bar, the name, the tiles' padding, the buttons and the footer
-        let side = max(110, min(size.width * 0.26, size.height - 200))
+        let side = max(110, min(size.width * 0.26, size.height - 236))
         return VStack(spacing: 0) {
             topBar
                 .padding(.horizontal, 24).padding(.top, 8)
@@ -113,6 +113,7 @@ struct OunceHomeView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 28)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 4)
             tiles(side: side)
                 .frame(height: side + 24)
             emptyNote
