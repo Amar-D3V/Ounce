@@ -39,6 +39,7 @@ struct OunceHomeView: View {
     @State private var showingSearch = false
     @State private var searchText = ""
     @State private var sheet: Sheet?
+    @State private var setup: OunceSetupView.Step?   // what is left to set up, opened from its banner
     @State private var details: LCAppModel?
     @State private var optionsId: String?
     @State private var optionsArmed: String?
@@ -163,7 +164,8 @@ struct OunceHomeView: View {
             }
         }
         .sheet(item: $details) { app in OunceGameInfoView(app: app) }
-        .sheet(isPresented: $library.needsCertificate) { OunceCertificateSetupView() }
+        .sheet(isPresented: $library.needsCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
+        .sheet(item: $setup) { step in OunceSetupView(step: step, fromHome: true).environmentObject(library) }
         .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
         .alert(L("home.error"), isPresented: Binding(get: { library.message != nil }, set: { if !$0 { library.message = nil } })) {
             Button(L("common.ok")) { library.message = nil }
@@ -306,7 +308,11 @@ struct OunceHomeView: View {
 
     @ViewBuilder private var banners: some View {
         if !library.hasCertificate {
-            banner(symbol: "signature", title: L("home.certificate.title"), text: L("home.certificate.text")) { library.needsCertificate = true }
+            banner(symbol: "signature", title: L("home.certificate.title"),
+                   text: OunceDevice.hasPairing ? L("home.certificate.text") : L("home.setup.text")) { setup = .signature }
+                .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
+        } else if !OunceDevice.hasPairing && !OuncePairing.shared.isActive {
+            banner(symbol: "iphone.radiowaves.left.and.right", title: L("home.pairing.title"), text: L("home.pairing.text")) { setup = .pairing }
                 .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
         } else if OunceProfiles.expiresSoon {
             let until = OunceProfiles.expires?.formatted(date: .abbreviated, time: .shortened) ?? ""

@@ -58,7 +58,7 @@ struct OunceAddGameView: View {
                     Toggle(L("add.fps"), isOn: $showFPS)
                 }
             }
-            .sheet(isPresented: $settingUpCertificate) { OunceCertificateSetupView() }
+            .sheet(isPresented: $settingUpCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
             .alert(L("build.space.title"), isPresented: Binding(get: { storageProblem != nil }, set: { if !$0 { storageProblem = nil } })) {
                 Button(L("common.ok")) { storageProblem = nil }
             } message: { Text(storageProblem ?? "") }

@@ -148,8 +148,10 @@ struct OunceDeviceSection: View {
                 if let e = OunceDevice.importPairing(u) { result = .failure(e) } else { result = nil }
                 hasPairing = OunceDevice.hasPairing
             }
-            if OunceDevice.canPairHere {
-                OuncePairingRows { hasPairing = OunceDevice.hasPairing; result = nil }
+            if OunceDevice.canPairHere && !hasPairing {
+                OuncePairingPanel()
+                    .padding(.vertical, 6)
+                    .onReceive(OuncePairing.shared.$state) { s in if s == .done { hasPairing = OunceDevice.hasPairing; result = nil } }
             }
             Button(hasPairing ? L("device.pairing.replace") : L("device.pairing.import")) { importing = true }
             if hasPairing {
@@ -331,43 +333,4 @@ final class OunceKeepAlive {
         d.append(contentsOf: Array("data".utf8)); put(UInt32(samples.count)); d.append(samples)
         return d
     }()
-}
-
-/// The pairing, inline in the settings' Refresh section.
-struct OuncePairingRows: View {
-    var onPaired: () -> Void
-    @ObservedObject private var pairing = OuncePairing.shared
-
-    var body: some View {
-        Group { rows }
-            .onChange(of: pairing.state) { _, s in if s == .done { onPaired() } }
-    }
-
-    @ViewBuilder private var rows: some View {
-        switch pairing.state {
-        case .idle, .done, .failed:
-            Button { pairing.start() } label: { Label(L("pairing.start"), systemImage: "iphone.radiowaves.left.and.right") }
-            if case .failed(let e) = pairing.state { Text(e).font(.footnote).foregroundStyle(.red) }
-        case .waiting:
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) { ProgressView(); Text(L("pairing.task")).bold() }
-                Text(L("pairing.steps")).font(.callout)
-                Text(L("pairing.footer")).font(.footnote).foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 4)
-            Button(L("pairing.settings")) {
-                // Settings' privacy page where it opens, else Ounce's own page in Settings
-                UIApplication.shared.open(URL(string: "App-prefs:Privacy")!) { ok in
-                    if !ok, let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
-                }
-            }
-            Button(L("common.cancel"), role: .destructive) { pairing.cancel() }
-        case .pin(let pin):
-            VStack(alignment: .leading, spacing: 6) {
-                Text(L("pairing.pin"))
-                Text(pin).font(.system(size: 40, weight: .bold, design: .monospaced)).textSelection(.enabled)
-            }
-            Button(L("common.cancel"), role: .destructive) { pairing.cancel() }
-        }
-    }
 }

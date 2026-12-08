@@ -4,6 +4,7 @@ import SwiftUI
 
 struct OunceRootView: View {
     @StateObject private var library = OunceLibrary.shared
+    @State private var showsSetup = OunceSetupView.isDue
 
     var body: some View {
         ZStack {
@@ -14,6 +15,7 @@ struct OunceRootView: View {
                 .zIndex(1)
         }
         .environmentObject(library)
+        .fullScreenCover(isPresented: $showsSetup) { OunceSetupView(step: .welcome).environmentObject(library) }
         .task {
             library.adopt()
             library.cleanUp()   // what earlier builds left behind
