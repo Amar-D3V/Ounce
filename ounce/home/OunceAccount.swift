@@ -7,6 +7,32 @@ import Foundation
 import Security
 import SwiftUI
 
+/// The account's log (Library/Application Support/Ounce/Logs/account.log): the sign-in's and the profile install's
+/// steps, written by OunceAccount.framework and here, so a refresh that goes wrong can be read afterwards.
+enum OunceAccountLog {
+    static var path: String {
+        let dir = OuncePaths.support.appendingPathComponent("Logs")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("account.log")
+        // Keeps the last part only
+        if let size = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int, size > 512 * 1024,
+           let data = try? Data(contentsOf: file) {
+            try? data.suffix(128 * 1024).write(to: file)
+        }
+        return file.path
+    }
+
+    static func write(_ line: String) {
+        NSLog("[Ounce] %@", line)
+        let entry = "\(Int(Date().timeIntervalSince1970)) \(line)\n"
+        if let h = FileHandle(forWritingAtPath: path) {
+            h.seekToEndOfFile(); h.write(Data(entry.utf8)); try? h.close()
+        } else {
+            try? Data(entry.utf8).write(to: URL(fileURLWithPath: path))
+        }
+    }
+}
+
 final class OunceSignIn: ObservableObject {
     struct TrustedNumber: Decodable, Identifiable, Equatable {
         let numberWithDialCode: String
@@ -111,6 +137,7 @@ final class OunceSignIn: ObservableObject {
             "email": email, "password": password, "team": LCSharedUtils.teamIdentifier() ?? "",
             "machine": "Ounce (\(UIDevice.current.name))", "storage": OuncePaths.support.appendingPathComponent("Account").path,
             "keep": Self.ownCertificateSerials(), "p12_password": p12Password, "profiles": [bundleID],
+            "log": OunceAccountLog.path,
         ]
         let json = (try? JSONSerialization.data(withJSONObject: request)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let me = Unmanaged.passRetained(self)
@@ -138,7 +165,9 @@ final class OunceSignIn: ObservableObject {
             if let profile = answer.profiles?.first.flatMap({ Data(base64Encoded: $0.profile) }) {
                 if OunceDevice.hasPairing {
                     DispatchQueue.main.async { self.state = .installing }
-                    switch OunceDevice.install([profile]) {
+                    let result = OunceDevice.install([profile])
+                    OunceAccountLog.write("profile install: \(result)")
+                    switch result {
                     case .success:
                         try? profile.write(to: OunceProfiles.installedFile, options: .atomic)
                         let until = OunceProfiles.info(profile)?.expires.formatted(date: .abbreviated, time: .shortened) ?? ""

@@ -1,0 +1,11 @@
+/Users/amardzambic/Code/Ounce/ounce/account/target/debug/deps/scrypt-8dab6f0a8ccc0444.d: /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/lib.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/errors.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/params.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/romix.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/../README.md /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix/soft.rs
+
+/Users/amardzambic/Code/Ounce/ounce/account/target/debug/deps/libscrypt-8dab6f0a8ccc0444.rmeta: /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/lib.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/errors.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/params.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/romix.rs /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/../README.md /Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix/soft.rs
+
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/lib.rs:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix.rs:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/errors.rs:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/params.rs:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/romix.rs:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/../README.md:
+/Users/amardzambic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scrypt-0.12.0/src/block_mix/soft.rs:

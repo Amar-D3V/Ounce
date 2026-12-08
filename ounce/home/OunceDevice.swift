@@ -65,7 +65,7 @@ enum OunceDevice {
         // remotepairingd's port as found last time (it moves only when the iPhone restarts)
         let port = UserDefaults.standard.integer(forKey: "OunceDevicePort")
         let request: [String: Any] = ["pairing": pairing.base64EncodedString(), "host": host, "ports": port > 0 ? [port] : [],
-                                      "profiles": profiles.map { $0.base64EncodedString() }]
+                                      "profiles": profiles.map { $0.base64EncodedString() }, "log": OunceAccountLog.path]
         guard let json = try? JSONSerialization.data(withJSONObject: request), let s = String(data: json, encoding: .utf8) else {
             return .failure(L("signin.error.generic"))
         }

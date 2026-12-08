@@ -49,6 +49,29 @@ fn arg(p: *const c_char) -> String {
     if p.is_null() { String::new() } else { unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned() }
 }
 
+/// Where `note` writes besides stderr: the app's account log, so a sign-in or a refresh that goes wrong on the iPhone
+/// can be read afterwards.
+static LOG: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+fn set_log(path: &str) {
+    if !path.is_empty() {
+        *LOG.lock().unwrap_or_else(|p| p.into_inner()) = Some(PathBuf::from(path));
+    }
+}
+
+/// A step of a sign-in or an install, with the time, for the log.
+fn note(msg: &str) {
+    eprintln!("[ounce-account] {msg}");
+    let path = LOG.lock().unwrap_or_else(|p| p.into_inner()).clone();
+    if let Some(path) = path {
+        use std::io::Write;
+        let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            let _ = writeln!(f, "{t} {msg}");
+        }
+    }
+}
+
 fn normal_serial(s: &str) -> String {
     s.trim_start_matches('0').to_ascii_uppercase()
 }
@@ -56,7 +79,7 @@ fn normal_serial(s: &str) -> String {
 /// The innermost cause of a report ("● Auth error -20970: Your account information was entered incorrectly."), the
 /// line the person can act on; the whole report goes to the log.
 fn reason(report: String) -> String {
-    eprintln!("[ounce-account] {report}");
+    note(&format!("failed: {report}"));
     report
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("● "))
@@ -113,6 +136,9 @@ struct Request {
     /// Bundle IDs to get a fresh provisioning profile for
     #[serde(default)]
     profiles: Vec<String>,
+    /// The log file (see `note`)
+    #[serde(default)]
+    log: String,
 }
 
 /// Signs in, then gets what `request_json` asks for. Returns 0 and JSON in `out`
@@ -135,6 +161,8 @@ pub extern "C" fn ounce_account_run(
         }
     };
     let keep: Vec<String> = req.keep.iter().map(|s| normal_serial(s)).collect();
+    set_log(&req.log);
+    note(&format!("sign-in: certificate {}, profiles {:?}", req.p12_password.is_some(), req.profiles));
     let ctx = Ctx(ctx);
     let _ = isideload::init();
     let rt = match runtime() {
@@ -175,12 +203,14 @@ pub extern "C" fn ounce_account_run(
             })
             .await
             .map_err(|e| format!("{e}"))?;
+        note("signed in");
         let mut session = DeveloperSession::from_account(&mut account).await.map_err(|e| format!("{e}"))?;
         let teams = session.list_teams().await.map_err(|e| format!("{e}"))?;
         let team = teams
             .into_iter()
             .find(|t| req.team.is_empty() || t.team_id == req.team)
             .ok_or_else(|| format!("no team {} for this Apple ID", req.team))?;
+        note(&format!("team {}", team.team_id));
         let mut result = serde_json::Map::new();
 
         if let Some(p12_password) = &req.p12_password {
@@ -200,6 +230,7 @@ pub extern "C" fn ounce_account_run(
                             })
                         })
                         .collect();
+                    note(&format!("too many certificates: {} offered to revoke", offered.len()));
                     let json = serde_json::to_string(&offered).unwrap_or_default();
                     let answer = tokio::task::spawn_blocking(move || {
                         let c = c;
@@ -220,6 +251,7 @@ pub extern "C" fn ounce_account_run(
                 CertificateIdentity::retrieve(&machine, &req.email, &mut session, &team, &store, &MaxCertsBehavior::Prompt(prompt))
                     .await
                     .map_err(|e| format!("{e}"))?;
+            note(&format!("certificate {}", identity.machine_name));
             let p12 = identity.as_p12(p12_password).await.map_err(|e| format!("{e}"))?;
             result.insert("p12".into(), B64.encode(p12).into());
         }
@@ -235,6 +267,7 @@ pub extern "C" fn ounce_account_run(
                     .find(|a| &a.identifier == bundle_id)
                     .ok_or_else(|| format!("no App ID {bundle_id} in team {}", team.team_id))?;
                 let profile = session.download_team_provisioning_profile(&team, app_id, None).await.map_err(|e| format!("{e}"))?;
+                note(&format!("profile for {bundle_id}"));
                 profiles.push(serde_json::json!({
                     "bundle_id": bundle_id, "profile": B64.encode(profile.encoded_profile.as_ref() as &[u8]),
                 }));
@@ -270,6 +303,9 @@ struct DeviceRequest {
     /// Profiles to install (base64); empty: only checks the connection
     #[serde(default)]
     profiles: Vec<String>,
+    /// The log file (see `note`)
+    #[serde(default)]
+    log: String,
 }
 
 /// The application identifier, UUID and expiry inside a profile (a signed plist).
@@ -284,6 +320,9 @@ fn profile_info(data: &[u8]) -> Option<(String, String, std::time::SystemTime)> 
 }
 
 const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+/// The most an install may take in all, its search for the port included: past it, it gives up with a message
+/// rather than leave the person waiting.
+const INSTALL_DEADLINE: std::time::Duration = std::time::Duration::from_secs(75);
 
 async fn timed<T, E: std::fmt::Display>(what: &str, f: impl std::future::Future<Output = Result<T, E>>) -> Result<T, String> {
     match tokio::time::timeout(TIMEOUT, f).await {
@@ -342,20 +381,21 @@ async fn misagent_any_port(
         match misagent_remote_pairing(addr, p, file.clone()).await {
             Ok((c, t)) => return Ok((c, t, p)),
             Err(e) => {
-                eprintln!("[ounce-account] port {p}: {e}");
+                note(&format!("port {p}: {e}"));
                 last = e;
             }
         }
     }
-    // The open ports among the dynamic ones (lockdownd's 62078 aside), 64 at a time
+    note("searching the port");
+    // The open ports among the dynamic ones (lockdownd's 62078 aside), 512 at a time
     let candidates: Vec<u16> = (49152..=65535u16).filter(|p| *p != 62078 && !tried.contains(p)).collect();
     let mut open = Vec::new();
-    for chunk in candidates.chunks(64) {
+    for chunk in candidates.chunks(512) {
         let mut set = tokio::task::JoinSet::new();
         for &p in chunk {
             set.spawn(async move {
                 let ok = matches!(
-                    tokio::time::timeout(std::time::Duration::from_millis(800), tokio::net::TcpStream::connect((addr, p))).await,
+                    tokio::time::timeout(std::time::Duration::from_millis(600), tokio::net::TcpStream::connect((addr, p))).await,
                     Ok(Ok(_))
                 );
                 (p, ok)
@@ -371,7 +411,7 @@ async fn misagent_any_port(
             match misagent_remote_pairing(addr, p, file.clone()).await {
                 Ok((c, t)) => return Ok((c, t, p)),
                 Err(e) => {
-                    eprintln!("[ounce-account] port {p}: {e}");
+                    note(&format!("port {p}: {e}"));
                     if !e.starts_with("connect") {
                         last = e;
                     }
@@ -393,7 +433,9 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
         let pairing = B64.decode(req.pairing.trim()).map_err(|e| format!("{e}"))?;
         let addr: std::net::IpAddr = req.host.parse().map_err(|e| format!("{}: {e}", req.host))?;
         let profiles: Vec<Vec<u8>> = req.profiles.iter().map(|p| B64.decode(p)).collect::<Result<_, _>>().map_err(|e| format!("{e}"))?;
-        runtime()?.block_on(async move {
+        set_log(&req.log);
+        note(&format!("install: {} profiles, {} ports known", profiles.len(), req.ports.len()));
+        let work = async move {
             let mut found_port: Option<u16> = None;
             // (the tunnel's TCP stack lives as long as `_tunnel`)
             let (mut client, _tunnel) = if let Ok(file) = RpPairingFile::from_bytes(&pairing) {
@@ -405,21 +447,30 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
                 let provider = TcpProvider { addr, scope_id: None, pairing_file, label: "ounce".into() };
                 (timed("lockdown", MisagentClient::connect(&provider)).await?, None)
             };
+            note(&format!("connected (port {found_port:?})"));
             let new: Vec<_> = profiles.iter().filter_map(|p| profile_info(p)).collect();
             for p in &profiles {
                 timed("install", client.install(p.clone())).await?;
             }
+            note("installed");
             let mut removed = 0;
             if !new.is_empty() {
                 for p in timed("list", client.copy_all()).await? {
                     let Some((app, uuid, expires)) = profile_info(&p) else { continue };
                     let older = new.iter().any(|(a, u, e)| *a == app && *u != uuid && expires < *e);
-                    if older && client.remove(&uuid).await.is_ok() {
+                    if older && timed("remove", client.remove(&uuid)).await.is_ok() {
                         removed += 1;
                     }
                 }
             }
+            note(&format!("removed {removed} older"));
             Ok(serde_json::json!({ "installed": profiles.len(), "removed": removed, "port": found_port }))
+        };
+        runtime()?.block_on(async move {
+            match tokio::time::timeout(INSTALL_DEADLINE, work).await {
+                Ok(r) => r,
+                Err(_) => Err("connect: no connection (timed out)".to_string()),
+            }
         })
     })();
     match result {
