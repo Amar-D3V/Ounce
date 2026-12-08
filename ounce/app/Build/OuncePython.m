@@ -53,6 +53,18 @@ static BOOL start(NSString **err) {
     [NSFileManager.defaultManager createDirectoryAtPath:support withIntermediateDirectories:YES attributes:nil error:nil];
     setenv("OUNCE_APP_SUPPORT", support.fileSystemRepresentation, 0);
     setenv("OUNCE_HOSTS", [support stringByAppendingPathComponent:@"Ounce/Hosts"].fileSystemRepresentation, 0);
+    // capstone opens libcapstone.so by file name; it is a framework in the bundle (its path in libcapstone.fwork), so a
+    // link under that name, made here (the bundle holds none: some sideloading apps turn a link into a plain file)
+    NSString *fwork = [NSString stringWithContentsOfFile:bundle_path(@"python/app_packages/capstone/lib/libcapstone.fwork")
+                                                encoding:NSUTF8StringEncoding error:nil];
+    if (fwork.length) {
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSString *lib = [support stringByAppendingPathComponent:@"Ounce/Lib"], *link = [lib stringByAppendingPathComponent:@"libcapstone.so"];
+        [fm createDirectoryAtPath:lib withIntermediateDirectories:YES attributes:nil error:nil];
+        [fm removeItemAtPath:link error:nil];
+        NSString *target = bundle_path([fwork stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]);
+        if ([fm createSymbolicLinkAtPath:link withDestinationPath:target error:nil]) setenv("LIBCAPSTONE_PATH", lib.fileSystemRepresentation, 1);
+    }
     if (PyImport_AppendInittab("_ounce_app", init_app_module) < 0) { if (err) *err = @"PyImport_AppendInittab failed"; return NO; }
 
     PyPreConfig pre;

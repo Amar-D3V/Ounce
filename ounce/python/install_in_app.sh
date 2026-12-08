@@ -5,8 +5,9 @@
 #   Ounce.app/nxnative                nxnative's build scripts and game profiles: the repository's tracked files under
 #                                     scripts/ and dm/, without the Mac executables there
 # Then Python's own helper (Python.xcframework/build/utils.sh) turns every extension module into a framework, as iOS
-# requires, and signs it. capstone loads libcapstone with ctypes by file name, so a link under that name points to its
-# framework.
+# requires, and signs it. capstone loads libcapstone with ctypes by file name: the app links that name to its framework
+# at run time (ounce/app/Build/OuncePython.m), as the bundle holds no symbolic link (some sideloading apps turn one
+# into a plain file).
 # Environment (Xcode's): CODESIGNING_FOLDER_PATH, PROJECT_DIR, EFFECTIVE_PLATFORM_NAME, ARCHS, EXPANDED_CODE_SIGN_IDENTITY.
 # OUNCE_PYTHON: the folder build_ios_python.sh wrote (Python.xcframework, app_packages).
 set -eu
@@ -57,9 +58,8 @@ export EXPANDED_CODE_SIGN_IDENTITY_NAME="${EXPANDED_CODE_SIGN_IDENTITY_NAME:-ad 
 . "$OUNCE_PYTHON/Python.xcframework/build/utils.sh"
 install_python Python.xcframework python/app_packages
 
-# capstone: the binding opens capstone/lib/libcapstone.so (sys.platform 'ios'); the helper moved it into a framework
+# capstone: the binding opens libcapstone.so by file name (sys.platform 'ios'); the helper moved it into a framework and
+# left capstone/lib/libcapstone.fwork, its path in the bundle, which the app links to at run time (LIBCAPSTONE_PATH)
 CS=$APP/python/app_packages/capstone/lib
-if [ -f "$CS/libcapstone.fwork" ]; then
-    ln -sfn "../../../../$(cat "$CS/libcapstone.fwork")" "$CS/libcapstone.so"
-    rm "$CS/libcapstone.fwork"
-fi
+[ -f "$CS/libcapstone.fwork" ] || { echo "error: no capstone/lib/libcapstone.fwork" >&2; exit 1; }
+rm -f "$CS/libcapstone.so"
