@@ -7,6 +7,8 @@ nxnative's script runs unchanged; what an iOS app lacks is supplied around it:
   dmsh_xlate and spirv-cross in-process, Python scripts in this interpreter (ounce_inprocess.py), and its app build,
   dm/ios/tools/build_ipa.sh, to ounce_ipa.py, which finishes a prebuilt host instead of compiling one;
 - the checks for tools only a Mac has (Xcode, xcodegen, make, zstd, glslang) are left out, and so is the Rosetta check;
+- the 5 GB the script wants free in the IPA's folder before its app build are not asked for: ounce_ipa.py writes no IPA
+  and makes the app from clones of the build's files, which take no space (OUNCE_APP_OUT);
 - the environment holds what those tools would answer (the iOS SDK's version for xcrun) and keeps the work in this
   process (DMSH_PROCS=0: shader workers as threads; DM_REWRITE_J=1: the rewriter's scans in this thread);
   DM_ALLOW_OTHER_METAL=1, since the Metal compiler is the device's own (ounce/runtime compiles the shader sources).
@@ -64,7 +66,7 @@ def environment():
         os.environ.setdefault(k, v)
 
 
-def patch(b):
+def patch(b, argv):
     real_prereqs = b.check_prereqs
 
     def check_prereqs(env, xlate, mac=False):
@@ -81,13 +83,30 @@ def patch(b):
     b.check_prereqs = check_prereqs
     b.check_native_python = lambda: None   # Rosetta: not on an iPhone
 
+    real_free_gb = b.free_gb
+    out_dir = os.environ.get('OUNCE_APP_OUT') and output_folder(argv)
+
+    def free_gb(p):
+        """The free space, except before the app build (asked of the output folder): the app is cloned, so it needs none"""
+        free = real_free_gb(p)
+        if out_dir and Path(p).resolve() == out_dir: return max(free, 5.0)
+        return free
+    b.free_gb = free_gb
+
+
+def output_folder(argv):
+    """The folder of the script's -o (Ounce passes a folder: its builds' folder)"""
+    for i, a in enumerate(argv[:-1]):
+        if a in ('-o', '--out'): return Path(argv[i + 1]).resolve()
+    return None
+
 
 def main(argv):
     root = nxnative_root()
     environment()
     sys.path.insert(0, str(root / 'scripts'))
     import build_ipa_from_nsp as b
-    patch(b)
+    patch(b, argv)
     return b.cli(argv)
 
 

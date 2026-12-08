@@ -162,8 +162,8 @@ final class OunceGameBuild: ObservableObject, Identifiable {
 
 /// The storage a build needs, and what to say when there is too little.
 enum OunceStorage {
-    /// Room left over besides the game's own files: the host, the rewritten code, the signing.
-    static let margin: Int64 = 1 << 30
+    /// What the build needs besides the unpacked game: its shader cache and some slack (nxnative's own check, 6 GB).
+    static let margin: Int64 = 6 << 30
 
     /// What iOS can give Ounce now, counting what it would clear from caches to make room.
     static var free: Int64 {
@@ -171,22 +171,22 @@ enum OunceStorage {
         return v?.volumeAvailableCapacityForImportantUsage ?? .max
     }
 
-    /// About what building these game files takes: their contents, unpacked once (the app's files are clones of
-    /// them, no second copy), a quarter more for what the build makes alongside, and the margin. NSZ and XCZ are
+    /// What building these game files takes, as nxnative's script checks it when it starts: the game unpacked once
+    /// (about the size of its files; the app's files are clones of it, no second copy) and the margin. NSZ and XCZ are
     /// compressed and unpack to about twice their size.
     static func needed(for files: [URL]) -> Int64 {
         let content = files.reduce(Int64(0)) { sum, u in
             let size = Int64((try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
             return sum + (["nsz", "xcz"].contains(u.pathExtension.lowercased()) ? size * 2 : size)
         }
-        return content + content / 4 + margin
+        return content + margin
     }
 
     static func text(_ bytes: Int64) -> String { ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) }
 
     /// Whether the build's log says a write failed because the storage was full.
     static func ranFull(_ log: [String]) -> Bool {
-        log.contains { $0.contains("No space left on device") || $0.contains("[Errno 28]") || $0.contains("ENOSPC") }
+        log.contains { $0.contains("No space left on device") || $0.contains("[Errno 28]") || $0.contains("ENOSPC") || $0.contains("GB free on the volume") }
     }
 
     static func ranFull(_ error: Error) -> Bool {
