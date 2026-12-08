@@ -67,6 +67,22 @@ enum OunceCertificates {
         return nil
     }
 
+    /// Until when the stored certificate is valid (iOS 18 and later can read it).
+    static var validUntil: Date? {
+        guard #available(iOS 18.0, *), let cert = storedCertificate else { return nil }
+        return SecCertificateCopyNotValidAfterDate(cert) as Date?
+    }
+
+    private static var storedCertificate: SecCertificate? {
+        guard let data = LCUtils.certificateData(), let password = LCSharedUtils.certificatePassword() else { return nil }
+        var items: CFArray?
+        guard SecPKCS12Import(data as CFData, [kSecImportExportPassphrase as String: password] as CFDictionary, &items) == errSecSuccess,
+              let first = (items as? [[String: Any]])?.first, let any = first[kSecImportItemIdentity as String] else { return nil }
+        var cert: SecCertificate?
+        guard SecIdentityCopyCertificate(any as! SecIdentity, &cert) == errSecSuccess else { return nil }
+        return cert
+    }
+
     /// Whether iOS accepts code signed with the stored certificate: it has to be one of the certificates of a
     /// profile iOS holds for Ounce (the one it was installed with, or one Ounce installed since, OunceDevice.swift).
     static var isKnownToIOS: Bool {

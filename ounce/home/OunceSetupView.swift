@@ -24,6 +24,8 @@ struct OunceSetupView: View {
     @State var step: Step
     /// Opened from the home screen for what is left: no welcome, and it closes when that is done.
     var fromHome = false
+    /// Started again from the settings: the whole setup, closable at any step.
+    var again = false
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var library: OunceLibrary
 
@@ -55,7 +57,7 @@ struct OunceSetupView: View {
         .onReceive(OuncePairing.shared.$state) { s in
             if s == .done, step == .pairing { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { next() } }
         }
-        .interactiveDismissDisabled(step != .done && !fromHome)
+        .interactiveDismissDisabled(step != .done && !fromHome && !again)
     }
 
     // MARK: Frame
@@ -74,7 +76,7 @@ struct OunceSetupView: View {
                 }
             }
             Spacer()
-            if fromHome {
+            if fromHome || again {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.body.weight(.semibold)).padding(10)
                 }
@@ -206,16 +208,20 @@ private struct OunceSetupChoice: View {
     }
 }
 
-/// A done step: a green check and what it says.
-private struct OunceSetupStatus: View {
+/// A step's state: a green check (or an orange warning) and what it says.
+struct OunceSetupStatus: View {
     let ok: Bool
     let text: String
+    var detail: String?
     var body: some View {
-        Label {
-            Text(text).font(.subheadline.weight(.medium))
-        } icon: {
-            Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                .foregroundStyle(ok ? .green : .orange)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.title3).foregroundStyle(ok ? .green : .orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text).font(.subheadline.weight(.semibold))
+                if let detail { Text(detail).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: 0)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,19 +238,8 @@ private struct OunceSetupWelcome: View {
             Text(L("setup.welcome.text"))
                 .font(.title3).multilineTextAlignment(.center).foregroundStyle(.secondary)
                 .padding(.horizontal, 32)
-            VStack(alignment: .leading, spacing: 14) {
-                point("signature", L("setup.welcome.signature"))
-                point("iphone.radiowaves.left.and.right", L("setup.welcome.pairing"))
-            }
-            .padding(.top, 10).padding(.horizontal, 36)
             Spacer()
-        }
-    }
-
-    private func point(_ symbol: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(OunceTheme.accent).frame(width: 30)
-            Text(text).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Spacer()
         }
     }
 }
@@ -253,12 +248,18 @@ private struct OunceSetupSignature: View {
     @EnvironmentObject private var library: OunceLibrary
     @State private var importing = false
     @State private var signingIn = false
+    @State private var replacing = false
 
     var body: some View {
         OunceSetupPage(symbol: "signature", title: L("certificate.setup.title"), text: L("setup.signature.text")) {
             if library.hasCertificate {
-                OunceSetupStatus(ok: true, text: L("add.certificate.ok"))
-            } else {
+                let c = OunceCheck.signature
+                OunceSetupStatus(ok: c.level == .ok, text: L("setup.already"), detail: c.detail)
+                if !replacing {
+                    Button(L("setup.replace")) { withAnimation { replacing = true } }.font(.subheadline.weight(.semibold))
+                }
+            }
+            if !library.hasCertificate || replacing {
                 OunceSetupCard {
                     OunceSetupChoice(symbol: "person.badge.key.fill", title: L("certificate.setup.signin"),
                                      text: L("certificate.setup.signin.footer"), prominent: true) { signingIn = true }
@@ -272,6 +273,7 @@ private struct OunceSetupSignature: View {
                                      text: L("settings.certificate.footer")) { importing = true }
                 }
                 .ounceCertificateImporter(isPresented: $importing) {}
+                OunceAppleIDWhy()
             }
         }
         .sheet(isPresented: $signingIn) { OunceSignInView() }
@@ -287,7 +289,7 @@ private struct OunceSetupPairing: View {
     var body: some View {
         OunceSetupPage(symbol: "iphone.radiowaves.left.and.right", title: L("setup.pairing.title"), text: L("setup.pairing.text")) {
             if paired {
-                OunceSetupStatus(ok: true, text: L("pairing.done"))
+                OunceSetupStatus(ok: true, text: L("setup.already"), detail: L("pairing.done"))
             } else if OunceDevice.canPairHere {
                 OuncePairingPanel()
             } else {
@@ -319,7 +321,8 @@ private struct OunceSetupDone: View {
                 .symbolEffect(.bounce, value: true)
             Text(L("setup.done.title")).font(.system(size: 30, weight: .bold, design: .rounded))
             VStack(spacing: 10) {
-                OunceSetupStatus(ok: library.hasCertificate, text: library.hasCertificate ? L("add.certificate.ok") : L("setup.done.nosignature"))
+                OunceSetupStatus(ok: OunceCheck.signature.level == .ok, text: library.hasCertificate ? L("add.certificate") : L("setup.done.nosignature"),
+                                 detail: library.hasCertificate ? OunceCheck.signature.detail : nil)
                 OunceSetupStatus(ok: OunceDevice.hasPairing, text: OunceDevice.hasPairing ? L("pairing.done") : L("setup.done.nopairing"))
             }
             .padding(.horizontal, 24)
@@ -424,5 +427,79 @@ struct OuncePinView: View {
         .contextMenu { Button(L("setup.pairing.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = pin } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pin)
+    }
+}
+
+// MARK: - What is set up
+
+/// What is set up, as the settings and the setup check it: the signature (a certificate, one iOS accepts, and how long
+/// Ounce's profile lasts), the pairing and the keys.
+enum OunceCheck {
+    enum Level { case ok, warning, missing }
+    struct Item { let level: Level; let detail: String }
+
+    static var signature: Item {
+        guard OunceLibrary.shared.hasCertificate else { return Item(level: .missing, detail: L("status.signature.missing")) }
+        guard OunceCertificates.isKnownToIOS else { return Item(level: .warning, detail: L("status.signature.unknown")) }
+        if let e = OunceProfiles.expires {
+            if e < .now { return Item(level: .warning, detail: L("status.expired %@", e.formatted(date: .abbreviated, time: .omitted))) }
+            return Item(level: OunceProfiles.expiresSoon ? .warning : .ok, detail: L("status.until %@", e.formatted(date: .abbreviated, time: .shortened)))
+        }
+        return Item(level: .ok, detail: L("status.signature.ok"))
+    }
+
+    static var pairing: Item {
+        OunceDevice.hasPairing ? Item(level: .ok, detail: L("status.pairing.ok")) : Item(level: .missing, detail: L("status.pairing.missing"))
+    }
+
+    static var keys: Item {
+        OunceLibrary.shared.hasKeys ? Item(level: .ok, detail: L("add.keys.stored")) : Item(level: .missing, detail: L("add.keys.missing"))
+    }
+}
+
+/// A row of the settings' overview: what it is, its state, and a mark for it.
+struct OunceStatusRow: View {
+    let symbol: String
+    let tint: Color
+    let title: String
+    let item: OunceCheck.Item
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 32, height: 32)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(item.detail).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            switch item.level {
+            case .ok: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            case .warning: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            case .missing: Image(systemName: "circle.dashed").foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// Why Ounce asks for the Apple ID, with Apple's own page on it: a free Apple account may sign apps for its own devices.
+struct OunceAppleIDWhy: View {
+    static let link = URL(string: "https://developer.apple.com/support/compare-memberships/")!
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(L("signin.why.title"), systemImage: "questionmark.circle.fill")
+                .font(.subheadline.weight(.semibold)).foregroundStyle(OunceTheme.accent)
+            Text(L("signin.why.text")).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Link(destination: Self.link) {
+                Label(L("signin.why.link"), systemImage: "arrow.up.right.square")
+            }
+            .font(.footnote.weight(.semibold))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(OunceTheme.accent.opacity(0.08)))
     }
 }

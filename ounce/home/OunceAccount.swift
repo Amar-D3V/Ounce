@@ -277,6 +277,10 @@ struct OunceSignInView: View {
     }
 
     @ViewBuilder private var credentials: some View {
+        if !refresh {
+            Section { OunceAppleIDWhy() }
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+        }
         Section {
             TextField(L("signin.email"), text: $email)
                 .textContentType(.username).keyboardType(.emailAddress)

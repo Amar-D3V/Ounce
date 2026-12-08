@@ -122,10 +122,8 @@ enum OunceProfiles {
 
 // MARK: - Settings
 
-/// The settings' section for installing profiles: the pairing file, the device's address, a connection check and
-/// the refresh.
+/// The settings' section for the pairing: pairing here or a pairing file, the device's address and a connection check.
 struct OunceDeviceSection: View {
-    @Binding var refreshing: Bool
     @State private var hasPairing = OunceDevice.hasPairing
     @State private var importing = false
     @State private var host = OunceDevice.host
@@ -134,11 +132,6 @@ struct OunceDeviceSection: View {
 
     var body: some View {
         Section {
-            if let e = OunceProfiles.expires {
-                LabeledContent(L("refresh.expires"), value: e.formatted(date: .abbreviated, time: .shortened))
-            }
-            Button { refreshing = true } label: { Label(L("refresh.go"), systemImage: "arrow.clockwise.circle.fill") }
-                .bold()
             Label { Text(hasPairing ? L("device.pairing.ok") : L("device.pairing.missing")) } icon: {
                 Image(systemName: hasPairing ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                     .foregroundStyle(hasPairing ? .green : .orange)
@@ -186,7 +179,7 @@ struct OunceDeviceSection: View {
             case .failure(let e): Text(e).foregroundStyle(.red)
             case nil: EmptyView()
             }
-        } header: { Text(L("device.title")) } footer: { Text(OunceDevice.canPairHere ? L("device.footer.here") : L("device.footer")) }
+        } header: { Text(L("pairing.title")) } footer: { Text(OunceDevice.canPairHere ? L("device.footer.here") : L("device.footer")) }
         .onDisappear { OunceDevice.host = host }
     }
 }
