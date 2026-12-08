@@ -3917,6 +3917,95 @@
         }
       }
     },
+    "device.error.paired": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das iPhone erkennt die Kopplung nicht mehr an. Kopple es noch einmal mit Ounce."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone no longer accepts the pairing. Pair it with Ounce again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El iPhone ya no acepta el emparejamiento. Vuelve a emparejarlo con Ounce."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPhone n’accepte plus l’appairage. Appaire-le de nouveau avec Ounce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPhone non accetta più l’abbinamento. Abbinalo di nuovo a Ounce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneがペアリングを受け付けなくなりました。もう一度Ounceとペアリングしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone이 더 이상 페어링을 받아들이지 않습니다. Ounce와 다시 페어링하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De iPhone accepteert de koppeling niet meer. Koppel hem opnieuw met Ounce."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone nie akceptuje już parowania. Sparuj go ponownie z Ounce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iPhone não aceita mais o pareamento. Pareie-o de novo com o Ounce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone больше не принимает сопряжение. Соедини его с Ounce заново."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone eşlemeyi artık kabul etmiyor. Ounce ile yeniden eşle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 不再接受此配对。请重新与 Ounce 配对。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone 不再接受此配對。請重新與 Ounce 配對。"
+          }
+        }
+      }
+    },
     "device.footer": {
       "extractionState": "manual",
       "localizations": {
@@ -4002,6 +4091,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "有了配對檔案（在電腦上建立一次，例如用 iloader 或 jitterbugpair）並開啟 LocalDevVPN，Ounce 會自行安裝新憑證的描述檔，並每週重新整理自身與遊戲，無需重新安裝 Ounce。"
+          }
+        }
+      }
+    },
+    "device.footer.here": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopple dieses iPhone einmal mit Ounce und lass LocalDevVPN eingeschaltet: Dann installiert Ounce das Profil für ein neues Zertifikat selbst und frischt sich und deine Spiele jede Woche auf, ohne Ounce neu zu installieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair this iPhone with Ounce once and keep LocalDevVPN switched on: Ounce then installs the profile for a new certificate itself and refreshes itself and your games every week, without installing Ounce again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empareja este iPhone con Ounce una vez y deja LocalDevVPN activado: Ounce instalará por sí mismo el perfil de un certificado nuevo y se renovará a sí mismo y a tus juegos cada semana, sin reinstalar Ounce."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appaire cet iPhone avec Ounce une fois et laisse LocalDevVPN activé : Ounce installera lui-même le profil d’un nouveau certificat et s’actualisera avec tes jeux chaque semaine, sans réinstaller Ounce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina una volta questo iPhone a Ounce e lascia LocalDevVPN attivo: Ounce installerà da solo il profilo di un nuovo certificato e aggiornerà sé stesso e i tuoi giochi ogni settimana, senza reinstallare Ounce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneを一度Ounceとペアリングし、LocalDevVPNをオンにしておくと、Ounceは新しい証明書のプロファイルを自分でインストールし、再インストールせずに毎週自分とゲームを更新します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone을 Ounce와 한 번 페어링하고 LocalDevVPN을 켜 두면, Ounce가 새 인증서의 프로파일을 직접 설치하고 다시 설치하지 않고도 매주 자신과 게임을 갱신합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel deze iPhone één keer met Ounce en laat LocalDevVPN aan: Ounce installeert dan zelf het profiel voor een nieuw certificaat en ververst zichzelf en je games elke week, zonder opnieuw te installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparuj raz tego iPhone’a z Ounce i zostaw włączony LocalDevVPN: Ounce sam zainstaluje profil nowego certyfikatu i co tydzień odświeży siebie i gry bez ponownej instalacji."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareie este iPhone com o Ounce uma vez e deixe o LocalDevVPN ligado: o Ounce instala sozinho o perfil de um certificado novo e renova a si mesmo e seus jogos toda semana, sem reinstalar o Ounce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один раз соедини этот iPhone с Ounce и держи LocalDevVPN включённым: Ounce сам установит профиль для нового сертификата и будет каждую неделю обновлять себя и игры без переустановки."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’u Ounce ile bir kez eşle ve LocalDevVPN’i açık bırak: Ounce yeni bir sertifikanın profilini kendisi yükler ve yeniden yüklemeden kendini ve oyunlarını her hafta yeniler."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将这台 iPhone 与 Ounce 配对一次并保持 LocalDevVPN 打开：Ounce 会自行安装新证书的描述文件，并每周刷新自身和游戏，无需重新安装。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將這台 iPhone 與 Ounce 配對一次並保持 LocalDevVPN 開啟：Ounce 會自行安裝新憑證的描述檔，並每週重新整理自身與遊戲，無需重新安裝。"
           }
         }
       }
@@ -7384,6 +7562,1074 @@
           "stringUnit": {
             "state": "translated",
             "value": "遊戲已安裝。要啟動它，請在設定中匯入憑證：Ounce 會在首次啟動時為遊戲簽署。"
+          }
+        }
+      }
+    },
+    "pairing.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spróbuj ponownie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tentar de novo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё раз"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden dene"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重試"
+          }
+        }
+      }
+    },
+    "pairing.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone ist mit Ounce gekoppelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone is paired with Ounce."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone está emparejado con Ounce."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet iPhone est appairé avec Ounce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo iPhone è abbinato a Ounce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneはOunceとペアリングされました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone이 Ounce와 페어링되었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze iPhone is gekoppeld met Ounce."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten iPhone jest sparowany z Ounce."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este iPhone está pareado com o Ounce."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот iPhone соединён с Ounce."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone Ounce ile eşlendi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 已与 Ounce 配对。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台 iPhone 已與 Ounce 配對。"
+          }
+        }
+      }
+    },
+    "pairing.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kopplung ist nicht zustande gekommen. Versuch es noch einmal; diesmal fragen die Einstellungen nach einem Code."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pairing did not finish. Try again; this time Settings asks for a code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El emparejamiento no se completó. Inténtalo de nuevo; esta vez Ajustes pedirá un código."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’appairage n’a pas abouti. Réessaie ; cette fois Réglages demandera un code."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’abbinamento non è riuscito. Riprova; questa volta Impostazioni chiederà un codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングが完了しませんでした。もう一度お試しください。今回は設定でコードを求められます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링이 완료되지 않았습니다. 다시 시도하세요. 이번에는 설정에서 코드를 묻습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De koppeling is niet gelukt. Probeer het opnieuw; deze keer vraagt Instellingen om een code."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parowanie się nie udało. Spróbuj ponownie; tym razem Ustawienia poproszą o kod."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pareamento não foi concluído. Tente de novo; desta vez os Ajustes pedem um código."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сопряжение не завершилось. Попробуй ещё раз; теперь Настройки попросят код."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme tamamlanmadı. Yeniden dene; bu kez Ayarlar bir kod isteyecek."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对未完成。请重试；这次“设置”会要求输入代码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配對未完成。請重試；這次「設定」會要求輸入代碼。"
+          }
+        }
+      }
+    },
+    "pairing.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Entwicklermodus muss an sein (Ounce braucht ihn ohnehin). Die Kopplung erlaubt Ounce nur, die Dienste dieses iPhones selbst zu nutzen, um Profile zu installieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer Mode must be on (Ounce needs it anyway). The pairing only lets Ounce use this iPhone's own services, to install profiles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modo de desarrollador debe estar activado (Ounce lo necesita igualmente). El emparejamiento solo permite a Ounce usar los servicios de este iPhone para instalar perfiles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode développeur doit être activé (Ounce en a besoin de toute façon). L’appairage permet seulement à Ounce d’utiliser les services de cet iPhone pour installer des profils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La modalità sviluppatore deve essere attiva (Ounce ne ha comunque bisogno). L’abbinamento consente a Ounce solo di usare i servizi di questo iPhone per installare profili."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパモードをオンにしておく必要があります（Ounceにはいずれにせよ必要です）。ペアリングはプロファイルをインストールするために、このiPhone自身のサービスをOunceが使えるようにするだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 모드가 켜져 있어야 합니다(Ounce에 어차피 필요합니다). 페어링은 프로파일 설치를 위해 Ounce가 이 iPhone의 서비스를 사용하도록 허용할 뿐입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontwikkelaarsmodus moet aan staan (Ounce heeft die toch nodig). De koppeling laat Ounce alleen de eigen diensten van deze iPhone gebruiken om profielen te installeren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryb dewelopera musi być włączony (Ounce i tak go potrzebuje). Parowanie pozwala Ounce jedynie korzystać z usług tego iPhone’a, by instalować profile."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Modo de Desenvolvedor deve estar ligado (o Ounce precisa dele de qualquer forma). O pareamento só permite que o Ounce use os serviços deste iPhone para instalar perfis."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Режим разработчика должен быть включён (Ounce он нужен в любом случае). Сопряжение лишь позволяет Ounce пользоваться службами этого iPhone для установки профилей."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirici Modu açık olmalı (Ounce’un buna zaten ihtiyacı var). Eşleme, Ounce’un yalnızca profil yüklemek için bu iPhone’un kendi hizmetlerini kullanmasına izin verir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必须打开开发者模式（Ounce 本来就需要）。配对只允许 Ounce 使用这台 iPhone 自身的服务来安装描述文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必須開啟開發者模式（Ounce 本來就需要）。配對只允許 Ounce 使用這台 iPhone 本身的服務來安裝描述檔。"
+          }
+        }
+      }
+    },
+    "pairing.network": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce kann sich im Netzwerk nicht melden. Erlaube Ounce den Zugriff unter Einstellungen › Datenschutz & Sicherheit › Lokales Netzwerk."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce cannot announce itself on the network. Allow Ounce local network access in Settings › Privacy & Security › Local Network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce no puede anunciarse en la red. Permite a Ounce el acceso en Ajustes › Privacidad y seguridad › Red local."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce ne peut pas s’annoncer sur le réseau. Autorise Ounce dans Réglages › Confidentialité et sécurité › Réseau local."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce non riesce ad annunciarsi in rete. Consenti l’accesso a Ounce in Impostazioni › Privacy e sicurezza › Rete locale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounceがネットワーク上で通知できません。設定 › プライバシーとセキュリティ › ローカルネットワークでOunceを許可してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce가 네트워크에 자신을 알릴 수 없습니다. 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 Ounce를 허용하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce kan zich niet aanmelden op het netwerk. Sta Ounce toe bij Instellingen › Privacy en beveiliging › Lokaal netwerk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce nie może ogłosić się w sieci. Zezwól na dostęp w Ustawienia › Prywatność i ochrona › Sieć lokalna."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Ounce não consegue se anunciar na rede. Permita o acesso em Ajustes › Privacidade e Segurança › Rede Local."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce не может объявить себя в сети. Разреши доступ в Настройки › Конфиденциальность и безопасность › Локальная сеть."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce ağda kendini duyuramıyor. Ayarlar › Gizlilik ve Güvenlik › Yerel Ağ’da Ounce’a izin ver."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 无法在网络上发布自己。请在“设置”›“隐私与安全性”›“本地网络”中允许 Ounce。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 無法在網路上發佈自己。請在「設定」›「隱私權與安全性」›「區域網路」中允許 Ounce。"
+          }
+        }
+      }
+    },
+    "pairing.notification %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code für die Einstellungen: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code for Settings: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código para Ajustes: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code pour Réglages : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice per Impostazioni: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定用のコード：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정용 코드: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code voor Instellingen: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod do Ustawień: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código para Ajustes: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код для Настроек: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar için kod: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“设置”所需代码：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「設定」所需代碼：%@"
+          }
+        }
+      }
+    },
+    "pairing.pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib diesen Code in den Einstellungen ein:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type this code in Settings:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe este código en Ajustes:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisis ce code dans Réglages :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci questo codice in Impostazioni:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定でこのコードを入力してください："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정에서 이 코드를 입력하세요:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer deze code in bij Instellingen:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz ten kod w Ustawieniach:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite este código em Ajustes:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введи этот код в Настройках:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu Ayarlar’a gir:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“设置”中输入此代码："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「設定」中輸入此代碼："
+          }
+        }
+      }
+    },
+    "pairing.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Réglages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Impostazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 열기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen openen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Ustawienia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Настройки"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar’ı aç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開設定"
+          }
+        }
+      }
+    },
+    "pairing.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone koppeln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair this iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejar este iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appairer cet iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbina questo iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このiPhoneをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 iPhone 페어링"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze iPhone koppelen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparuj tego iPhone’a"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parear este iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединить этот iPhone"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’u eşle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对这台 iPhone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配對這台 iPhone"
+          }
+        }
+      }
+    },
+    "pairing.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Einstellungen › Datenschutz & Sicherheit › Entwicklermodus und kopple dort mit „Ounce“. Ounce wartet so lange."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings › Privacy & Security › Developer Mode and pair with “Ounce” there. Ounce keeps waiting meanwhile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Ajustes › Privacidad y seguridad › Modo de desarrollador y empareja allí con “Ounce”. Ounce espera mientras tanto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre Réglages › Confidentialité et sécurité › Mode développeur et appaire-toi avec « Ounce ». Ounce attend pendant ce temps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Impostazioni › Privacy e sicurezza › Modalità sviluppatore e abbina lì “Ounce”. Ounce intanto aspetta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定 › プライバシーとセキュリティ › デベロッパモード を開き、そこで「Ounce」とペアリングしてください。その間Ounceは待機します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 › 개인정보 보호 및 보안 › 개발자 모드를 열고 거기서 ‘Ounce’와 페어링하세요. 그동안 Ounce가 기다립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Instellingen › Privacy en beveiliging › Ontwikkelaarsmodus en koppel daar met ‘Ounce’. Ounce wacht zolang."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Ustawienia › Prywatność i ochrona › Tryb dewelopera i sparuj tam z „Ounce”. Ounce w tym czasie czeka."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra Ajustes › Privacidade e Segurança › Modo de Desenvolvedor e pareie com “Ounce” lá. O Ounce aguarda enquanto isso."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открой Настройки › Конфиденциальность и безопасность › Режим разработчика и выбери там «Ounce». Ounce пока подождёт."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar › Gizlilik ve Güvenlik › Geliştirici Modu’nu aç ve orada “Ounce” ile eşle. Ounce bu sırada bekler."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开“设置”›“隐私与安全性”›“开发者模式”，在那里与“Ounce”配对。Ounce 会一直等待。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開「設定」›「隱私權與安全性」›「開發者模式」，在那裡與「Ounce」配對。Ounce 會一直等待。"
+          }
+        }
+      }
+    },
+    "pairing.task": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet auf die Einstellungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando a Ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de Réglages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di Impostazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定を待っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정을 기다리는 중"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wacht op Instellingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka na Ustawienia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando os Ajustes"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ждёт Настройки"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar bekleniyor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待“设置”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在等待「設定」"
+          }
+        }
+      }
+    },
+    "pairing.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopplung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emparejamiento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appairage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppeling"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parowanie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сопряжение"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配对"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配對"
           }
         }
       }

@@ -18,8 +18,14 @@ screen opens it (`ounce/home/OunceAccount.swift`).
   ([idevice](https://github.com/jkcoxson/idevice), MIT), reached over LocalDevVPN at the device's address (`10.7.0.1`)
   with a pairing file, as SideStore refreshes apps; it then removes the older profiles of the same App ID
   (`ounce/home/OunceDevice.swift`). So a new certificate works at once, and the same sign-in refreshes Ounce weekly.
+- From iOS 26.4 lockdownd no longer answers over the VPN, so the profiles go through a RemotePairing tunnel instead
+  (pair-verify, TLS-PSK, a TCP stack in the process, RSD, then misagent's remote shim). The RemotePairing file comes
+  from the iPhone itself on iOS 27: `ounce_pair_host` runs Ounce as a "pairable host" (idevice's responder), the
+  app advertises it over Bonjour as `_remotepairing-pairable-host._tcp`, and the person pairs under Settings ›
+  Privacy & Security › Developer Mode, first without a PIN, else with the one Ounce shows. A lockdown pairing record
+  made on a computer still works before iOS 26.4.
 - `cargo run --example signin_check -- <folder>` on the Mac checks the way to Apple (anisette and the sign-in) with an
   address that has no account: it must end with Apple's "-20970" answer.
 - `cargo run --example device_profiles -- pair <file>` writes the pairing record of the iPhone connected to the Mac
-  (usbmuxd); `… install <file> <address> [profile …]` installs profiles over the network, as Ounce does on the
+  (usbmuxd), `… rppair <file>` a RemotePairing file over USB; `… install <file> <address> [profile …]` installs profiles over the network, as Ounce does on the
   device (no profile: only connects).

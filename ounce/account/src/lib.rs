@@ -257,10 +257,14 @@ pub extern "C" fn ounce_account_run(
 
 #[derive(Deserialize)]
 struct DeviceRequest {
-    /// The pairing file (a plist, base64)
+    /// The pairing file (base64): a RemotePairing one (Ounce's own, or StikDebug's and SideStore's on iOS 27) or a
+    /// lockdown pairing record (made on a computer, for iOS before 26.4)
     pairing: String,
     /// The device's own address through the VPN
     host: String,
+    /// The RemotePairing port (remotepairingd's; the first one iOS hands out)
+    #[serde(default)]
+    port: Option<u16>,
     /// Profiles to install (base64); empty: only checks the connection
     #[serde(default)]
     profiles: Vec<String>,
@@ -277,31 +281,76 @@ fn profile_info(data: &[u8]) -> Option<(String, String, std::time::SystemTime)> 
     Some((app, uuid, expires))
 }
 
+const TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+async fn timed<T, E: std::fmt::Display>(what: &str, f: impl std::future::Future<Output = Result<T, E>>) -> Result<T, String> {
+    match tokio::time::timeout(TIMEOUT, f).await {
+        Ok(Ok(v)) => Ok(v),
+        Ok(Err(e)) => Err(format!("{what}: {e}")),
+        Err(_) => Err(format!("{what}: no connection (timed out)")),
+    }
+}
+
+/// misagent through a RemotePairing tunnel: pair-verify with the pairing file, a tunnel listener, TLS-PSK, a
+/// TCP stack in the process, the device's service directory (RSD).
+async fn misagent_remote_pairing(
+    addr: std::net::IpAddr,
+    port: u16,
+    mut file: idevice::remote_pairing::RpPairingFile,
+) -> Result<(idevice::services::misagent::MisagentClient, idevice::tcp::handle::AdapterHandle), String> {
+    use idevice::{
+        RsdService,
+        remote_pairing::{RemotePairingClient, RpPairingSocket, connect_tls_psk_tunnel_native},
+        rsd::RsdHandshake,
+        services::misagent::MisagentClient,
+    };
+    let stream = timed("connect", tokio::net::TcpStream::connect((addr, port))).await?;
+    let mut rpc = RemotePairingClient::new(RpPairingSocket::new(stream), "Ounce");
+    // A pairing that no longer verifies cannot be made again here: that is the person's PIN, on the pairing page
+    timed("pair-verify", rpc.connect(&mut file, async || String::new())).await?;
+    let tunnel_port = timed("tunnel listener", rpc.create_tcp_listener()).await?;
+    let tunnel_stream = timed("tunnel", tokio::net::TcpStream::connect((addr, tunnel_port))).await?;
+    let tunnel = timed("TLS", connect_tls_psk_tunnel_native(tunnel_stream, rpc.encryption_key())).await?;
+    let client_ip: std::net::IpAddr = tunnel.info.client_address.parse().map_err(|e| format!("{e}"))?;
+    let server_ip: std::net::IpAddr = tunnel.info.server_address.parse().map_err(|e| format!("{e}"))?;
+    let mtu = tunnel.info.mtu as usize;
+    let rsd_port = tunnel.info.server_rsd_port;
+    let mut adapter = idevice::tcp::adapter::Adapter::new(Box::new(tunnel.into_inner()), client_ip, server_ip);
+    adapter.set_mss(mtu.min(8192) - 60);
+    let mut adapter = adapter.to_async_handle();
+    let rsd = timed("RSD", adapter.connect(rsd_port)).await?;
+    let mut handshake = timed("RSD", RsdHandshake::new(rsd)).await?;
+    let client = timed("misagent", MisagentClient::connect_rsd(&mut adapter, &mut handshake)).await?;
+    Ok((client, adapter))
+}
+
 /// Installs provisioning profiles on this iPhone (its misagent service), then removes the older profiles of the
 /// same apps. Returns 0 and JSON in `out` ({"installed": n, "removed": n}), or not 0 and a message in `err`.
 #[unsafe(no_mangle)]
 pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out: *mut *mut c_char, err: *mut *mut c_char) -> i32 {
-    use idevice::{IdeviceService, pairing_file::PairingFile, provider::TcpProvider, services::misagent::MisagentClient};
+    use idevice::{IdeviceService, pairing_file::PairingFile, provider::TcpProvider, remote_pairing::RpPairingFile, services::misagent::MisagentClient};
     let result = (|| -> Result<serde_json::Value, String> {
         let req: DeviceRequest = serde_json::from_str(&arg(request_json)).map_err(|e| format!("{e}"))?;
         let pairing = B64.decode(req.pairing.trim()).map_err(|e| format!("{e}"))?;
-        let pairing_file = PairingFile::from_bytes(&pairing).map_err(|e| format!("pairing file: {e}"))?;
         let addr: std::net::IpAddr = req.host.parse().map_err(|e| format!("{}: {e}", req.host))?;
         let profiles: Vec<Vec<u8>> = req.profiles.iter().map(|p| B64.decode(p)).collect::<Result<_, _>>().map_err(|e| format!("{e}"))?;
         runtime()?.block_on(async move {
-            let provider = TcpProvider { addr, scope_id: None, pairing_file, label: "ounce".into() };
-            let connect = MisagentClient::connect(&provider);
-            let mut client = tokio::time::timeout(std::time::Duration::from_secs(8), connect)
-                .await
-                .map_err(|_| "no connection to the device".to_string())?
-                .map_err(|e| format!("{e}"))?;
+            // (the tunnel's TCP stack lives as long as `_tunnel`)
+            let (mut client, _tunnel) = if let Ok(file) = RpPairingFile::from_bytes(&pairing) {
+                let (c, t) = misagent_remote_pairing(addr, req.port.unwrap_or(49152), file).await?;
+                (c, Some(t))
+            } else {
+                let pairing_file = PairingFile::from_bytes(&pairing).map_err(|e| format!("pairing file: {e}"))?;
+                let provider = TcpProvider { addr, scope_id: None, pairing_file, label: "ounce".into() };
+                (timed("lockdown", MisagentClient::connect(&provider)).await?, None)
+            };
             let new: Vec<_> = profiles.iter().filter_map(|p| profile_info(p)).collect();
             for p in &profiles {
-                client.install(p.clone()).await.map_err(|e| format!("{e}"))?;
+                timed("install", client.install(p.clone())).await?;
             }
             let mut removed = 0;
             if !new.is_empty() {
-                for p in client.copy_all().await.map_err(|e| format!("{e}"))? {
+                for p in timed("list", client.copy_all()).await? {
                     let Some((app, uuid, expires)) = profile_info(&p) else { continue };
                     let older = new.iter().any(|(a, u, e)| *a == app && *u != uuid && expires < *e);
                     if older && client.remove(&uuid).await.is_ok() {
@@ -322,4 +371,82 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
             1
         }
     }
+}
+
+// MARK: Pairing on the iPhone itself
+
+static PAIRING_CANCEL: std::sync::LazyLock<tokio::sync::Notify> = std::sync::LazyLock::new(tokio::sync::Notify::new);
+
+pub type ReadyFn = extern "C" fn(ctx: *mut c_void, json: *const c_char);
+pub type PinFn = extern "C" fn(ctx: *mut c_void, pin: *const c_char);
+
+/// Pairs this iPhone with Ounce, as iOS 27 pairs with a computer: Ounce listens as a "pairable host", the person
+/// picks it under Settings › Privacy & Security › Developer Mode and types the PIN Ounce shows. `ready` gets
+/// {"port", "name", "identifier", "txt": {…}} to advertise as `_remotepairing-pairable-host._tcp` (Bonjour, on the
+/// app's side); `pin` gets the PIN. `pinless`: offer pairing without a PIN (Apple's all-zero code), so the person
+/// only confirms. Blocks until paired or `ounce_pair_cancel`. Returns 0 and {"pairing": base64}
+/// in `out`, or not 0 and a message in `err`.
+#[unsafe(no_mangle)]
+pub extern "C" fn ounce_pair_host(
+    name: *const c_char,
+    pinless: bool,
+    ready: ReadyFn,
+    pin: PinFn,
+    ctx: *mut c_void,
+    out: *mut *mut c_char,
+    err: *mut *mut c_char,
+) -> i32 {
+    use idevice::remote_pairing::{PairableHost, PairableHostInfo, RpPairingFile, RpPairingSocket};
+    let name = arg(name);
+    let ctx = Ctx(ctx);
+    let result = runtime().and_then(|rt| {
+        rt.block_on(async move {
+            let listener = tokio::net::TcpListener::bind((std::net::Ipv4Addr::UNSPECIFIED, 0)).await.map_err(|e| format!("bind: {e}"))?;
+            let port = listener.local_addr().map_err(|e| format!("{e}"))?.port();
+            let mut file = RpPairingFile::generate(&name);
+            let mut info = PairableHostInfo::generate(&name, "Mac17,7");
+            info.allows_pinless_pairing = pinless;
+            let identifier = file.identifier.clone();
+            let txt: serde_json::Map<String, serde_json::Value> =
+                info.mdns_txt_records(&identifier).into_iter().map(|(k, v)| (k, v.into())).collect();
+            let json = serde_json::json!({ "port": port, "name": name, "identifier": identifier, "txt": txt }).to_string();
+            let c = ctx;
+            let j = CString::new(json).unwrap_or_default();
+            ready(c.0, j.as_ptr());
+            let pair = async {
+                let (stream, _) = listener.accept().await.map_err(|e| format!("accept: {e}"))?;
+                let mut host = PairableHost::new(RpPairingSocket::new_device(stream), info);
+                host.accept(&mut file, |p| async move {
+                    let c = ctx;
+                    let p = CString::new(p).unwrap_or_default();
+                    pin(c.0, p.as_ptr());
+                })
+                .await
+                .map_err(|e| format!("{e}"))?;
+                Ok::<_, String>(())
+            };
+            tokio::select! {
+                biased;
+                _ = PAIRING_CANCEL.notified() => Err("canceled".to_string()),
+                r = pair => r,
+            }?;
+            Ok(serde_json::json!({ "pairing": B64.encode(file.to_bytes()) }))
+        })
+    });
+    match result {
+        Ok(json) => {
+            set_out(out, json);
+            0
+        }
+        Err(e) => {
+            set_error(err, e);
+            1
+        }
+    }
+}
+
+/// Stops a running `ounce_pair_host`.
+#[unsafe(no_mangle)]
+pub extern "C" fn ounce_pair_cancel() {
+    PAIRING_CANCEL.notify_waiters();
 }
