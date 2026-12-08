@@ -132,6 +132,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
             DispatchQueue.main.async { [self] in
                 guard code == 0 else {
                     state = .failed(failureReason.isEmpty ? L("build.failed.generic") : failureReason)
+                    OunceLibrary.shared.cleanUp()
                     return
                 }
                 let app = (try? fm.contentsOfDirectory(at: OuncePaths.built, includingPropertiesForKeys: nil))?.first { $0.pathExtension == "app" }
@@ -144,6 +145,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
                     } catch {
                         self.state = .failed(error.localizedDescription)
                     }
+                    OunceLibrary.shared.cleanUp()
                 }
             }
         }

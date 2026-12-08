@@ -137,4 +137,20 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
     func adopt() {
         for a in model.apps where a.delegate == nil { a.delegate = self }
     }
+
+    // MARK: Cleaning up
+
+    /// Removes what builds leave behind once none is running: their work folders (the extracted and rewritten game,
+    /// shaders, the app before it moved into LiveContainer), the links to picked files, and the folders earlier Ounce
+    /// versions built in. The games' own files, picked in Files, are never touched.
+    func cleanUp() {
+        guard builds.allSatisfy(\.isFinished) else { return }
+        let fm = FileManager.default
+        let docs = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let leftovers = [OuncePaths.builds, OuncePaths.built, OuncePaths.imports,
+                         docs.appendingPathComponent("build-work"), docs.appendingPathComponent("IPAs"), docs.appendingPathComponent("Hosts")]
+        DispatchQueue.global(qos: .utility).async {
+            for dir in leftovers where fm.fileExists(atPath: dir.path) { try? fm.removeItem(at: dir) }
+        }
+    }
 }
