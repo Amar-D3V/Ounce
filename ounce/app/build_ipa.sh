@@ -9,6 +9,14 @@ OUT=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 W=${2:-$(mktemp -d -t ounce_app)}
 mkdir -p "$W"
 [ -e "$HERE/LiveContainer" ] && [ -f "$HERE/Generated/Info.plist" ] || { echo "error: run ounce/app/prepare.sh <build folder> first" >&2; exit 1; }
+# The translator and SPIRV-Cross must be built from this checkout's nxnative, whose shader build checks them against its
+# lock file: an update from nxnative needs a full prepare.sh before the next IPA
+B=$(dirname "$(readlink "$HERE/Frameworks/OunceTools.framework")")
+REPO=$(cd "$HERE/../.." && pwd)
+[ "$(cat "$B/dotnet/xlate_source" 2>/dev/null)" = "$(python3 "$REPO/dm/gfx/tools/dmsh_chain.py" --xlate-source-sha)" ] \
+    || { echo "error: OunceTools.framework is not built from this checkout's dmsh_xlate: run ounce/app/prepare.sh $B" >&2; exit 1; }
+[ "$(git -C "$B/spirv-cross-src" rev-parse HEAD 2>/dev/null)" = "$(sed -n 's/^COMMIT=\([0-9a-f]*\).*/\1/p' "$REPO/dm/gfx/tools/spirv_cross_bin/build.sh")" ] \
+    || { echo "error: OunceSpirvCross.framework is not built from the SPIRV-Cross nxnative pins: run ounce/app/prepare.sh $B" >&2; exit 1; }
 (cd "$HERE" && xcodegen generate -q)
 xcodebuild -quiet -project "$HERE/Ounce.xcodeproj" -scheme Ounce -sdk iphoneos -configuration Release \
     -derivedDataPath "$W/dd" CODE_SIGNING_ALLOWED=NO \

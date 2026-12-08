@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds OunceSpirvCross.framework: SPIRV-Cross's command-line tool as a library the tool bridge runs in-process (cli.cpp), from the commit nxnative pins and
-# with nxnative's patch (both read from dm/gfx/tools/spirv_cross_bin/build.sh and ordered-ne.patch, so they stay in step), with the same revision string, so
+# Builds OunceSpirvCross.framework: SPIRV-Cross's command-line tool as a library the tool bridge runs in-process (cli.cpp), from the commit nxnative pins (read from
+# dm/gfx/tools/spirv_cross_bin/build.sh, with any patch beside it, so they stay in step), with the same revision string, so
 # its --version and --revision answer as nxnative's build does.
 # Usage: ounce/spirv_cross/build.sh <build folder> [ios|macos]   → <build folder>/OunceSpirvCross.framework (ios, default) or
 #        <build folder>/spirv-cross-macos/libOunceSpirvCross.dylib (macos, for checking against nxnative's executable)
@@ -11,18 +11,20 @@ REPO=$(cd "$HERE/../.." && pwd)
 mkdir -p "$1"; B=$(cd "$1" && pwd)
 PLATFORM=${2:-ios}
 UP=$REPO/dm/gfx/tools/spirv_cross_bin
-TAG=$(sed -n 's/^TAG=\([^ ]*\).*/\1/p' "$UP/build.sh")
 COMMIT=$(sed -n 's/^COMMIT=\([0-9a-f]*\).*/\1/p' "$UP/build.sh")
-[ -n "$TAG" ] && [ -n "$COMMIT" ] || { echo "[RED] cannot read TAG / COMMIT from $UP/build.sh" >&2; exit 1; }
+[ -n "$COMMIT" ] || { echo "[RED] cannot read COMMIT from $UP/build.sh" >&2; exit 1; }
 W=$B/spirv-cross-src
 if [ "$(git -C "$W" rev-parse HEAD 2>/dev/null)" != "$COMMIT" ]; then
-    rm -rf "$W"
-    git clone --quiet --depth 1 --branch "$TAG" https://github.com/KhronosGroup/SPIRV-Cross.git "$W" 2> /dev/null
+    rm -rf "$W"; git init --quiet "$W"
+    git -C "$W" remote add origin https://github.com/KhronosGroup/SPIRV-Cross.git
+    git -C "$W" fetch --quiet --depth 1 origin "$COMMIT"
+    git -C "$W" checkout --quiet --detach "$COMMIT"
     got=$(git -C "$W" rev-parse HEAD)
-    [ "$got" = "$COMMIT" ] || { echo "[RED] $TAG is commit $got, not the pinned $COMMIT" >&2; exit 1; }
+    [ "$got" = "$COMMIT" ] || { echo "[RED] checked out $got, not the pinned $COMMIT" >&2; exit 1; }
 fi
 git -C "$W" checkout --quiet -- .
-git -C "$W" apply "$UP/ordered-ne.patch"
+# nxnative's own patch, as long as its build applies one
+for p in "$UP"/*.patch; do [ -f "$p" ] && git -C "$W" apply "$p"; done
 # The revision string as SPIRV-Cross's CMake writes it: git describe, and the commit's time in UTC (nxnative's build sets SOURCE_DATE_EPOCH to it)
 rev=$(git -C "$W" describe --always --tags --dirty=+)
 ts=$(TZ=UTC date -r "$(git -C "$W" log -1 --format=%ct)" +%Y-%m-%dT%H:%M:%S)

@@ -22,4 +22,5 @@ rm -rf "$F"; mkdir -p "$F"
 cp "$W/publish/OunceTools.dylib" "$F/OunceTools"
 install_name_tool -id @rpath/OunceTools.framework/OunceTools "$F/OunceTools"
 sed -e 's/@NAME@/OunceTools/g' "$REPO/ounce/app/framework-Info.plist.in" > "$F/Info.plist"
+echo "$sha" > "$W/xlate_source"   # build_ipa.sh checks it against the repository
 echo "OunceTools.framework: $(wc -c < "$F/OunceTools" | tr -d ' ') bytes, dmsh_xlate source $sha"
