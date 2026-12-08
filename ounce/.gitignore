@@ -1,2 +1,5 @@
 # StikJIT.xcframework and libidevice_ffi.a, built by ios/JIT/enabler/ci/build-stikjit.sh
 ios/JIT/enabler/dependencies/
+
+# Cargo build output of a check run in place (builds go to the build folder)
+*/target/
