@@ -112,7 +112,13 @@ fn set_out(out: *mut *mut c_char, json: serde_json::Value) {
 fn runtime() -> Result<tokio::runtime::Runtime, String> {
     #[allow(deprecated)] // (the provider isideload's rustls is built with)
     let _ = rustls::crypto::ring::default_provider().install_default();
-    tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().map_err(|e| format!("{e}"))
+    // Big stacks for the workers: a profile install's futures (a TCP stack, TLS, the tunnel) are large
+    tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .thread_stack_size(8 << 20)
+        .enable_all()
+        .build()
+        .map_err(|e| format!("{e}"))
 }
 
 #[derive(Deserialize)]
@@ -466,12 +472,15 @@ pub extern "C" fn ounce_device_install_profiles(request_json: *const c_char, out
             note(&format!("removed {removed} older"));
             Ok(serde_json::json!({ "installed": profiles.len(), "removed": removed, "port": found_port }))
         };
-        runtime()?.block_on(async move {
-            match tokio::time::timeout(INSTALL_DEADLINE, work).await {
+        // On the runtime's workers, on the heap: the caller's thread (an app's secondary thread) has a small stack
+        let rt = runtime()?;
+        let task = rt.spawn(async move {
+            match tokio::time::timeout(INSTALL_DEADLINE, Box::pin(work)).await {
                 Ok(r) => r,
                 Err(_) => Err("connect: no connection (timed out)".to_string()),
             }
-        })
+        });
+        rt.block_on(task).map_err(|e| format!("{e}"))?
     })();
     match result {
         Ok(json) => {
