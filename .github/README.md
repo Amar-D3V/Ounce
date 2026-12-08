@@ -123,7 +123,14 @@ from any branch.
   the app includes it, **the Ounce app as a whole is licensed under the AGPL-3.0**.
 - [isideload](https://crates.io/crates/isideload) (MIT) for the Apple ID sign-in, and
   [idevice](https://github.com/jkcoxson/idevice) (MIT) for the pairing and installing profiles.
-- The JIT enabler in `ounce/ios/JIT` is MPL-2.0. The host's fonts are cut from Noto Sans and Nunito (OFL).
+- [EspressU](https://github.com/Amar-D3V/EspressU-Emu) (MPL-2.0), my other project, a Wii U emulator for iPhone
+  and iPad. Ounce takes from it:
+  - the JIT enabler in [`ounce/ios/JIT`](../ounce/ios/JIT): the StikJIT coordinator and helper extension, the JIT
+    settings and status panel, and the dual-mapped JIT memory with the TXM handshake. These files stay MPL-2.0 and
+    keep their licence headers.
+  - the way Ounce pairs with the iPhone it runs on (pairing as a host, the code shown in a notification), which Ounce
+    rebuilt for its own pairing.
+- The host's fonts are cut from Noto Sans and Nunito (OFL).
 - CPython for iOS (PSF licence), LibHac, Ryujinx's shader translator and SPIRV-Cross, as nxnative uses them.
 
 Ounce is not affiliated with Nintendo or Apple. Switch is a trademark of Nintendo.
