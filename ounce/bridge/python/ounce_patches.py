@@ -6,8 +6,8 @@ themselves; this module wraps those functions when their module is imported (an 
 `install()` from sitecustomize.py), so a container takes the path a library would:
 
 - proc_group (on iOS): a command's process group, which nxnative uses to stop a tool with everything it started,
-  becomes the command alone: the bridge runs it in this process, so there is no group to signal or wait for, and its
-  output is read once it has run.
+  becomes the command alone: the bridge runs it in this process, so there is no group to signal or wait for. A Python
+  script's output lines come as it writes them (its progress lines move the stage on); a tool's once it has run.
 - vol_space (on iOS): free space counts what the system can purge, as on macOS.
 - native_c (on iOS): the C helpers nxnative builds at first use (yaz0.c) cannot be compiled on an iPhone; the app
   carries them compiled (OunceBuild.framework, ounce/app/project.yml), and load() gives the app's copy. Without it
@@ -72,6 +72,11 @@ def _patch_proc_group(mod):
             return rc
 
         def lines(self):
+            if getattr(self.p, '_python', False) and hasattr(self.p, 'stream_lines'):   # a Python script: as it writes them
+                for raw in self.p.stream_lines():
+                    yield raw.decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '\n')
+                self.done = True
+                return
             out, _ = self.p.communicate()
             assert out is not None, 'lines() reads a group started with stdout=PIPE'
             text = out.decode('utf-8', 'replace') if isinstance(out, bytes) else out

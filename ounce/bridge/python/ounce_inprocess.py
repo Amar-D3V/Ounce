@@ -4,6 +4,9 @@
   runs in this interpreter instead, as a fresh program would: nxnative's own modules are imported anew for it (their
   state stays apart from the caller's), it gets its own sys.argv, sys.path, working directory, environment and
   standard streams, and its atexit handlers run when it ends. Runs are serialized (a nested run is allowed).
+  Its standard streams are its own threads' only (the run's thread and the threads it starts): sys.stdout and
+  sys.stderr switch by thread (_Switch), so the caller's other threads (the NSP script's progress) still write to the
+  caller's. on_output gets its output line by line as it writes it, so a caller can show its progress while it runs.
 - install_pools(): multiprocessing pools and concurrent.futures.ProcessPoolExecutor become their thread-based
   counterparts, and signal.signal outside the main thread is a no-op (it would raise there), so scripts written for
   worker processes run their jobs in threads.
@@ -59,24 +62,95 @@ def _parse(argv):
     raise ValueError('an interactive Python is not available in the Ounce app')
 
 
-def run_python(argv, cwd=None, env=None, stdin=b''):
-    """Run a Python command in this interpreter: returns (exit code, stdout bytes, stderr bytes)."""
+_targets = {}   # thread ident → (stdout, stderr) of the run the thread works for
+
+
+class _Switch:
+    """sys.stdout or sys.stderr while runs go on: a thread of a run writes to that run's stream, any other thread to
+    the stream that was there before (default)."""
+
+    def __init__(self, index, default):
+        self._index, self.default = index, default
+
+    def _stream(self):
+        t = _targets.get(threading.get_ident())
+        return t[self._index] if t else self.default
+
+    def write(self, s): return self._stream().write(s)
+    def flush(self): return self._stream().flush()
+    def writable(self): return True
+    def isatty(self): return False
+    def __getattr__(self, name): return getattr(self._stream(), name)
+
+
+class _Capture(io.BytesIO):
+    """A run's output: kept whole, and each line handed to on_line as soon as it is complete."""
+
+    def __init__(self, on_line=None):
+        super().__init__()
+        self._on_line, self._rest = on_line, b''
+
+    def write(self, b):
+        n = super().write(b)
+        if self._on_line:
+            *lines, self._rest = (self._rest + bytes(b)).split(b'\n')
+            for ln in lines: self._on_line(ln + b'\n')
+        return n
+
+    def end(self):
+        if self._on_line and self._rest: self._on_line(self._rest)
+        self._rest = b''
+
+
+_inherit_installed = False
+
+
+def _install_inherit():
+    """A thread started by a run's thread works for that run too (its pool's workers write to its output)."""
+    global _inherit_installed
+    if _inherit_installed: return
+    _inherit_installed = True
+    real_start = threading.Thread.start
+
+    def start(self):
+        t = _targets.get(threading.get_ident())
+        if t is not None:
+            run = self.run
+
+            def run_for_the_run():
+                me = threading.get_ident()
+                _targets[me] = t
+                try: run()
+                finally: _targets.pop(me, None)
+            self.run = run_for_the_run
+        return real_start(self)
+    threading.Thread.start = start
+
+
+def run_python(argv, cwd=None, env=None, stdin=b'', on_output=None):
+    """Run a Python command in this interpreter: returns (exit code, stdout bytes, stderr bytes). on_output: called
+    with each line (bytes) of its standard output and error as it is written, from the threads of the run."""
     kind, target, args = _parse([os.fsdecode(a) for a in argv])
+    _install_inherit()
+    me = threading.get_ident()
     with _lock:
         shared = _shared_dirs()
         saved_modules = {k: m for k, m in sys.modules.items() if _own_module(m, shared)}
         for k in saved_modules: del sys.modules[k]
         saved = (sys.argv, list(sys.path), sys.stdin, sys.stdout, sys.stderr, os.getcwd(), dict(os.environ), atexit.register)
-        out, err = io.BytesIO(), io.BytesIO()
+        out, err = _Capture(on_output), _Capture(on_output)
         handlers = []
+        outer = _targets.get(me)   # a nested run's caller
         code = 0
         try:
             if env is not None:
                 os.environ.clear(); os.environ.update({os.fsdecode(k): os.fsdecode(v) for k, v in env.items()})
             if cwd: os.chdir(cwd)
             sys.stdin = io.TextIOWrapper(io.BytesIO(stdin or b''), encoding='utf-8')
-            sys.stdout = io.TextIOWrapper(out, encoding='utf-8', errors='backslashreplace', write_through=True)
-            sys.stderr = io.TextIOWrapper(err, encoding='utf-8', errors='backslashreplace', write_through=True)
+            if not isinstance(sys.stdout, _Switch): sys.stdout = _Switch(0, sys.stdout)
+            if not isinstance(sys.stderr, _Switch): sys.stderr = _Switch(1, sys.stderr)
+            _targets[me] = (io.TextIOWrapper(out, encoding='utf-8', errors='backslashreplace', write_through=True),
+                            io.TextIOWrapper(err, encoding='utf-8', errors='backslashreplace', write_through=True))
             atexit.register = lambda f, *a, **k: (handlers.append((f, a, k)), f)[1]
             if kind == 'script':
                 path = os.path.abspath(target)
@@ -105,7 +179,10 @@ def run_python(argv, cwd=None, env=None, stdin=b''):
             for s in (sys.stdout, sys.stderr):
                 try: s.flush()
                 except Exception: pass
+            out.end(); err.end()
             o, e = out.getvalue(), err.getvalue()
+            if outer is None: _targets.pop(me, None)
+            else: _targets[me] = outer
             sys.argv, sys.path[:], sys.stdin, sys.stdout, sys.stderr = saved[0], saved[1], saved[2], saved[3], saved[4]
             atexit.register = saved[7]
             try: os.chdir(saved[5])

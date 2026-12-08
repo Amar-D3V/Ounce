@@ -170,12 +170,28 @@ class BridgePopen(_RealPopen):
         if hasattr(dest, 'flush'): dest.flush()
         os.write(dest.fileno(), data)
 
-    def _execute(self, input=None):
+    def stream_lines(self):
+        """A Python command's output lines (bytes) as it writes them, its standard error among them: the command runs
+        in a thread of its own meanwhile (run_python keeps the caller's other output apart). Afterwards it is done, as
+        after wait(); its output stays readable."""
+        import queue
+        q, end, failure = queue.SimpleQueue(), object(), []
+
+        def work():
+            try: self._execute(on_output=q.put)
+            except BaseException as e: failure.append(e)
+            finally: q.put(end)
+        threading.Thread(target=work, name='ounce-run', daemon=True).start()
+        while (line := q.get()) is not end:
+            yield line
+        if failure: raise failure[0]
+
+    def _execute(self, input=None, on_output=None):
         if self.returncode is not None: return
         if self._python:   # Python started as a new process, or a shell script Ounce runs in Python: in this interpreter
             m = _standin(self._argv)
             argv = [sys.executable, '-m', m, *self._argv[2:]] if m else self._argv
-            code, out, err = ounce_inprocess.run_python(argv, self._cwd, self._env, self._stdin_bytes(input))
+            code, out, err = ounce_inprocess.run_python(argv, self._cwd, self._env, self._stdin_bytes(input), on_output)
         else:
             code, out, err = run(self._argv, self._cwd, self._env, self._stdin_bytes(input))
         so, se = self._dest
