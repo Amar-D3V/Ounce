@@ -385,6 +385,15 @@ enum OunceStorage {
     /// compressed and unpack to about twice their size.
     static func needed(for files: [URL]) -> Int64 {
         let content = files.reduce(Int64(0)) { sum, u in
+            if (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {   // a folder: its files, all the way down
+                let e = FileManager.default.enumerator(at: u, includingPropertiesForKeys: [.fileSizeKey])
+                var total = Int64(0)
+                while let f = e?.nextObject() as? URL {
+                    let size = Int64((try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+                    total += ["nsz", "xcz"].contains(f.pathExtension.lowercased()) ? size * 2 : size
+                }
+                return sum + total
+            }
             let size = Int64((try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
             return sum + (["nsz", "xcz"].contains(u.pathExtension.lowercased()) ? size * 2 : size)
         }

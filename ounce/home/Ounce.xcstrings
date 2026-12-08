@@ -541,85 +541,441 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die NSP oder XCI des Spiels, mit Update und DLC, falls vorhanden. Sie bleiben in Dateien."
+            "value": "Die NSP oder XCI des Spiels, mit Update und DLC, falls vorhanden, oder ein Ordner: einer mit diesen Dateien, ein als Dateien gedumptes Spiel (base/, updates/, dlc/) oder eine .nup. Sie bleiben in Dateien."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The game's NSP or XCI, with its update and DLC if you have them. They stay in Files."
+            "value": "The game's NSP or XCI, with its update and DLC if you have them, or a folder: one that holds these files, a game dumped as files (base/, updates/, dlc/), or a .nup. They stay in Files."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El NSP o XCI del juego, con su actualización y DLC si los tienes. Se quedan en Archivos."
+            "value": "El NSP o XCI del juego, con su actualización y DLC si los tienes, o una carpeta: una con esos archivos, un juego volcado como archivos (base/, updates/, dlc/) o un .nup. Se quedan en Archivos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le NSP ou XCI du jeu, avec sa mise à jour et ses DLC si tu les as. Ils restent dans Fichiers."
+            "value": "Le NSP ou XCI du jeu, avec sa mise à jour et ses DLC si tu les as, ou un dossier : un dossier avec ces fichiers, un jeu dumpé en fichiers (base/, updates/, dlc/) ou un .nup. Ils restent dans Fichiers."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’NSP o XCI del gioco, con aggiornamento e DLC se li hai. Restano in File."
+            "value": "L’NSP o XCI del gioco, con aggiornamento e DLC se li hai, oppure una cartella: una con questi file, un gioco estratto come file (base/, updates/, dlc/) o un .nup. Restano in File."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ゲームのNSPまたはXCI（あれば更新データとDLCも）。ファイルはファイルAppに残ります。"
+            "value": "ゲームのNSPまたはXCI（あれば更新データとDLCも）、またはフォルダ（これらのファイルを含むもの、ファイルとしてダンプしたゲーム（base/、updates/、dlc/）、.nup）。ファイルはファイルAppに残ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "게임의 NSP 또는 XCI와 업데이트, DLC(있는 경우). 파일은 파일 앱에 그대로 남습니다."
+            "value": "게임의 NSP 또는 XCI와 업데이트, DLC(있는 경우), 또는 폴더(이 파일들이 든 폴더, 파일로 덤프한 게임(base/, updates/, dlc/), .nup). 파일은 파일 앱에 그대로 남습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De NSP of XCI van de game, met update en DLC als je die hebt. Ze blijven in Bestanden."
+            "value": "De NSP of XCI van de game, met update en DLC als je die hebt, of een map: een map met deze bestanden, een als bestanden gedumpte game (base/, updates/, dlc/) of een .nup. Ze blijven in Bestanden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plik NSP lub XCI gry, z aktualizacją i DLC, jeśli je masz. Pliki zostają w aplikacji Pliki."
+            "value": "Plik NSP lub XCI gry, z aktualizacją i DLC, jeśli je masz, albo folder: z tymi plikami, gra zrzucona jako pliki (base/, updates/, dlc/) lub plik .nup. Pliki zostają w aplikacji Pliki."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O NSP ou XCI do jogo, com atualização e DLC se tiver. Eles ficam no Arquivos."
+            "value": "O NSP ou XCI do jogo, com atualização e DLC se tiver, ou uma pasta: uma com esses arquivos, um jogo extraído como arquivos (base/, updates/, dlc/) ou um .nup. Eles ficam no Arquivos."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "NSP или XCI игры, с обновлением и DLC, если есть. Файлы остаются в «Файлах»."
+            "value": "NSP или XCI игры, с обновлением и DLC, если есть, или папка: с этими файлами, игра, сдампленная файлами (base/, updates/, dlc/), или .nup. Файлы остаются в «Файлах»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oyunun NSP veya XCI dosyası, varsa güncellemesi ve DLC’leriyle. Dosyalar Dosyalar’da kalır."
+            "value": "Oyunun NSP veya XCI dosyası, varsa güncellemesi ve DLC’leriyle, ya da bir klasör: bu dosyaları içeren bir klasör, dosya olarak dökülmüş bir oyun (base/, updates/, dlc/) veya bir .nup. Dosyalar Dosyalar’da kalır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "游戏的 NSP 或 XCI，以及更新和 DLC（如有）。文件保留在“文件”中。"
+            "value": "游戏的 NSP 或 XCI，以及更新和 DLC（如有），或一个文件夹：包含这些文件的文件夹、以文件形式转储的游戏（base/、updates/、dlc/）或 .nup。文件保留在“文件”中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "遊戲的 NSP 或 XCI，以及更新和 DLC（如有）。檔案保留在「檔案」中。"
+            "value": "遊戲的 NSP 或 XCI，以及更新和 DLC（如有），或一個資料夾：包含這些檔案的資料夾、以檔案形式傾印的遊戲（base/、updates/、dlc/）或 .nup。檔案保留在「檔案」中。"
+          }
+        }
+      }
+    },
+    "add.folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartella"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料夾"
+          }
+        }
+      }
+    },
+    "add.folder.dump": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Dateien gedumptes Spiel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game dumped as files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juego volcado como archivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeu dumpé en fichiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gioco estratto come file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルとしてダンプしたゲーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일로 덤프한 게임"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als bestanden gedumpte game"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gra zrzucona jako pliki"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogo extraído como arquivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игра, сдампленная файлами"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya olarak dökülmüş oyun"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以文件形式转储的游戏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以檔案形式傾印的遊戲"
+          }
+        }
+      }
+    },
+    "add.folder.files %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Spieldateien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld game files"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld archivos del juego"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fichiers du jeu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld file del gioco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲームファイル %lld 個"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게임 파일 %lld개"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld gamebestanden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pliki gry: %lld"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld arquivos do jogo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файлов игры: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld oyun dosyası"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个游戏文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個遊戲檔案"
+          }
+        }
+      }
+    },
+    "add.folder.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Spiel erkannt: Ein DLC-Ordner allein geht nur in einem kompletten Dump (base/, updates/, dlc/)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No game found: a DLC folder alone only works inside a full dump (base/, updates/, dlc/)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ningún juego: una carpeta de DLC sola solo funciona dentro de un volcado completo (base/, updates/, dlc/)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun jeu trouvé : un dossier de DLC seul ne fonctionne que dans un dump complet (base/, updates/, dlc/)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun gioco trovato: una cartella DLC da sola funziona solo in un dump completo (base/, updates/, dlc/)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲームが見つかりません：DLCフォルダ単体は完全なダンプ（base/、updates/、dlc/）の中でのみ使えます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게임을 찾을 수 없음: DLC 폴더만으로는 안 되고 전체 덤프(base/, updates/, dlc/) 안에서만 작동합니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen game gevonden: een DLC-map alleen werkt alleen in een volledige dump (base/, updates/, dlc/)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono gry: sam folder DLC działa tylko w pełnym zrzucie (base/, updates/, dlc/)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum jogo encontrado: uma pasta de DLC sozinha só funciona dentro de um dump completo (base/, updates/, dlc/)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игра не найдена: папка DLC работает только внутри полного дампа (base/, updates/, dlc/)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyun bulunamadı: tek başına bir DLC klasörü yalnızca tam bir döküm içinde çalışır (base/, updates/, dlc/)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到游戏：单独的 DLC 文件夹只能放在完整转储（base/、updates/、dlc/）中使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到遊戲：單獨的 DLC 資料夾只能放在完整傾印（base/、updates/、dlc/）中使用"
           }
         }
       }
@@ -980,6 +1336,95 @@
         }
       }
     },
+    "add.keys.notneeded": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Spiel nicht nötig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not needed for this game"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se necesitan para este juego"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas nécessaires pour ce jeu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non servono per questo gioco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このゲームには不要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 게임에는 필요 없음"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet nodig voor deze game"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niepotrzebne dla tej gry"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não são necessárias para este jogo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этой игры не нужны"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu oyun için gerekmez"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此游戏不需要"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此遊戲不需要"
+          }
+        }
+      }
+    },
     "add.keys.pick": {
       "extractionState": "manual",
       "localizations": {
@@ -1332,6 +1777,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "選擇檔案"
+          }
+        }
+      }
+    },
+    "add.pickFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a folder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un dossier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una cartella"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダを選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더 선택"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map kiezen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz folder"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolher uma pasta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать папку"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör seç"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇資料夾"
           }
         }
       }

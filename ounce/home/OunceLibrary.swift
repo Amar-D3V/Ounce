@@ -52,8 +52,23 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
                 if scoped { u.stopAccessingSecurityScopedResource() }
                 continue
             }
-            // The game files stay where they are: a link to each, read while the build holds access to it
-            try? fm.createSymbolicLink(at: folder.appendingPathComponent(name), withDestinationURL: u)
+            // The game files stay where they are: a link to each, read while the build holds access to it. A folder's
+            // own files and folders are linked (a dump's base/, updates/, dlc/, or its NSPs), as if they had been picked;
+            // a prod.keys in it is kept as one picked on its own
+            if (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                for c in (try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
+                    if c.lastPathComponent.lowercased() == "prod.keys" {
+                        let dst = OuncePaths.prodKeys
+                        try? fm.removeItem(at: dst)
+                        try? fm.copyItem(at: c, to: dst)
+                        continue
+                    }
+                    let link = folder.appendingPathComponent(c.lastPathComponent)
+                    if !fm.fileExists(atPath: link.path) { try? fm.createSymbolicLink(at: link, withDestinationURL: c) }
+                }
+            } else {
+                try? fm.createSymbolicLink(at: folder.appendingPathComponent(name), withDestinationURL: u)
+            }
             gameFiles.append(u)
             if scoped { access.append(u) }
         }

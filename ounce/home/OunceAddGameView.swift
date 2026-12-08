@@ -1,5 +1,7 @@
 // Ounce's home screen: adding a game. The person picks the game's files in Files (its NSP or XCI, with its updates
-// and DLC; prod.keys among them, or once on its own), and Ounce builds its app and installs it.
+// and DLC; prod.keys among them, or once on its own), or a folder (Files opens one at a time): one holding those files,
+// the game dumped as files (base/, updates/<version>/, dlc/: nxnative's pack_dump.py), or a .nup; Ounce builds its app
+// and installs it. A dump or a NUP needs no prod.keys.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -13,36 +15,46 @@ struct OunceAddGameView: View {
     @State private var hasKeys = OunceLibrary.shared.hasKeys
     @State private var settingUpCertificate = false
 
-    enum Picker: Identifiable { case game, keys; var id: Self { self } }
+    enum Picker: Identifiable { case game, folder, keys; var id: Self { self } }
 
     private var gameFiles: [URL] { files.filter { !$0.pathExtension.lowercased().hasSuffix("keys") } }
     private var keysPicked: Bool { files.contains { $0.lastPathComponent.lowercased() == "prod.keys" } }
-    private var canBuild: Bool { !gameFiles.isEmpty && (hasKeys || keysPicked) }
+    private var needsKeys: Bool { gameFiles.contains { OunceGameInput($0).needsKeys } }
+    private var canBuild: Bool { !gameFiles.isEmpty && (!needsKeys || hasKeys || keysPicked) }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     ForEach(gameFiles, id: \.self) { u in
+                        let input = OunceGameInput(u)
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(u.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                                Text(kind(of: u)).font(.caption).foregroundStyle(.secondary)
+                                Text(kind(of: u, input)).font(.caption)
+                                    .foregroundStyle(input.isFolder && !input.isGame ? Color.orange : Color.secondary)
                             }
-                        } icon: { Image(systemName: "shippingbox.fill").foregroundStyle(OunceTheme.accent) }
+                        } icon: { Image(systemName: input.isFolder ? "folder.fill" : "shippingbox.fill").foregroundStyle(OunceTheme.accent) }
                     }
                     .onDelete { rows in
                         let gone = Set(rows.map { gameFiles[$0] })
                         files.removeAll { gone.contains($0) }
                     }
                     Button { picking = .game } label: {
-                        Label(gameFiles.isEmpty ? L("add.pick") : L("add.pickMore"), systemImage: "folder")
+                        Label(gameFiles.isEmpty ? L("add.pick") : L("add.pickMore"), systemImage: "doc.badge.plus")
+                    }
+                    Button { picking = .folder } label: {
+                        Label(L("add.pickFolder"), systemImage: "folder.badge.plus")
                     }
                 } header: { Text(L("add.files")) } footer: { Text(L("add.files.footer")) }
 
                 Section {
-                    statusRow(ok: hasKeys || keysPicked, okText: keysPicked ? L("add.keys.picked") : L("add.keys.stored"), missingText: L("add.keys.missing"))
-                    if !(hasKeys || keysPicked) {
+                    if !gameFiles.isEmpty && !needsKeys && !keysPicked {
+                        statusRow(ok: true, okText: L("add.keys.notneeded"), missingText: "")
+                    } else {
+                        statusRow(ok: hasKeys || keysPicked, okText: keysPicked ? L("add.keys.picked") : L("add.keys.stored"), missingText: L("add.keys.missing"))
+                    }
+                    if needsKeys && !(hasKeys || keysPicked) {
                         Button { picking = .keys } label: { Label(L("add.keys.pick"), systemImage: "key.fill") }
                     }
                 } header: { Text(L("add.keys")) } footer: { Text(L("add.keys.footer")) }
@@ -76,7 +88,7 @@ struct OunceAddGameView: View {
                 }
             }
             .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-                          allowedContentTypes: [.item], allowsMultipleSelection: picking == .game) { result in
+                          allowedContentTypes: picking == .folder ? [.folder] : [.item], allowsMultipleSelection: picking == .game) { result in
                 guard case .success(let urls) = result else { return }
                 for u in urls where !files.contains(u) { files.append(u) }
             }
@@ -92,11 +104,48 @@ struct OunceAddGameView: View {
         }
     }
 
-    private func kind(of u: URL) -> String {
+    private func kind(of u: URL, _ input: OunceGameInput) -> String {
+        if input.isFolder {
+            if input.isDump { return [L("add.folder"), L("add.folder.dump")].joined(separator: " · ") }
+            if input.packages > 0 { return [L("add.folder"), L("add.folder.files %lld", input.packages)].joined(separator: " · ") }
+            return L("add.folder.unknown")
+        }
         let size = (try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize).map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }
         let ext = u.pathExtension.uppercased()
         return [ext.isEmpty ? nil : ext, size].compactMap { $0 }.joined(separator: " · ")
     }
+}
+
+/// What a picked file or folder holds, as nxnative's build script reads it (scripts/build_ipa_from_nsp.py).
+struct OunceGameInput {
+    /// The game packages the script reads; their contents are encrypted, so they need prod.keys (a .nup does not)
+    static let packageSuffixes: Set<String> = ["nsp", "xci", "nsz", "xcz"]
+
+    let isFolder: Bool
+    /// The game dumped as files (pack_dump.py's layout): base/, updates/<version>/, or a version's exefs/ and romfs/
+    let isDump: Bool
+    /// The game packages (and NUPs) at the folder's top
+    let packages: Int
+    let holdsEncrypted: Bool
+    private let suffix: String
+
+    init(_ u: URL) {
+        let fm = FileManager.default
+        suffix = u.pathExtension.lowercased()
+        isFolder = (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+        guard isFolder else { isDump = false; packages = 0; holdsEncrypted = false; return }
+        let scoped = u.startAccessingSecurityScopedResource()
+        defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+        let names = Set(((try? fm.contentsOfDirectory(atPath: u.path)) ?? []).map { $0.lowercased() })
+        let exts = names.map { ($0 as NSString).pathExtension }
+        packages = exts.filter { Self.packageSuffixes.contains($0) || $0 == "nup" }.count
+        holdsEncrypted = exts.contains { Self.packageSuffixes.contains($0) }
+        isDump = !holdsEncrypted && (names.contains("base") || names.contains("updates") || (names.contains("exefs") && names.contains("romfs")))
+    }
+
+    var isGame: Bool { !isFolder || isDump || packages > 0 }
+    /// Whether the build needs prod.keys for this input: a package does; a dump or a NUP does not
+    var needsKeys: Bool { isFolder ? holdsEncrypted : Self.packageSuffixes.contains(suffix) }
 }
 
 // MARK: - The signing certificate
