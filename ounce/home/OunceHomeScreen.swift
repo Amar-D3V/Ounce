@@ -173,7 +173,11 @@ struct OunceHomeView: View {
         }
         .onChange(of: library.builds.count) {
             // A new build takes the selection
-            if let b = library.builds.last, !b.isFinished { selectedId = OunceHomeItem.build(b).id; centerId = selectedId }
+            if let b = library.builds.last, !b.isFinished {
+                selectedId = OunceHomeItem.build(b).id; centerId = selectedId
+                // and its page opens, once the sheet that started it has gone
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { if sheet == nil, !b.isFinished { sheet = .build(b) } }
+            }
         }
         .onAppear { pad.handler = { press($0) } }
     }

@@ -11,24 +11,10 @@ struct OunceBuildDetailView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 14) {
-                        Group {
-                            if let icon = build.icon {
-                                Image(uiImage: icon).resizable().scaledToFill()
-                            } else {
-                                OunceTheme.tile.overlay(OunceMark().padding(14))
-                            }
-                        }
-                        .frame(width: 64, height: 64)
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(build.name ?? L("build.untitled")).font(.headline)
-                            if let id = build.titleID { Text(id).font(.caption.monospaced()).foregroundStyle(.secondary) }
-                            ProgressView(value: build.fraction).tint(OunceTheme.accent)
-                        }
-                    }
-                    .padding(.vertical, 4)
+                    OunceBuildProgressCard(build: build)
                 }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
 
                 if case .failed(let reason) = build.state {
                     Section(L("build.failed")) {
@@ -75,8 +61,26 @@ struct OunceBuildDetailView: View {
         }
     }
 
+    @ViewBuilder
     private func stageRow(_ s: OunceGameBuild.Stage) -> some View {
-        row(done: s.done, failed: s.failed, title: OunceGameBuild.title(of: s.id), detail: s.detail, time: s.time)
+        let active = !s.done && !s.failed && !build.isFinished
+        VStack(alignment: .leading, spacing: 6) {
+            row(done: s.done, failed: s.failed, title: OunceGameBuild.title(of: s.id), detail: s.detail, time: s.time)
+            if active {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let f = s.fraction { ProgressView(value: f).tint(OunceTheme.accent) }
+                        HStack {
+                            Text(s.count.isEmpty ? L("build.elapsed %@", OunceGameBuild.clock(context.date.timeIntervalSince(s.started))) : s.count)
+                            Spacer()
+                            if let eta = s.eta { Text(L("build.stage.remaining %@", OunceGameBuild.clock(eta))) }
+                        }
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    .padding(.leading, 34)
+                }
+            }
+        }
     }
 
     private func hostRow(_ state: OunceHosts.Download.State) -> some View {
@@ -104,6 +108,102 @@ struct OunceBuildDetailView: View {
             }
             Spacer()
             if !time.isEmpty { Text(time).font(.caption.monospacedDigit()).foregroundStyle(.secondary) }
+        }
+    }
+}
+
+/// The top of a build's page, like a download: the game, a big bar with its percent to a tenth, what the build does
+/// now, the time it has run and about how long it has left. Redrawn every half second, so a long step visibly goes on.
+struct OunceBuildProgressCard: View {
+    @ObservedObject var build: OunceGameBuild
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let now = build.finished ?? context.date
+            let f = build.fraction(at: now)
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    Group {
+                        if let icon = build.icon {
+                            Image(uiImage: icon).resizable().scaledToFill()
+                        } else {
+                            OunceTheme.tile.overlay(OunceMark().padding(14))
+                        }
+                    }
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(build.name ?? L("build.untitled")).font(.headline).lineLimit(2)
+                        Text(build.currentStep).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                }
+                Text(f.formatted(.percent.precision(.fractionLength(1))))
+                    .font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
+                    .contentTransition(.numericText(value: f))
+                    .animation(.smooth(duration: 0.4), value: f)
+                OunceBar(fraction: f, failed: { if case .failed = build.state { return true }; return false }(),
+                         running: !build.isFinished)
+                    .frame(height: 14)
+                HStack {
+                    Text(L("build.elapsed %@", OunceGameBuild.clock(now.timeIntervalSince(build.started))))
+                    Spacer()
+                    if !build.isFinished {
+                        if let left = build.remaining(at: now) {
+                            Text(L("build.remaining %@", Self.minutes(left)))
+                        } else {
+                            Text(L("build.estimating"))
+                        }
+                    }
+                }
+                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                if !build.isFinished {
+                    Label(L("build.keepOpen"), systemImage: "iphone.gen3")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .padding(18)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+        }
+    }
+
+    static func minutes(_ seconds: Double) -> String {
+        let f = DateComponentsFormatter()
+        f.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
+        f.unitsStyle = .short
+        f.maximumUnitCount = 2
+        return f.string(from: max(60, (seconds / 60).rounded(.up) * 60)) ?? ""
+    }
+}
+
+/// A thick progress bar with a light that runs along it while the work goes on.
+struct OunceBar: View {
+    let fraction: Double
+    var failed = false
+    var running = true
+
+    var body: some View {
+        GeometryReader { g in
+            let w = max(g.size.height, g.size.width * fraction)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.1))
+                Capsule().fill(failed ? AnyShapeStyle(Color.red) : AnyShapeStyle(LinearGradient(
+                        colors: [OunceTheme.accent.opacity(0.75), OunceTheme.accent], startPoint: .leading, endPoint: .trailing)))
+                    .frame(width: w)
+                    .overlay {
+                        if running && !failed {
+                            TimelineView(.animation) { t in
+                                let phase = t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.6) / 1.6
+                                LinearGradient(colors: [.clear, .white.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing)
+                                    .frame(width: 60)
+                                    .offset(x: -60 + (w + 60) * phase)
+                            }
+                            .frame(width: w, alignment: .leading)
+                            .clipShape(Capsule())
+                        }
+                    }
+                    .animation(.smooth(duration: 0.5), value: fraction)
+            }
         }
     }
 }

@@ -132,9 +132,12 @@ struct OunceBuildTile: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: side * 0.2)).foregroundStyle(.red)
                 } else {
-                    OunceRing(fraction: build.fraction)
-                        .frame(width: side * 0.32, height: side * 0.32)
-                        .overlay(Text("\(Int(build.fraction * 100))%").font(.system(size: side * 0.07, weight: .semibold)).monospacedDigit().foregroundStyle(.white))
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let f = build.fraction(at: context.date)
+                        OunceRing(fraction: f)
+                            .frame(width: side * 0.32, height: side * 0.32)
+                            .overlay(Text(f.formatted(.percent.precision(.fractionLength(0)))).font(.system(size: side * 0.07, weight: .semibold)).monospacedDigit().foregroundStyle(.white))
+                    }
                 }
                 Spacer()
                 Text(build.currentStep)
