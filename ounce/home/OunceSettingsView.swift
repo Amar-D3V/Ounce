@@ -47,7 +47,7 @@ struct OunceSettingsView: View {
                 }
 
                 Section(L("settings.about")) {
-                    LabeledContent(L("settings.version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+                    LabeledContent(L("settings.version"), value: Self.version)
                     Link(destination: URL(string: "https://github.com/LiveContainer/LiveContainer")!) {
                         LabeledContent("LiveContainer", value: "AGPL-3.0")
                     }
@@ -67,6 +67,16 @@ struct OunceSettingsView: View {
             .onReceive(library.objectWillChange) { DispatchQueue.main.async { tick += 1 } }
             .onChange(of: pairing.state) { tick += 1 }
         }
+    }
+}
+
+extension OunceSettingsView {
+    /// The app's version and build, as the IPA was made ("0.2 (14)": the 14th run of the ounce-ipa workflow).
+    static var version: String {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let v = info["CFBundleShortVersionString"] as? String ?? "?"
+        guard let b = info["CFBundleVersion"] as? String, !b.isEmpty else { return v }
+        return "\(v) (\(b))"
     }
 }
 
