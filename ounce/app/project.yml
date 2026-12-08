@@ -24,6 +24,8 @@ targets:
           - "*.lproj"          # LiveContainer's name, in every language: Ounce has its own
           - "*.lproj/**"
       - path: Assets.xcassets
+      # The icon, with its light, dark, clear and tinted looks (Icon Composer)
+      - path: OunceIcon.icon
     dependencies:
       # LiveContainer: the launcher (opened by main.c), its views with Ounce's home screen (opened by the launcher),
       # and what a game's process loads from the app
