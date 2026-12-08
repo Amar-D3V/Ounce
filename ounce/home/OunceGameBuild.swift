@@ -62,7 +62,10 @@ final class OunceGameBuild: ObservableObject, Identifiable {
         let mark = m[1], rest = m[4]
         total = max(total, Int(m[3]) ?? 0)
         var stageName = rest, detail = "", time = ""
-        if let t = rest.firstMatch(#"^(.+?) \((\d+:\d\d(?::\d\d)?)\)(?::\s*(.*))?$"#) {
+        if mark.isEmpty, let p = rest.firstMatch(#"^([^:(·]+?): (.+)$"#) {
+            // a progress line ("extract v1114112: 39%, 5.6/~14.4 GB, … · ETA 0:45"): the stage, and how far it is
+            stageName = p[1]; detail = p[2]
+        } else if let t = rest.firstMatch(#"^(.+?) \((\d+:\d\d(?::\d\d)?)\)(?::\s*(.*))?$"#) {
             stageName = t[1]; time = t[2]; detail = t[3]
         } else if let r = rest.range(of: " · ") {
             stageName = String(rest[..<r.lowerBound]); detail = String(rest[r.upperBound...])

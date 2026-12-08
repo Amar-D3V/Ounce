@@ -7,6 +7,8 @@ nxnative's script runs unchanged; what an iOS app lacks is supplied around it:
   dmsh_xlate and spirv-cross in-process, Python scripts in this interpreter (ounce_inprocess.py), and its app build,
   dm/ios/tools/build_ipa.sh, to ounce_ipa.py, which finishes a prebuilt host instead of compiling one;
 - the checks for tools only a Mac has (Xcode, xcodegen, make, zstd, glslang) are left out, and so is the Rosetta check;
+- a RomFS image whose file identity changes while its file formats are checked is checked again (twice at most), with
+  what changed in the log: on the iPhone the image the extraction has just finished has changed under that check;
 - the 5 GB the script wants free in the IPA's folder before its app build are not asked for: ounce_ipa.py writes no IPA
   and makes the app from clones of the build's files, which take no space (OUNCE_APP_OUT);
 - the environment holds what those tools would answer (the iOS SDK's version for xcrun) and keeps the work in this
@@ -17,7 +19,7 @@ the bundle's tree (OUNCE_NXNATIVE_BUNDLE, read-only) is copied to Application Su
 tools nxnative fingerprints by their bytes unpacked into it (install_in_app.sh packs them as nxnative-tools/*.gz);
 without either, the tree that holds the scripts/ this module finds on sys.path.
 """
-import gzip, os, shutil, sys
+import gzip, os, shutil, sys, time
 from pathlib import Path
 
 IOS_SDK_VERSION = '26.0'   # nxnative's iOS deployment target (dm/ios/project.yml): what xcrun --show-sdk-version answers
@@ -92,6 +94,26 @@ def patch(b, argv):
         if out_dir and Path(p).resolve() == out_dir: return max(free, 5.0)
         return free
     b.free_gb = free_gb
+
+    real_check_formats = b.check_formats
+
+    def check_formats(dirs):
+        """nxnative's check, again when an image changed while it was read (the change goes to the log)"""
+        images = [img for d in dirs.values() for img in [Path(d) / 'RomFS.img', *sorted((Path(d) / b.pack_nup.PROGRAMS).glob('*.img'))]]
+        for attempt in range(3):
+            before = {img: b.romfs_image.file_identity(img) for img in images if img.is_file()}
+            try: return real_check_formats(dirs)
+            except b.BuildError as e:
+                if 'changed while checking file formats' not in str(e) or attempt == 2: raise
+                fields = ('inode', 'size', 'mtime', 'ctime')
+                for img, was in before.items():
+                    now = b.romfs_image.file_identity(img) if img.is_file() else None
+                    if now != was:
+                        diff = ', '.join(f'{f} {x} → {y}' for f, x, y in zip(fields, was, now or [None] * 4) if x != y)
+                        print(f'[Ounce] {img.name} changed while checked ({diff}); checking it again', flush=True)
+                time.sleep(5)
+    check_formats.__wrapped__ = real_check_formats
+    b.check_formats = check_formats
 
 
 def output_folder(argv):
