@@ -17,7 +17,14 @@ enum OunceDevice {
         return u
     }()
     static var pairingFile: URL { folder.appendingPathComponent("pairing.plist") }
-    static var hasPairing: Bool { FileManager.default.fileExists(atPath: pairingFile.path) }
+    /// A pairing file this iOS can use: from iOS 26.4 lockdownd no longer answers over the VPN, so only a
+    /// RemotePairing one works there (a computer-made lockdown record is set aside).
+    static var hasPairing: Bool {
+        guard let data = try? Data(contentsOf: pairingFile),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else { return false }
+        if plist["private_key"] != nil { return true }
+        return !ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 26, minorVersion: 4, patchVersion: 0))
+    }
 
     /// The device's own address through the VPN (LocalDevVPN's).
     static let defaultHost = "10.7.0.1"
@@ -53,7 +60,7 @@ enum OunceDevice {
 
     /// Installs profiles on this iPhone (none: only connects). Blocks; call it off the main thread.
     static func install(_ profiles: [Data]) -> Result<Int, String> {
-        guard let pairing = try? Data(contentsOf: pairingFile) else { return .failure(L("device.pairing.missing")) }
+        guard hasPairing, let pairing = try? Data(contentsOf: pairingFile) else { return .failure(L("device.pairing.missing")) }
         guard let run = OunceSignIn.symbol("ounce_device_install_profiles", Install.self) else { return .failure(L("signin.error.missing")) }
         let request: [String: Any] = ["pairing": pairing.base64EncodedString(), "host": host,
                                       "profiles": profiles.map { $0.base64EncodedString() }]

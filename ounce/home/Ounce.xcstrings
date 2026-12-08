@@ -4368,85 +4368,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Pairing-Datei"
+            "value": "Noch nicht gekoppelt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No pairing file"
+            "value": "Not paired yet"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin archivo de emparejamiento"
+            "value": "Aún sin emparejar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun fichier d’appairage"
+            "value": "Pas encore appairé"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun file di abbinamento"
+            "value": "Non ancora abbinato"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ペアリングファイルなし"
+            "value": "まだペアリングされていません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "페어링 파일 없음"
+            "value": "아직 페어링되지 않음"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen koppelingsbestand"
+            "value": "Nog niet gekoppeld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brak pliku parowania"
+            "value": "Jeszcze nie sparowano"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum arquivo de pareamento"
+            "value": "Ainda não pareado"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет файла сопряжения"
+            "value": "Ещё не соединено"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eşleme dosyası yok"
+            "value": "Henüz eşlenmedi"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有配对文件"
+            "value": "尚未配对"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有配對檔案"
+            "value": "尚未配對"
           }
         }
       }
