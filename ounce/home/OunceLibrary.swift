@@ -90,12 +90,45 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
 
     func dismiss(_ b: OunceGameBuild) { builds.removeAll { $0 === b } }
 
+    // MARK: Importing a built game
+
+    /// Imports a game another device built: its .app (in Files under Ounce › Applications there), or that .app
+    /// zipped (as Files compresses it) or in an IPA. LiveContainer signs it again with this device's certificate; the
+    /// game's saves stay on the other device. Returns why it failed, or nil.
+    func importGame(_ u: URL) async -> String? {
+        let fm = FileManager.default
+        let work = OuncePaths.imports.appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: work) }
+        let app: URL
+        do {
+            let scoped = u.startAccessingSecurityScopedResource()
+            defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+            try fm.createDirectory(at: work, withIntermediateDirectories: true)
+            if (try? u.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                guard u.pathExtension.lowercased() == "app" else { return L("import.error.noapp") }
+                app = work.appendingPathComponent(u.lastPathComponent)
+                try fm.copyItem(at: u, to: app)
+            } else {
+                let code = await Task.detached { extract(u.path, work.path, Progress.discreteProgress(totalUnitCount: 100)) }.value
+                guard code == 0 else { return L("import.error.noapp") }
+                // Payload/<name>.app in an IPA, <name>.app in a zip
+                let found = [work.appendingPathComponent("Payload"), work].lazy
+                    .compactMap { try? fm.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) }
+                    .compactMap { $0.first { $0.pathExtension.lowercased() == "app" } }.first
+                guard let found else { return L("import.error.noapp") }
+                app = found
+            }
+        } catch { return error.localizedDescription }
+        do { try await install(app, from: nil, forceSign: true) } catch { return error.localizedDescription }
+        return nil
+    }
+
     // MARK: Installing
 
     /// Moves a built app into LiveContainer (in place of an earlier build of the same game, keeping its data) and
-    /// signs it with the imported certificate.
+    /// signs it with the imported certificate (again, for one signed on another device: forceSign).
     @MainActor
-    func install(_ app: URL, from build: OunceGameBuild) async throws {
+    func install(_ app: URL, from build: OunceGameBuild?, forceSign: Bool = false) async throws {
         let fm = FileManager.default
         guard let info = LCAppInfo(bundlePath: app.path), let bundleID = info.bundleIdentifier() else { throw L("install.error.info") }
         let relative = "\(bundleID).app"
@@ -112,7 +145,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             final.patchExecAndSignIfNeed(completionHandler: { ok, err in
                 signed = ok; signError = err; c.resume()
-            }, progressHandler: { _ in }, forceSign: false)
+            }, progressHandler: { _ in }, forceSign: forceSign)
         }
         if let previous { LCAppModel.copy(fromApp: previous, toAppInfo: final) } else { final.spoofSDKVersion = true }
         final.installationDate = Date.now
@@ -121,7 +154,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
         model.apps.removeAll { $0.appInfo.bundleIdentifier() == bundleID }
         model.hiddenApps.removeAll { $0.appInfo.bundleIdentifier() == bundleID }
         model.apps.append(m)
-        build.installedBundleID = bundleID
+        build?.installedBundleID = bundleID
         // Without a certificate LiveContainer leaves the game unsigned; it signs it at its first start once there is one
         if !hasCertificate { message = L("install.nocertificate"); return }
         if !signed { throw (signError ?? "lc.signer.noCertificateFoundErr").loc }

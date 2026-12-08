@@ -1069,6 +1069,184 @@
         }
       }
     },
+    "add.importApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertiges Spiel importieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import a built game"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar un juego ya creado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un jeu déjà créé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa un gioco già creato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ビルド済みのゲームを読み込む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빌드된 게임 가져오기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebouwde game importeren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importuj zbudowaną grę"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar um jogo já criado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импортировать собранную игру"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluşturulmuş oyunu içe aktar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入已构建的游戏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入已建置的遊戲"
+          }
+        }
+      }
+    },
+    "add.importApp.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Spiel, das Ounce auf einem anderen iPhone oder iPad gebaut hat: seine .app aus Dateien (dort Ounce › Applications), gezippt oder nicht. Ounce signiert es für dieses Gerät; die Spielstände bleiben auf dem anderen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A game Ounce built on another iPhone or iPad: its .app from Files (Ounce › Applications there), zipped or not. Ounce signs it for this device; its saves stay on the other one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un juego que Ounce creó en otro iPhone o iPad: su .app desde Archivos (allí, Ounce › Applications), comprimida o no. Ounce la firma para este dispositivo; las partidas guardadas se quedan en el otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un jeu qu’Ounce a créé sur un autre iPhone ou iPad : son .app depuis Fichiers (là-bas, Ounce › Applications), compressée ou non. Ounce le signe pour cet appareil ; les sauvegardes restent sur l’autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un gioco che Ounce ha creato su un altro iPhone o iPad: la sua .app da File (lì, Ounce › Applications), compressa o no. Ounce la firma per questo dispositivo; i salvataggi restano sull’altro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のiPhoneやiPadでOunceがビルドしたゲーム：「ファイル」にある.app（そちらの Ounce › Applications）、圧縮していてもOK。Ounceがこのデバイス用に署名します。セーブデータは元のデバイスに残ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 iPhone이나 iPad에서 Ounce가 빌드한 게임: 파일 앱의 .app(그 기기의 Ounce › Applications), 압축 여부 무관. Ounce가 이 기기에 맞게 서명하며, 저장 데이터는 원래 기기에 남습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een game die Ounce op een andere iPhone of iPad heeft gebouwd: de .app uit Bestanden (daar Ounce › Applications), gezipt of niet. Ounce ondertekent hem voor dit apparaat; de saves blijven op het andere."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gra zbudowana przez Ounce na innym iPhonie lub iPadzie: jej plik .app z aplikacji Pliki (tam Ounce › Applications), spakowany lub nie. Ounce podpisze ją dla tego urządzenia; zapisy zostają na tamtym."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um jogo que o Ounce criou em outro iPhone ou iPad: o .app dele no Arquivos (lá, Ounce › Applications), compactado ou não. O Ounce o assina para este aparelho; os saves ficam no outro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Игра, которую Ounce собрал на другом iPhone или iPad: её .app из «Файлов» (там Ounce › Applications), в архиве или нет. Ounce подпишет её для этого устройства; сохранения останутся на другом."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce’un başka bir iPhone veya iPad’de oluşturduğu bir oyun: Dosyalar’daki .app’i (orada Ounce › Applications), sıkıştırılmış ya da değil. Ounce onu bu cihaz için imzalar; kayıtlar diğer cihazda kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 在另一台 iPhone 或 iPad 上构建的游戏：文件 App 中的 .app（在那台设备的 Ounce › Applications），压缩与否均可。Ounce 会为本设备重新签名；存档留在另一台设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ounce 在另一台 iPhone 或 iPad 上建置的遊戲：檔案 App 中的 .app（在那台裝置的 Ounce › Applications），壓縮與否皆可。Ounce 會為本裝置重新簽署；存檔留在另一台裝置上。"
+          }
+        }
+      }
+    },
     "add.keys": {
       "extractionState": "manual",
       "localizations": {
@@ -9431,6 +9609,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在解壓縮…"
+          }
+        }
+      }
+    },
+    "import.error.noapp": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darin ist keine App. Wähle die .app des Spiels oder ein ZIP oder IPA, das sie enthält."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no app in it. Pick the game’s .app, or a zip or IPA that holds it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No contiene ninguna app. Elige la .app del juego, o un zip o IPA que la contenga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ne contient aucune app. Choisis la .app du jeu, ou un zip ou IPA qui la contient."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non contiene alcuna app. Scegli la .app del gioco, o uno zip o IPA che la contenga."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリが含まれていません。ゲームの.app、またはそれを含むzipかIPAを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱이 들어 있지 않습니다. 게임의 .app 또는 이를 담은 zip이나 IPA를 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er zit geen app in. Kies de .app van de game, of een zip of IPA die hem bevat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma w nim aplikacji. Wybierz plik .app gry albo zawierający go zip lub IPA."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há nenhum app nele. Escolha o .app do jogo, ou um zip ou IPA que o contenha."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внутри нет приложения. Выбери .app игры или zip либо IPA с ним."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İçinde uygulama yok. Oyunun .app’ini ya da onu içeren bir zip veya IPA seç."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其中没有 App。请选择游戏的 .app，或包含它的 zip 或 IPA。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其中沒有 App。請選擇遊戲的 .app，或包含它的 zip 或 IPA。"
           }
         }
       }

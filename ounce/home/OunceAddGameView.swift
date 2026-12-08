@@ -1,7 +1,8 @@
 // Ounce's home screen: adding a game. The person picks the game's files in Files (its NSP or XCI, with its updates
 // and DLC; prod.keys among them, or once on its own), or a folder (Files opens one at a time): one holding those files,
 // the game dumped as files (base/, updates/<version>/, dlc/: nxnative's pack_dump.py), or a .nup; Ounce builds its app
-// and installs it. A dump or a NUP needs no prod.keys.
+// and installs it. A dump or a NUP needs no prod.keys. A game another device built (its .app, zipped or not, or an
+// IPA) is imported as it is.
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -14,8 +15,11 @@ struct OunceAddGameView: View {
     @State private var storageProblem: String?
     @State private var hasKeys = OunceLibrary.shared.hasKeys
     @State private var settingUpCertificate = false
+    @State private var importing = false
+    @State private var pickedApp = false   // the picker is open for a built game (picking is cleared as it closes)
+    @State private var importProblem: String?
 
-    enum Picker: Identifiable { case game, folder, keys; var id: Self { self } }
+    enum Picker: Identifiable { case game, folder, keys, app; var id: Self { self } }
 
     private var gameFiles: [URL] { files.filter { !$0.pathExtension.lowercased().hasSuffix("keys") } }
     private var keysPicked: Bool { files.contains { $0.lastPathComponent.lowercased() == "prod.keys" } }
@@ -69,11 +73,24 @@ struct OunceAddGameView: View {
                 Section {
                     Toggle(L("add.fps"), isOn: $showFPS)
                 }
+
+                Section {
+                    Button { pickedApp = true; picking = .app } label: {
+                        HStack {
+                            Label(L("add.importApp"), systemImage: "square.and.arrow.down.on.square")
+                            if importing { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(importing)
+                } footer: { Text(L("add.importApp.footer")) }
             }
             .sheet(isPresented: $settingUpCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
             .alert(L("build.space.title"), isPresented: Binding(get: { storageProblem != nil }, set: { if !$0 { storageProblem = nil } })) {
                 Button(L("common.ok")) { storageProblem = nil }
             } message: { Text(storageProblem ?? "") }
+            .alert(L("home.error"), isPresented: Binding(get: { importProblem != nil }, set: { if !$0 { importProblem = nil } })) {
+                Button(L("common.ok")) { importProblem = nil }
+            } message: { Text(importProblem ?? "") }
             .navigationTitle(L("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,10 +105,29 @@ struct OunceAddGameView: View {
                 }
             }
             .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
-                          allowedContentTypes: picking == .folder ? [.folder] : [.item], allowsMultipleSelection: picking == .game) { result in
+                          allowedContentTypes: types(for: picking), allowsMultipleSelection: picking == .game) { result in
+                let forApp = pickedApp
+                pickedApp = false
                 guard case .success(let urls) = result else { return }
+                if forApp, let u = urls.first {
+                    importing = true
+                    Task { @MainActor in
+                        let problem = await library.importGame(u)
+                        importing = false
+                        if let problem { importProblem = problem } else { close() }
+                    }
+                    return
+                }
                 for u in urls where !files.contains(u) { files.append(u) }
             }
+        }
+    }
+
+    private func types(for p: Picker?) -> [UTType] {
+        switch p {
+        case .folder: return [.folder]
+        case .app: return [.applicationBundle, .directory, .zip] + [UTType(filenameExtension: "ipa")].compactMap { $0 }
+        default: return [.item]
         }
     }
 
