@@ -12,6 +12,9 @@ nxnative's script runs unchanged; what an iOS app lacks is supplied around it:
 - the rewrite (patch_nso.py, one module after another) reports how far it is only when a module is done, and main is
   most of the work: its progress is estimated from the modules' sizes and this iPhone's rate, learnt from the last
   rewrites (rewrite_rate.json in Application Support/Ounce), so the bar moves while main is rewritten;
+- a game that compiles shaders at run time (glslcCompile) is not booted in the Mac host to capture them: the game
+  itself saves them on the iPhone (DM_GLSLC_CAPTURE=glslc_capture in its bundled env.txt, a folder in its Documents),
+  and the next build of the game takes them from its LiveContainer data folder; the first build has none of them;
 - the 5 GB the script wants free in the IPA's folder before its app build are not asked for: ounce_ipa.py writes no IPA
   and makes the app from clones of the build's files, which take no space (OUNCE_APP_OUT);
 - the environment holds what those tools would answer (the iOS SDK's version for xcrun) and keeps the work in this
@@ -118,6 +121,30 @@ def patch(b, argv):
     check_formats.__wrapped__ = real_check_formats
     b.check_formats = check_formats
 
+    real_capture = b.capture_glslc
+
+    def capture_glslc(repo, dirs, pkg_ver, patched, work, env, logs, g):
+        """The run-time shaders from the game's own run on this iPhone (no Mac host to boot it in), and the switch that
+        has the game save them"""
+        env_file = work / 'ounce_glslc_env.txt'
+        env_file.parent.mkdir(parents=True, exist_ok=True)
+        env_file.write_text('DM_GLSLC_CAPTURE=glslc_capture\n')   # relative to the game's Documents (its working directory)
+        if not b.DM_ENV_FILE: b.DM_ENV_FILE = str(env_file)
+        found = game_captures(g.id)
+        if found:
+            cap = Path(dirs[pkg_ver]) / 'glslc_capture'
+            cap.mkdir(parents=True, exist_ok=True)
+            for f in found: shutil.copy2(f, cap / f.name)
+            print(f'[Ounce] glslc: {len(found)} run-time shaders the game saved on this iPhone', flush=True)
+            return real_capture(repo, dirs, pkg_ver, patched, work, env, logs, g)
+        b.PROG.stage('GLSLC capture')
+        b.PROG.end('none yet: start the game once, then build it again', warn=True)
+        print('[Ounce] glslc: this game compiles some shaders while it runs. They are saved when it first starts; '
+              'until it is built again after that, those shaders are missing', flush=True)
+        return None
+    capture_glslc.__wrapped__ = real_capture
+    b.capture_glslc = capture_glslc
+
     real_run_parallel = b.proc_group.run_parallel
 
     def run_parallel(items, jobs, make_cmd, log_path, *, env=None, tool='subprocess', on_done=None, poll=0.2):
@@ -126,6 +153,22 @@ def patch(b, argv):
         return estimated_rewrite(b, real_run_parallel, list(items), jobs, make_cmd, log_path, env, tool, poll)
     run_parallel.__wrapped__ = real_run_parallel
     b.proc_group.run_parallel = run_parallel
+
+
+def game_captures(title_id):
+    """The GLSLC outputs the installed game saved (DM_GLSLC_CAPTURE), in its LiveContainer data folders: the ones
+    whose LCContainerInfo.plist names the game's bundle ID (dev.ounce-nx.game.<title ID>)"""
+    import plistlib
+    want = f'dev.ounce-nx.game.{title_id.lower()}'
+    out = {}
+    for c in (Path.home() / 'Documents/Data/Application').glob('*'):
+        try:
+            with open(c / 'LCContainerInfo.plist', 'rb') as f: info = plistlib.load(f)
+        except (OSError, ValueError, plistlib.InvalidFileException): continue
+        if str(info.get('appIdentifier', '')).lower() != want: continue
+        for f in (c / 'Documents/glslc_capture').glob('*.glslc'):
+            if f.is_file() and len(f.stem) == 16: out.setdefault(f.name, f)
+    return sorted(out.values())
 
 
 RATE_FILE = 'rewrite_rate.json'
