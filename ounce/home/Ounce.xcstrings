@@ -17718,85 +17718,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Apple-ID hat schon die höchste Zahl an Entwicklerzertifikaten. Wähle welche zum Widerrufen: Apps, die nur damit signiert sind, starten dann nicht mehr. Das Zertifikat, mit dem Ounce läuft, steht nicht in der Liste."
+            "value": "Deine Apple-ID hat schon die höchste Zahl an Entwicklerzertifikaten. Wähle welche zum Widerrufen: Apps, die nur damit signiert sind, starten dann nicht mehr."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Apple ID has its maximum of development certificates. Choose ones to revoke: apps signed only with them stop starting. The certificate Ounce runs with is not listed."
+            "value": "Your Apple ID has its maximum of development certificates. Choose ones to revoke: apps signed only with them stop starting."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu Apple ID tiene el máximo de certificados de desarrollo. Elige cuáles revocar: las apps firmadas solo con ellos dejarán de abrirse. El certificado con el que funciona Ounce no aparece."
+            "value": "Tu Apple ID tiene el máximo de certificados de desarrollo. Elige cuáles revocar: las apps firmadas solo con ellos dejarán de abrirse."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton identifiant Apple a atteint le maximum de certificats de développement. Choisis ceux à révoquer : les apps signées uniquement avec eux ne démarreront plus. Le certificat d’Ounce n’est pas listé."
+            "value": "Ton identifiant Apple a atteint le maximum de certificats de développement. Choisis ceux à révoquer : les apps signées uniquement avec eux ne démarreront plus."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo ID Apple ha già il massimo di certificati di sviluppo. Scegli quali revocare: le app firmate solo con questi non si avvieranno più. Il certificato con cui gira Ounce non è elencato."
+            "value": "Il tuo ID Apple ha già il massimo di certificati di sviluppo. Scegli quali revocare: le app firmate solo con questi non si avvieranno più."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple IDの開発証明書が上限に達しています。取り消す証明書を選んでください。それだけで署名されたアプリは起動しなくなります。Ounceが使っている証明書は一覧にありません。"
+            "value": "Apple IDの開発証明書が上限に達しています。取り消す証明書を選んでください。それだけで署名されたアプリは起動しなくなります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple ID의 개발 인증서가 최대 개수입니다. 취소할 인증서를 고르세요. 그 인증서로만 서명된 앱은 실행되지 않습니다. Ounce가 쓰는 인증서는 목록에 없습니다."
+            "value": "Apple ID의 개발 인증서가 최대 개수입니다. 취소할 인증서를 고르세요. 그 인증서로만 서명된 앱은 실행되지 않습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je Apple ID heeft het maximum aantal ontwikkelcertificaten. Kies welke je intrekt: apps die alleen daarmee zijn ondertekend starten niet meer. Het certificaat waarmee Ounce draait staat er niet bij."
+            "value": "Je Apple ID heeft het maximum aantal ontwikkelcertificaten. Kies welke je intrekt: apps die alleen daarmee zijn ondertekend starten niet meer."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twój Apple ID ma już maksymalną liczbę certyfikatów deweloperskich. Wybierz, które unieważnić: aplikacje podpisane tylko nimi przestaną się uruchamiać. Certyfikatu, z którym działa Ounce, nie ma na liście."
+            "value": "Twój Apple ID ma już maksymalną liczbę certyfikatów deweloperskich. Wybierz, które unieważnić: aplikacje podpisane tylko nimi przestaną się uruchamiać."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu Apple ID já tem o máximo de certificados de desenvolvimento. Escolha quais revogar: apps assinados só com eles deixam de abrir. O certificado com que o Ounce roda não aparece."
+            "value": "Seu Apple ID já tem o máximo de certificados de desenvolvimento. Escolha quais revogar: apps assinados só com eles deixam de abrir."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "У твоего Apple ID уже максимум сертификатов разработчика. Выбери, какие отозвать: приложения, подписанные только ими, перестанут запускаться. Сертификата, с которым работает Ounce, в списке нет."
+            "value": "У твоего Apple ID уже максимум сертификатов разработчика. Выбери, какие отозвать: приложения, подписанные только ими, перестанут запускаться."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Kimliğin en fazla geliştirici sertifikasına ulaştı. İptal edilecekleri seç: yalnızca onlarla imzalanan uygulamalar artık açılmaz. Ounce’ın çalıştığı sertifika listede yok."
+            "value": "Apple Kimliğin en fazla geliştirici sertifikasına ulaştı. İptal edilecekleri seç: yalnızca onlarla imzalanan uygulamalar artık açılmaz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的 Apple ID 开发证书已达上限。请选择要撤销的证书：仅用它们签名的 App 将无法启动。Ounce 正在使用的证书不在列表中。"
+            "value": "你的 Apple ID 开发证书已达上限。请选择要撤销的证书：仅用它们签名的 App 将无法启动。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的 Apple ID 開發憑證已達上限。請選擇要撤銷的憑證：僅用它們簽署的 App 將無法啟動。Ounce 正在使用的憑證不在列表中。"
+            "value": "你的 Apple ID 開發憑證已達上限。請選擇要撤銷的憑證：僅用它們簽署的 App 將無法啟動。"
           }
         }
       }
