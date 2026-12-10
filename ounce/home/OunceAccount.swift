@@ -52,7 +52,10 @@ final class OunceSignIn: ObservableObject {
         let serial: String?
         let name: String?
         let machine: String?
+        /// Ounce is signed with it: revoking it would stop Ounce from starting, so it cannot be picked
+        let own: Bool?
         var id: String { serial ?? UUID().uuidString }
+        var isOwn: Bool { own ?? false }
     }
 
     enum State: Equatable {
@@ -431,6 +434,13 @@ struct OunceSignInView: View {
     @ViewBuilder private func tooMany(_ certs: [OunceSignIn.Certificate]) -> some View {
         Section {
             ForEach(certs) { c in
+                if c.isOwn {
+                    VStack(alignment: .leading) {
+                        Text(c.machine ?? c.name ?? "?")
+                        Text(L("signin.revoke.own")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .foregroundStyle(.secondary)
+                } else {
                 Button {
                     if revoking.contains(c.id) { revoking.remove(c.id) } else { revoking.insert(c.id) }
                 } label: {
@@ -444,11 +454,23 @@ struct OunceSignInView: View {
                             .foregroundStyle(revoking.contains(c.id) ? OunceTheme.accent : .secondary)
                     }
                 }
+                }
             }
         } header: { Text(L("signin.revoke.title")) } footer: { Text(L("signin.revoke.footer")) }
-        Section {
-            Button(L("signin.revoke.go"), role: .destructive) { signIn.revoke(Array(revoking)); revoking = [] }
-                .disabled(revoking.isEmpty)
+        if certs.allSatisfy(\.isOwn) {
+            // Nothing Ounce may revoke: the certificate Ounce is signed with can be taken over instead
+            Section {
+                ForEach(OunceCertificates.stores) { store in
+                    Button { signIn.cancel(); OunceCertificates.request(from: store) } label: {
+                        Label(L("certificate.setup.store %@", store.name), systemImage: "arrow.down.app.fill")
+                    }
+                }
+            } footer: { Text(L("signin.revoke.allown")) }
+        } else {
+            Section {
+                Button(L("signin.revoke.go"), role: .destructive) { signIn.revoke(Array(revoking)); revoking = [] }
+                    .disabled(revoking.isEmpty)
+            }
         }
     }
 }

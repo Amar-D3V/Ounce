@@ -8,7 +8,7 @@
 //! `ounce_account_run` is called on a thread of its own (it blocks); the person's answers come from callbacks:
 //! - two-factor: gets the state as JSON (TwoFactorCallbackParams), returns the answer as JSON
 //!   (TwoFactorCallbackResponse, e.g. {"SubmitCode":"123456"}), or NULL to stop;
-//! - too many certificates: gets the team's certificates as JSON, returns the serial numbers to revoke as JSON, or
+//! - too many certificates: gets the team's certificates as JSON ("own": one Ounce is signed with, never revoked), returns the serial numbers to revoke as JSON, or
 //!   NULL to stop. The certificates Ounce itself is signed with are never offered (`keep`).
 //! Strings returned by the callbacks are malloc'ed; this library frees them.
 
@@ -226,17 +226,21 @@ pub extern "C" fn ounce_account_run(
                 let keep = keep.clone();
                 let c = revoke_ctx;
                 Box::pin(async move {
+                    // Every certificate, the ones never to revoke marked "own" (shown, so the person sees why they
+                    // cannot be picked)
                     let offered: Vec<serde_json::Value> = certs
                         .iter()
-                        .filter(|x| x.serial_number.as_deref().map(|s| !keep.contains(&normal_serial(s))).unwrap_or(false))
+                        .filter(|x| x.serial_number.is_some())
                         .map(|x| {
+                            let own = x.serial_number.as_deref().map(|s| keep.contains(&normal_serial(s))).unwrap_or(true);
                             serde_json::json!({
                                 "serial": x.serial_number, "name": x.name, "machine": x.machine_name,
-                                "expires": x.expiration_date.map(|d| format!("{d:?}")),
+                                "expires": x.expiration_date.map(|d| format!("{d:?}")), "own": own,
                             })
                         })
                         .collect();
-                    note(&format!("too many certificates: {} offered to revoke", offered.len()));
+                    let own = offered.iter().filter(|v| v["own"] == true).count();
+                    note(&format!("too many certificates: {} offered to revoke, {own} kept (Ounce is signed with them)", offered.len() - own));
                     let json = serde_json::to_string(&offered).unwrap_or_default();
                     let answer = tokio::task::spawn_blocking(move || {
                         let c = c;
