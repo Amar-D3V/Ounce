@@ -279,6 +279,7 @@ struct OunceGameInfoView: View {
                 if OunceSaves.titleID(of: app) != nil {
                     Section {
                         NavigationLink { OunceCheatsView(app: app) } label: { Label(L("cheats.title"), systemImage: "wand.and.stars") }
+                        NavigationLink { OunceModsView(app: app) } label: { Label(L("mods.title"), systemImage: "puzzlepiece.extension") }
                     }
                 }
             }
