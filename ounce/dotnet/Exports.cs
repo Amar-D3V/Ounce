@@ -2,6 +2,10 @@
 // "libtool"). A run gets the command's working directory and environment, its standard output and error are collected and handed back, and the tool's static state
 // is put back as it was before the first run, so runs follow one another in one process. Runs are serialized: the working directory, the environment and the
 // console are the process's.
+// The exception, when the command's environment has OUNCE_PARALLEL_TOOLS=1 (the app's experimental setting): dmsh_xlate runs alongside other dmsh_xlate runs, as its
+// executables do on the Mac. Its Main has no static state and reads nothing of the environment that matters to the build (DMSH_STACK only adds stack traces), so such
+// a run sets no environment and changes no working directory (it is serialized as above when its working directory is not the process's), and its console output
+// goes to the run's own buffers through a writer that picks them by thread.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -40,6 +44,13 @@ static unsafe class Exports
         int code;
         var stdout = new MemoryStream();
         var stderr = new MemoryStream();
+        if (name == "dmsh_xlate" && env.Contains(("OUNCE_PARALLEL_TOOLS", "1")) && SameDirectory(dir))
+        {
+            code = RunAlongside(args, stdout, stderr);
+            Hand(stdout, out_ptr, out_len);
+            Hand(stderr, err_ptr, err_len);
+            return code;
+        }
         lock (s_lock)
         {
             TextWriter oldOut = Console.Out, oldErr = Console.Error;
@@ -80,6 +91,73 @@ static unsafe class Exports
         Hand(stderr, err_ptr, err_len);
         return code;
     }
+
+    static bool SameDirectory(string dir)
+    {
+        if (string.IsNullOrEmpty(dir)) return true;
+        try { return Path.GetFullPath(dir).TrimEnd('/') == Path.GetFullPath(Environment.CurrentDirectory).TrimEnd('/'); }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>A console writer while parallel runs are possible: a thread's writes go to the writer its run set, any other thread's to the console's own.</summary>
+    sealed class ByThread : TextWriter
+    {
+        readonly System.Threading.ThreadLocal<TextWriter> _mine = new();
+        readonly TextWriter _fallback;
+        public ByThread(TextWriter fallback) => _fallback = fallback;
+        public TextWriter Use(TextWriter w) { var old = _mine.Value; _mine.Value = w; return old; }
+        TextWriter W => _mine.Value ?? _fallback;
+        public override Encoding Encoding => Encoding.UTF8;
+        public override void Write(char value) => W.Write(value);
+        public override void Write(string value) => W.Write(value);
+        public override void Write(char[] buffer, int index, int count) => W.Write(buffer, index, count);
+        public override void Write(ReadOnlySpan<char> buffer) => W.Write(buffer);
+        public override void WriteLine(string value) => W.WriteLine(value);
+        public override void Flush() => W.Flush();
+    }
+    static ByThread s_out, s_err;
+    static TextWriter s_outInstalled, s_errInstalled;   // what Console.Out / Console.Error are once the by-thread writers are set (Console wraps them)
+
+    static int RunAlongside(string[] args, MemoryStream stdout, MemoryStream stderr)
+    {
+        lock (s_lock)   // the console's writers become the by-thread ones, unless they are already (a serialized run puts back what it found)
+        {
+            if (s_out == null || !ReferenceEquals(Console.Out, s_outInstalled) || !ReferenceEquals(Console.Error, s_errInstalled))
+            {
+                s_out = new ByThread(Console.Out); s_err = new ByThread(Console.Error);
+                Console.SetOut(s_out); Console.SetError(s_err);
+                s_outInstalled = Console.Out; s_errInstalled = Console.Error;
+            }
+        }
+        ByThread bo = s_out, be = s_err;
+        var o = new StreamWriter(stdout, new UTF8Encoding(false)) { AutoFlush = true };
+        var e = new StreamWriter(stderr, new UTF8Encoding(false)) { AutoFlush = true };
+        TextWriter oldO = bo.Use(o), oldE = be.Use(e);
+        try
+        {
+            object r = XlateMain().Invoke(null, new object[] { args });
+            return r is int c ? c : 0;
+        }
+        catch (Exception ex)
+        {
+            var inner = ex is TargetInvocationException t && t.InnerException != null ? t.InnerException : ex;
+            e.WriteLine($"dmsh_xlate: unhandled {inner.GetType().FullName}: {inner.Message}");
+            e.WriteLine(inner.StackTrace);
+            return 70;
+        }
+        finally
+        {
+            o.Flush(); e.Flush();
+            bo.Use(oldO); be.Use(oldE);
+        }
+    }
+
+    static MethodInfo s_xlateMain;
+    static MethodInfo XlateMain() => s_xlateMain ??= MainOf(typeof(SwshXlate));
+
+    static MethodInfo MainOf([DynamicallyAccessedMembers(Kept)] Type program) =>
+        program.GetMethod("Main", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string[]) }, null)
+        ?? throw new MissingMethodException(program.Name, "Main");
 
     [UnmanagedCallersOnly(EntryPoint = "ounce_dotnet_free")]
     public static void Free(byte* p) => NativeMemory.Free(p);

@@ -336,6 +336,7 @@ final class OunceGameBuild: ObservableObject, Identifiable {
                     "-o", OuncePaths.builds.path + "/", "--no-keep-extracted", "--progress", "json",
                     "-l", OunceLanguage.preferred]
         args.append(showFPS ? "--show-fps" : "--no-show-fps")
+        if OunceSettings.parallelTools { args.append("--ounce-parallel-tools") }
         setenv("OUNCE_APP_OUT", OuncePaths.built.path, 1)
         setenv("OUNCE_HOSTS", OuncePaths.hosts.path, 1)
         take("ounce_build " + args.joined(separator: " "))

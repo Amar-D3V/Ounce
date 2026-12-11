@@ -1959,6 +1959,184 @@
         }
       }
     },
+    "add.parallel": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellere Shader (experimentell)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faster shaders (experimental)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaders más rápidos (experimental)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaders plus rapides (expérimental)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shader più veloci (sperimentale)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高速シェーダー（試験的）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 빠른 셰이더(실험적)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snellere shaders (experimenteel)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szybsze shadery (eksperymentalne)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaders mais rápidos (experimental)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрые шейдеры (экспериментально)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daha hızlı gölgelendiriciler (deneysel)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更快的着色器（实验性）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更快的著色器（實驗性）"
+          }
+        }
+      }
+    },
+    "add.parallel.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übersetzt mehrere Shader gleichzeitig auf allen Kernen. Kann Spiele mit vielen Shadern (wie Super Mario Odyssey) stark beschleunigen, ist aber neu: Schlägt ein Build damit fehl, schalte es aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translates several shaders at once on all cores. Can shorten games with many shaders (such as Super Mario Odyssey) a lot, but is new: if a build fails with it, turn it off."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduce varios shaders a la vez en todos los núcleos. Puede acelerar mucho los juegos con muchos shaders (como Super Mario Odyssey), pero es nuevo: si una compilación falla, desactívalo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduit plusieurs shaders à la fois sur tous les cœurs. Peut beaucoup accélérer les jeux à nombreux shaders (comme Super Mario Odyssey), mais c’est nouveau : si une création échoue, désactive-le."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduce più shader insieme su tutti i core. Può accelerare molto i giochi con tanti shader (come Super Mario Odyssey), ma è nuovo: se una build fallisce, disattivalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのコアで複数のシェーダーを同時に変換します。シェーダーの多いゲーム（スーパーマリオ オデッセイなど）を大幅に速くできますが、新しい機能です。ビルドが失敗したらオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 코어에서 여러 셰이더를 동시에 변환합니다. 셰이더가 많은 게임(슈퍼 마리오 오디세이 등)을 크게 빠르게 할 수 있지만 새 기능입니다. 빌드가 실패하면 끄세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertaalt meerdere shaders tegelijk op alle kernen. Kan games met veel shaders (zoals Super Mario Odyssey) flink versnellen, maar is nieuw: mislukt een build ermee, zet het dan uit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tłumaczy kilka shaderów naraz na wszystkich rdzeniach. Może mocno przyspieszyć gry z wieloma shaderami (jak Super Mario Odyssey), ale to nowość: jeśli kompilacja się nie powiedzie, wyłącz to."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traduz vários shaders ao mesmo tempo em todos os núcleos. Pode acelerar muito jogos com muitos shaders (como Super Mario Odyssey), mas é novo: se uma criação falhar, desative."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переводит несколько шейдеров сразу на всех ядрах. Может сильно ускорить игры с множеством шейдеров (например, Super Mario Odyssey), но это новая функция: если сборка не удалась, выключи её."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm çekirdeklerde aynı anda birden çok gölgelendirici çevirir. Çok gölgelendiricili oyunları (Super Mario Odyssey gibi) çok hızlandırabilir ama yenidir: bir derleme başarısız olursa kapat."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在所有核心上同时转换多个着色器。可大幅加快着色器很多的游戏（如《超级马力欧 奥德赛》），但这是新功能：如果构建失败，请关闭它。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在所有核心上同時轉換多個著色器。可大幅加快著色器很多的遊戲（如《超級瑪利歐 奧德賽》），但這是新功能：如果建置失敗，請關閉它。"
+          }
+        }
+      }
+    },
     "add.pick": {
       "extractionState": "manual",
       "localizations": {

@@ -67,4 +67,9 @@ enum OunceSettings {
         get { UserDefaults.standard.object(forKey: "OunceShowFPS") as? Bool ?? false }
         set { UserDefaults.standard.set(newValue, forKey: "OunceShowFPS") }
     }
+    /// Experimental: the shader translator and SPIRV-Cross run on every core at once instead of one shader after another
+    static var parallelTools: Bool {
+        get { UserDefaults.standard.bool(forKey: "OunceParallelTools") }
+        set { UserDefaults.standard.set(newValue, forKey: "OunceParallelTools") }
+    }
 }

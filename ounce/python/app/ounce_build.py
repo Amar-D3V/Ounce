@@ -236,6 +236,9 @@ def output_folder(argv):
 
 def main(argv):
     root = nxnative_root()
+    if '--ounce-parallel-tools' in argv:   # the app's experimental setting: the translator and SPIRV-Cross run side by side (ounce/dotnet/Exports.cs, ounce/spirv_cross/cli.cpp)
+        argv = [a for a in argv if a != '--ounce-parallel-tools']
+        os.environ['OUNCE_PARALLEL_TOOLS'] = '1'
     environment()
     sys.path.insert(0, str(root / 'scripts'))
     import build_ipa_from_nsp as b

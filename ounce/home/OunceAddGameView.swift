@@ -13,6 +13,7 @@ struct OunceAddGameView: View {
     @State private var files: [URL] = []
     @State private var picking: Picker?
     @State private var showFPS = OunceSettings.showFPS
+    @State private var parallelTools = OunceSettings.parallelTools
     @State private var storageProblem: String?
     @State private var hasKeys = OunceLibrary.shared.hasKeys
     @State private var settingUpCertificate = false
@@ -82,6 +83,10 @@ struct OunceAddGameView: View {
                 }
 
                 Section {
+                    Toggle(L("add.parallel"), isOn: $parallelTools)
+                } footer: { Text(L("add.parallel.footer")) }
+
+                Section {
                     Button { pickedApp = true; picking = .app } label: {
                         HStack {
                             Label(L("add.importApp"), systemImage: "square.and.arrow.down.on.square")
@@ -105,6 +110,7 @@ struct OunceAddGameView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("add.build")) {
                         OunceSettings.showFPS = showFPS
+                        OunceSettings.parallelTools = parallelTools
                         if let e = library.build(files: files, showFPS: showFPS) { storageProblem = e } else { close() }
                     }
                     .bold()
