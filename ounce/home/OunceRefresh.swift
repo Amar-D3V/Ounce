@@ -40,6 +40,20 @@ enum OunceRefresh {
         games.filter { isOunceGame($0) && status($0) != .current }
     }
 
+    private static var autoDone = false
+
+    /// Once per start of Ounce: brings every game that can be refreshed (no shader change) to this Ounce's host, one
+    /// after another, skipping one that runs. What fails stays outdated, for the home screen's banner.
+    @MainActor
+    static func refreshAll(_ library: OunceLibrary) async {
+        if autoDone { return }
+        autoDone = true
+        for app in outdated(library.games) where status(app) == .refreshable && !app.isAppRunning {
+            try? await refresh(app)
+        }
+        library.objectWillChange.send()
+    }
+
     /// The keys of a game's Info.plist that are the game's own (ounce/python/app/ounce_ipa.py sets them); the host's
     /// new Info.plist gives the rest
     private static let gameKeys: Set<String> = ["CFBundleIdentifier", "CFBundleDisplayName", "CFBundleShortVersionString", "CFBundleVersion",

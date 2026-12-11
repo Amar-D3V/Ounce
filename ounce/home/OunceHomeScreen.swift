@@ -171,6 +171,7 @@ struct OunceHomeView: View {
         .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
         .sheet(isPresented: $updatingGames) { OunceRefreshView().environmentObject(library) }
         .onAppear { updates.check() }
+        .task { await OunceRefresh.refreshAll(library) }
         .alert(L("home.error"), isPresented: Binding(get: { library.message != nil }, set: { if !$0 { library.message = nil } })) {
             Button(L("common.ok")) { library.message = nil }
         } message: { Text(library.message ?? "") }
