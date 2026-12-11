@@ -5,6 +5,7 @@
 // IPA) is imported as it is.
 import SwiftUI
 import UniformTypeIdentifiers
+import Metal
 
 struct OunceAddGameView: View {
     let close: () -> Void
@@ -24,11 +25,17 @@ struct OunceAddGameView: View {
     private var gameFiles: [URL] { files.filter { !$0.pathExtension.lowercased().hasSuffix("keys") } }
     private var keysPicked: Bool { files.contains { $0.lastPathComponent.lowercased() == "prod.keys" } }
     private var needsKeys: Bool { gameFiles.contains { OunceGameInput($0).needsKeys } }
-    private var canBuild: Bool { !gameFiles.isEmpty && (!needsKeys || hasKeys || keysPicked) }
+    private var canBuild: Bool { OunceGPU.unsupported == nil && !gameFiles.isEmpty && (!needsKeys || hasKeys || keysPicked) }
 
     var body: some View {
         NavigationStack {
             Form {
+                if let gpu = OunceGPU.unsupported {
+                    Section {
+                        Label(L("add.gpu.unsupported %@", gpu), systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                    }
+                }
                 Section {
                     ForEach(gameFiles, id: \.self) { u in
                         let input = OunceGameInput(u)
@@ -81,7 +88,7 @@ struct OunceAddGameView: View {
                             if importing { Spacer(); ProgressView() }
                         }
                     }
-                    .disabled(importing)
+                    .disabled(importing || OunceGPU.unsupported != nil)
                 } footer: { Text(L("add.importApp.footer")) }
             }
             .sheet(isPresented: $settingUpCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
@@ -150,6 +157,16 @@ struct OunceAddGameView: View {
         let ext = u.pathExtension.uppercased()
         return [ext.isEmpty ? nil : ext, size].compactMap { $0 }.joined(separator: " · ")
     }
+}
+
+/// nxnative's games need a GPU that reads BC-compressed textures (A17 Pro and later, M1 iPads and later): the game
+/// refuses to start on any other (dm/ios/Sources/main.m, front_ios_device_check), so Ounce says so before a build.
+enum OunceGPU {
+    /// The GPU's name when it cannot run the games, nil when it can
+    static let unsupported: String? = {
+        guard let gpu = MTLCreateSystemDefaultDevice() else { return "?" }
+        return gpu.supportsBCTextureCompression ? nil : gpu.name
+    }()
 }
 
 /// What a picked file or folder holds, as nxnative's build script reads it (scripts/build_ipa_from_nsp.py).

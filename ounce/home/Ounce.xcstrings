@@ -1069,6 +1069,95 @@
         }
       }
     },
+    "add.gpu.unsupported %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die GPU dieses Geräts (%@) kann die komprimierten Texturen der Spiele nicht lesen, gebaute Spiele würden nicht starten. Ounce braucht ein iPhone 15 Pro oder neuer oder ein iPad mit M1-Chip oder neuer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device's GPU (%@) cannot read the compressed textures the games use, so built games will not start. Ounce needs an iPhone 15 Pro or newer, or an iPad with an M1 chip or newer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La GPU de este dispositivo (%@) no puede leer las texturas comprimidas que usan los juegos, así que los juegos creados no se abrirán. Ounce necesita un iPhone 15 Pro o posterior, o un iPad con chip M1 o posterior."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le GPU de cet appareil (%@) ne peut pas lire les textures compressées des jeux : les jeux créés ne démarreront pas. Ounce nécessite un iPhone 15 Pro ou plus récent, ou un iPad avec puce M1 ou plus récente."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La GPU di questo dispositivo (%@) non legge le texture compresse usate dai giochi, quindi i giochi creati non si avvieranno. Ounce richiede un iPhone 15 Pro o successivo, o un iPad con chip M1 o successivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスのGPU（%@）はゲームが使う圧縮テクスチャを読めないため、ビルドしたゲームは起動しません。OunceにはiPhone 15 Pro以降、またはM1チップ以降のiPadが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 GPU(%@)는 게임이 사용하는 압축 텍스처를 읽을 수 없어 빌드한 게임이 실행되지 않습니다. Ounce에는 iPhone 15 Pro 이상 또는 M1 칩 이상의 iPad가 필요합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De GPU van dit apparaat (%@) kan de gecomprimeerde texturen van de games niet lezen, dus gebouwde games starten niet. Ounce heeft een iPhone 15 Pro of nieuwer nodig, of een iPad met M1-chip of nieuwer."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU tego urządzenia (%@) nie odczytuje skompresowanych tekstur używanych przez gry, więc zbudowane gry się nie uruchomią. Ounce wymaga iPhone’a 15 Pro lub nowszego albo iPada z czipem M1 lub nowszym."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A GPU deste aparelho (%@) não lê as texturas comprimidas que os jogos usam, então os jogos criados não vão abrir. O Ounce precisa de um iPhone 15 Pro ou mais novo, ou um iPad com chip M1 ou mais novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU этого устройства (%@) не читает сжатые текстуры, которые используют игры, поэтому собранные игры не запустятся. Ounce нужен iPhone 15 Pro или новее либо iPad с чипом M1 или новее."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazın GPU’su (%@) oyunların kullandığı sıkıştırılmış dokuları okuyamaz, bu yüzden oluşturulan oyunlar açılmaz. Ounce için iPhone 15 Pro veya daha yenisi ya da M1 veya daha yeni çipli bir iPad gerekir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备的 GPU（%@）无法读取游戏使用的压缩纹理，构建的游戏将无法启动。Ounce 需要 iPhone 15 Pro 或更新机型，或搭载 M1 或更新芯片的 iPad。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置的 GPU（%@）無法讀取遊戲使用的壓縮紋理，建置的遊戲將無法啟動。Ounce 需要 iPhone 15 Pro 或更新機型，或搭載 M1 或更新晶片的 iPad。"
+          }
+        }
+      }
+    },
     "add.importApp": {
       "extractionState": "manual",
       "localizations": {

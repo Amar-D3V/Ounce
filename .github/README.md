@@ -47,7 +47,7 @@ Please don't ask for games or keys in the issues.
 
 | | |
 |---|---|
-| iPhone | iOS 17.4 or later; tested on an iPhone 15 Pro with iOS 27 |
+| iPhone | iPhone 15 Pro or newer (A17 Pro chip or later), or an iPad with an M1 chip or later: older GPUs cannot read the games' compressed textures. iOS 17.4 or later; tested on an iPhone 15 Pro with iOS 27 |
 | Free space | about twice the game's size plus 6 GB while it builds (Ounce checks before it starts) |
 | Apple ID | a free one is enough |
 | Sideloading | [SideStore](https://sidestore.io) or [AltStore](https://altstore.io) to install Ounce |
