@@ -323,11 +323,13 @@ struct OunceHomeView: View {
             let until = OunceProfiles.expires?.formatted(date: .abbreviated, time: .shortened) ?? ""
             banner(symbol: "clock.arrow.circlepath", title: L("refresh.banner.title"), text: L("refresh.banner.text %@", until)) { refreshing = true }
                 .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
+        }
+        // Games that need a new build come first: they do not start until then
+        if case let n = OunceRefresh.outdated(library.games).count, n > 0 {
+            banner(symbol: "arrow.triangle.2.circlepath", title: L("update.games.banner.title"), text: L("update.games.banner.text %lld", n)) { updatingGames = true }
+                .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
         } else if let u = updates.available {
             banner(symbol: "arrow.down.app", title: L("update.app.title %@", u.version), text: L("update.app.text")) { UIApplication.shared.open(u.url) }
-                .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
-        } else if case let n = OunceRefresh.outdated(library.games).count, n > 0 {
-            banner(symbol: "arrow.triangle.2.circlepath", title: L("update.games.banner.title"), text: L("update.games.banner.text %lld", n)) { updatingGames = true }
                 .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
         }
     }

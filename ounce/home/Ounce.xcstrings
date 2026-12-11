@@ -23147,85 +23147,85 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Spiele wurden mit einem älteren Ounce gebaut und können dessen Fixes bekommen."
+            "value": "%lld Spiele wurden mit einem älteren Ounce gebaut und brauchen einen neuen Build, bevor sie starten. Tippe für Details."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld games were built with an older Ounce and can get its fixes."
+            "value": "%lld games were built with an older Ounce and need a new build before they start. Tap for details."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld juegos se crearon con un Ounce anterior y pueden recibir sus correcciones."
+            "value": "%lld juegos se crearon con un Ounce anterior y deben crearse de nuevo antes de iniciarse. Toca para ver detalles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld jeux ont été créés avec un Ounce plus ancien et peuvent recevoir ses correctifs."
+            "value": "%lld jeux ont été créés avec un Ounce plus ancien et doivent être recréés avant de démarrer. Touche pour les détails."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld giochi sono stati creati con un Ounce precedente e possono ricevere le correzioni."
+            "value": "%lld giochi sono stati creati con un Ounce precedente e vanno ricreati prima di avviarli. Tocca per i dettagli."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 本のゲームは古いOunceで作られました。修正を適用できます。"
+            "value": "%lld 本のゲームは古いOunceで作られたため、起動前に作り直しが必要です。タップで詳細。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld개 게임이 이전 Ounce로 만들어졌으며 수정 사항을 받을 수 있습니다."
+            "value": "%lld개 게임이 이전 Ounce로 만들어져 실행 전에 다시 빌드해야 합니다. 탭하여 자세히 보기."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld games zijn met een oudere Ounce gebouwd en kunnen de fixes krijgen."
+            "value": "%lld games zijn met een oudere Ounce gebouwd en moeten opnieuw worden gebouwd voordat ze starten. Tik voor details."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld gier zbudowano starszym Ounce; mogą dostać poprawki."
+            "value": "%lld gier zbudowano starszym Ounce; przed uruchomieniem wymagają nowej kompilacji. Stuknij, aby zobaczyć szczegóły."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld jogos foram criados com um Ounce anterior e podem receber as correções."
+            "value": "%lld jogos foram criados com um Ounce anterior e precisam ser criados de novo antes de iniciar. Toque para detalhes."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld игр собраны старым Ounce и могут получить исправления."
+            "value": "%lld игр собраны старым Ounce и требуют новой сборки перед запуском. Нажми для подробностей."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld oyun eski bir Ounce ile oluşturuldu ve düzeltmeleri alabilir."
+            "value": "%lld oyun eski bir Ounce ile oluşturuldu ve başlamadan önce yeniden oluşturulmalı. Ayrıntılar için dokun."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 款游戏用旧版 Ounce 构建，可获取新修复。"
+            "value": "%lld 款游戏用旧版 Ounce 构建，启动前需要重新构建。轻点查看详情。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 款遊戲用舊版 Ounce 建置，可取得新修正。"
+            "value": "%lld 款遊戲用舊版 Ounce 建置，啟動前需要重新建置。輕點查看詳情。"
           }
         }
       }
