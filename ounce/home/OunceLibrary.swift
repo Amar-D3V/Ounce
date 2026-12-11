@@ -80,7 +80,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
             return L("build.space.needed %@ %@", OunceStorage.text(needed), OunceStorage.text(free))
         }
         let b = OunceGameBuild()
-        b.sources = OunceSources.bookmarks(gameFiles)
+        b.sources = OunceSources.bookmarks(gameFiles.filter { !$0.path.hasPrefix(OuncePaths.imports.path) })   // not a rebuild's own links
         b.gameBytes = max(0, needed - OunceStorage.margin)
         builds.append(b)
         b.start(folder: folder, keepAccess: access, showFPS: showFPS) { [weak self] app, build in

@@ -216,8 +216,8 @@ struct OunceRefreshView: View {
                 if !rebuild.isEmpty {
                     Section {
                         ForEach(rebuild) { app in rebuildRow(app) }
-                        if rebuild.filter({ OunceSources.files(of: $0) != nil }).count > 1 {
-                            Button(L("rebuild.all")) { start(rebuild.filter { OunceSources.files(of: $0) != nil }) }
+                        if rebuild.filter({ OunceSources.canRebuild($0) }).count > 1 {
+                            Button(L("rebuild.all")) { start(rebuild.filter { OunceSources.canRebuild($0) }) }
                         }
                     } header: { Text(L("update.games.rebuild")) } footer: { Text(L("rebuild.footer")) }
                 }
@@ -250,7 +250,7 @@ struct OunceRefreshView: View {
     }
 
     private func rebuildRow(_ app: LCAppModel) -> some View {
-        let known = OunceSources.files(of: app) != nil
+        let known = OunceSources.canRebuild(app)
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(app.appInfo.displayName() ?? "")
@@ -304,10 +304,41 @@ enum OunceSources {
         return urls
     }
 
-    /// Builds the game again from its files, with the frame-rate counter as it had it. Why it cannot start, or nil.
+    /// The game's own code and control data, which ounce_ipa.py keeps in apps it builds (ounce-source/)
+    private static func kept(_ app: LCAppModel) -> URL? {
+        let d = URL(fileURLWithPath: app.appInfo.bundlePath()).appendingPathComponent("ounce-source")
+        let fm = FileManager.default
+        return fm.fileExists(atPath: d.appendingPathComponent("exefs/main.npdm").path)
+            && fm.fileExists(atPath: URL(fileURLWithPath: app.appInfo.bundlePath()).appendingPathComponent("romfs.img").path) ? d : nil
+    }
+
+    /// Whether Ounce can build the game again without asking for its files
+    static func canRebuild(_ app: LCAppModel) -> Bool { kept(app) != nil || files(of: app) != nil }
+
+    /// A dump folder made of the installed app's own files (links, no copies): its code, romfs.img and DLC images as the
+    /// version it was built from, as ounce_build.py's rebuild_from_app takes them
+    private static func dump(of app: LCAppModel, source: URL) throws -> URL {
+        let fm = FileManager.default
+        let bundle = URL(fileURLWithPath: app.appInfo.bundlePath())
+        let d = OuncePaths.imports.appendingPathComponent("rebuild-\(UUID().uuidString)")
+        let version = (try? String(contentsOf: source.appendingPathComponent("version"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "0"
+        let v = version == "0" || version.isEmpty ? d : d.appendingPathComponent("updates/\(version)")
+        try fm.createDirectory(at: v, withIntermediateDirectories: true)
+        var links = [("exefs", source.appendingPathComponent("exefs")), ("romfs.img", bundle.appendingPathComponent("romfs.img"))]
+        for n in ["control.nacp", "icon.jpg"] where fm.fileExists(atPath: source.appendingPathComponent(n).path) { links.append((n, source.appendingPathComponent(n))) }
+        if fm.fileExists(atPath: bundle.appendingPathComponent("aoc").path) { links.append(("aoc", bundle.appendingPathComponent("aoc"))) }
+        for (n, target) in links { try fm.createSymbolicLink(at: v.appendingPathComponent(n), withDestinationURL: target) }
+        return d
+    }
+
+    /// Builds the game again, from the installed app's own files or else from the files it was built from, with the
+    /// frame-rate counter as it had it. Why it cannot start, or nil.
     @MainActor
     static func rebuild(_ app: LCAppModel, in library: OunceLibrary) -> String? {
-        guard let urls = files(of: app) else { return L("rebuild.error.nofiles") }
+        let urls: [URL]
+        if let source = kept(app) {
+            do { urls = [try dump(of: app, source: source)] } catch { return error.localizedDescription }
+        } else if let f = files(of: app) { urls = f } else { return L("rebuild.error.nofiles") }
         let info = NSDictionary(contentsOfFile: (app.appInfo.bundlePath() as NSString).appendingPathComponent("Info.plist"))
         return library.build(files: urls, showFPS: (info?["DMShowFPS"] as? String) == "YES")
     }

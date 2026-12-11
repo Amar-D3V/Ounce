@@ -74,6 +74,46 @@ def environment():
         os.environ.setdefault(k, v)
 
 
+def rebuild_from_app(pd):
+    """A game built again from its installed app, without its packages (ounce/home/OunceRefresh.swift, OunceSources): a dump
+    folder whose version holds exefs/ (the game's own code, which ounce_ipa.py keeps in the app as ounce-source/), the app's
+    romfs.img in place of a romfs/ folder, and the app's aoc/ (its DLC images) beside it. pack_dump.py takes only a
+    romfs/ folder: these let it take the image as it is (an APFS clone, no space) and keep the DLC images."""
+    img = lambda src: (src / 'romfs.img').is_file() and not (src / 'romfs').is_dir()
+    real_is_version, real_is_dump, real_pack_version, real_pack_dlc = pd.is_version, pd.is_dump, pd.pack_version, pd.pack_dlc
+    kept = {}
+
+    def is_version(src): return real_is_version(src) or (pd.has_code(src) and img(src))
+
+    def is_dump(folder):
+        if real_is_dump(folder): return True
+        base = pd.base_of(folder)
+        return bool(base and img(base)) or any(is_version(p) for p in pd.updates(folder).values())
+
+    def pack_version(src, app, out, say=print):
+        if not img(src): return real_pack_version(src, app, out, say)
+        if (pid := pd.program_id(src / 'exefs/main.npdm')) != app: raise pd.Error(f'{src}: program ID {pid:016X}, the base is {app:016X}')
+        pd._remove_entry(out / 'extract.key')
+        pd.exefs(src / 'exefs', out / 'ExeFS')
+        pd.copy_control(src, out)
+        out.mkdir(parents=True, exist_ok=True)
+        pd._remove_entry(out / 'RomFS.img')
+        say(f'the installed game\'s files: {src / "romfs.img"} → {out / "RomFS.img"}')
+        pd.clone((src / 'romfs.img').resolve(), out / 'RomFS.img')
+        for name in ('html', 'html.key', 'romfs_programs'): pd._remove_entry(out / name)
+        for d in (src, src.parent.parent):
+            if (d / 'aoc').is_dir(): kept['aoc'] = d / 'aoc'; break
+
+    def pack_dlc(app, dlc, aoc, say=print, *, aoc_base=None):
+        if dlc or 'aoc' not in kept: return real_pack_dlc(app, dlc, aoc, say, aoc_base=aoc_base)
+        aoc.mkdir(parents=True, exist_ok=True)
+        for f in sorted(kept['aoc'].glob('*.img')):
+            pd._remove_entry(aoc / f.name); pd.clone(f.resolve(), aoc / f.name)
+            say(f'the installed game\'s DLC: {f.name}')
+
+    pd.is_version, pd.is_dump, pd.pack_version, pd.pack_dlc = is_version, is_dump, pack_version, pack_dlc
+
+
 def patch(b, argv):
     real_prereqs = b.check_prereqs
 
@@ -90,6 +130,7 @@ def patch(b, argv):
     check_prereqs.__wrapped__ = real_prereqs
     b.check_prereqs = check_prereqs
     b.check_native_python = lambda: None   # Rosetta: not on an iPhone
+    rebuild_from_app(b.pack_dump)
 
     real_free_gb = b.free_gb
     out_dir = os.environ.get('OUNCE_APP_OUT') and output_folder(argv)

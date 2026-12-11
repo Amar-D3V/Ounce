@@ -223,6 +223,16 @@ def main(argv):
     else: maps.append(f'{P}/romfs={romfs}')
     if aoc and Path(aoc).is_dir(): maps.append(f'{P}/aoc={aoc}'); t(f'add-on content: {" ".join(sorted(os.listdir(aoc)))}')
     if msl_dir != 'none': maps.append(f'{P}/msl/{msl_dir}={msl_ios / msl_dir}')
+    # The game's own code (its ExeFS: a few MB) and control data, kept in the app: with the app's romfs.img and aoc/, Ounce
+    # builds the game again from the installed app when a newer Ounce needs that (ounce_build.py rebuild_from_app)
+    src = romfs.parent
+    if (src / 'ExeFS/main.npdm').is_file():
+        maps.append(f'{P}/ounce-source/exefs={src / "ExeFS"}')
+        for n in ('control.nacp', 'icon.jpg'):
+            if (src / n).is_file(): maps.append(f'{P}/ounce-source/{n}={src / n}')
+        m = re.fullmatch(r'v(\d+)', src.name)
+        (O / 'source-version').write_text(f'{m.group(1) if m else 0}\n')
+        maps.append(f'{P}/ounce-source/version={O / "source-version"}')
     maps.append(f'{P}={app}')
     if gfx == 'nvn' and (GD / 'gl_capture.tsv').is_file() and (GD / 'gl_capture.tsv').stat().st_size: maps.append(f'{P}/msl/gl={msl_ios / "gl"}')
     for d, what in (('html', 'offline HTML pages'), ('jit', 'nn::jit image'), ('romfs_programs', 'other programs\' RomFS')):
