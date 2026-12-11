@@ -185,6 +185,8 @@ def main(argv):
         except (Fail, OSError): commit = ''
     if commit: info['DMCommit'] = commit; t(f'source: {commit}')
     if msl_dir.startswith('b-'): info['DMChain'] = msl_dir[2:]
+    key = DM.parent / '.ounce-host-key'   # the host this app was finished from: Ounce offers to bring a game to a newer one (ounce/home/OunceRefresh.swift)
+    if key.is_file(): info['OunceHostKey'] = key.read_text().strip()
     icon = Path(env.get('DM_ICON') or romfs.parent / 'icon.jpg')
     if icon.is_file():
         for fname, px in ICONS: run(['sips', '-s', 'format', 'png', '-z', px, px, icon, '--out', app / fname])

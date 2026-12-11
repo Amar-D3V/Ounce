@@ -262,6 +262,20 @@ struct OunceGameInfoView: View {
                         .disabled(busy || app.isAppRunning)
                     } header: { Text(L("saves.title")) } footer: { Text(L("saves.footer")) }
                 }
+                if OunceRefresh.isOunceGame(app), OunceRefresh.status(app) != .current {
+                    Section {
+                        if OunceRefresh.status(app) == .refreshable {
+                            Button {
+                                busy = true
+                                Task { @MainActor in
+                                    do { try await OunceRefresh.refresh(app); done = L("update.games.done") } catch { problem = error.localizedDescription }
+                                    busy = false
+                                }
+                            } label: { Label(L("update.games.one.long"), systemImage: "arrow.triangle.2.circlepath") }
+                            .disabled(busy || app.isAppRunning)
+                        }
+                    } footer: { Text(OunceRefresh.status(app) == .refreshable ? L("update.games.refreshable.footer") : L("refresh.error.rebuild")) }
+                }
                 if OunceSaves.titleID(of: app) != nil {
                     Section {
                         NavigationLink { OunceCheatsView(app: app) } label: { Label(L("cheats.title"), systemImage: "wand.and.stars") }

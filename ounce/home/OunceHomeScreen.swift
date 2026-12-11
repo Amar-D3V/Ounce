@@ -44,6 +44,8 @@ struct OunceHomeView: View {
     @State private var optionsId: String?
     @State private var optionsArmed: String?
     @State private var refreshing = false
+    @State private var updatingGames = false
+    @ObservedObject private var updates = OunceUpdates.shared
     @State private var gridAppeared = false
     @State private var gridAtTop = true
     @State private var keyboardUp = false
@@ -167,6 +169,8 @@ struct OunceHomeView: View {
         .sheet(isPresented: $library.needsCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
         .sheet(item: $setup) { step in OunceSetupView(step: step, fromHome: true).environmentObject(library) }
         .sheet(isPresented: $refreshing) { OunceSignInView(refresh: true) }
+        .sheet(isPresented: $updatingGames) { OunceRefreshView().environmentObject(library) }
+        .onAppear { updates.check() }
         .alert(L("home.error"), isPresented: Binding(get: { library.message != nil }, set: { if !$0 { library.message = nil } })) {
             Button(L("common.ok")) { library.message = nil }
         } message: { Text(library.message ?? "") }
@@ -317,6 +321,12 @@ struct OunceHomeView: View {
         } else if OunceProfiles.expiresSoon {
             let until = OunceProfiles.expires?.formatted(date: .abbreviated, time: .shortened) ?? ""
             banner(symbol: "clock.arrow.circlepath", title: L("refresh.banner.title"), text: L("refresh.banner.text %@", until)) { refreshing = true }
+                .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
+        } else if let u = updates.available {
+            banner(symbol: "arrow.down.app", title: L("update.app.title %@", u.version), text: L("update.app.text")) { UIApplication.shared.open(u.url) }
+                .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
+        } else if case let n = OunceRefresh.outdated(library.games).count, n > 0 {
+            banner(symbol: "arrow.triangle.2.circlepath", title: L("update.games.banner.title"), text: L("update.games.banner.text %lld", n)) { updatingGames = true }
                 .padding(.horizontal, wide ? 40 : 16).padding(.bottom, 14)
         }
     }
