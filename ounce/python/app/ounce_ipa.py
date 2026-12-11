@@ -142,11 +142,13 @@ def main(argv):
     td = gen / 'dm'
     for pat in ('*.fixups.tsv', '*.gates.tsv', '*.cuts.tsv', '*.obs.tsv', '*.exefs.tsv', 'nro.tsv'):
         for f in patched.glob(pat): shutil.copy2(f, td)
+    if (patched / 'cheats').is_dir(): shutil.copytree(patched / 'cheats', td / 'cheats', dirs_exist_ok=True)   # bundled cheats (NX2Apple's build_ipa.sh)
+    if (patched / 'cheat_trampolines.tsv').is_file(): shutil.copy2(patched / 'cheat_trampolines.tsv', td)
     if gfx == 'nvn':
         for f in ('shader_map.tsv', 'c1_full.tsv'): shutil.copy2(GD / f, td)
         if (GD / 'cb_extent.tsv').is_file(): shutil.copy2(GD / 'cb_extent.tsv', td)
         else: t(f'no {GD}/cb_extent.tsv: the host copies whole uniform bindings')
-        for f in ('shader_pairs.tsv', 'pso_pairs.tsv'):
+        for f in ('shader_pairs.tsv', 'pso_pairs.tsv', 'bc3_keep_rgba8.tsv'):
             if (GD / f).is_file(): shutil.copy2(GD / f, td)
     elif gfx != 'none' and (GD / 'shader_map.tsv').is_file(): shutil.copy2(GD / 'shader_map.tsv', td)
     for f in ('pso_manifest.tsv.gz', 'pso_manifest.tsv'):
@@ -184,6 +186,8 @@ def main(argv):
             if run(['git', '-C', DM, 'status', '--porcelain', '--untracked-files=no']).strip(): commit += '+dirty'
         except (Fail, OSError): commit = ''
     if commit: info['DMCommit'] = commit; t(f'source: {commit}')
+    fork = DM / 'fork_patches.txt'   # the engine's NX2Apple patches (scripts/patches.py), as build_ipa.sh sets DMForkPatches
+    info['DMForkPatches'] = ','.join(fork.read_text().split()) if fork.is_file() else ''
     if msl_dir.startswith('b-'): info['DMChain'] = msl_dir[2:]
     key = DM.parent / '.ounce-host-key'   # the host this app was finished from: Ounce offers to bring a game to a newer one (ounce/home/OunceRefresh.swift)
     if key.is_file(): info['OunceHostKey'] = key.read_text().strip()
@@ -199,6 +203,7 @@ def main(argv):
     # Ad-hoc signatures (the install tool signs again and keeps the entitlements)
     ent = O / 'DmIOS.entitlements'
     if env.get('DM_ENTITLEMENTS'): shutil.copy2(env['DM_ENTITLEMENTS'], ent)
+    elif 'DM_ENTITLEMENTS' not in env and (GD / 'app.entitlements').is_file(): shutil.copy2(GD / 'app.entitlements', ent)   # the profile's own
     else: ent.write_bytes(plistlib.dumps(ENTITLEMENTS))
     run(['codesign', '--force', '--sign', '-', app / 'Frameworks/Game.framework/Game'])
     exe = app / info.get('CFBundleExecutable', 'DmIOS')

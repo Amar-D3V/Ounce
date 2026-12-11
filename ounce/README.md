@@ -35,7 +35,7 @@ All of Ounce's bundle IDs start with `dev.ounce-nx` (the ounce-nx.dev domain):
 | `ounce/python/` | the embedded Python, and the game build on the iPhone (`ounce_build.py`, `ounce_ipa.py`; see its README) |
 | `ounce/dotnet/`, `ounce/spirv_cross/` | nx_extract, dmsh_xlate and spirv-cross as libraries for iOS |
 | `ounce/host/` | nxnative's iOS host built without a game, one for every game profile (`build_host.sh all`, run by `ounce/app/prepare.sh`; the app carries it as `host.zip` and unpacks it on the device) |
-| `ounce/patches/` | unavoidable patches to upstream files, applied to build copies only (none yet) |
+| `ounce/patches/` | patches to upstream files, applied to a copy only (`ounce/tools/engine.sh`): NX2Apple's engine patches (MIT), see its README |
 
 ## Bridge: Xcode tools and their replacements on iOS
 

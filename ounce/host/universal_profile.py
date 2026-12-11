@@ -10,7 +10,7 @@ other places hold program -1, which no program has.
 Usage: universal_profile.py <out dir>   (writes game_profile.h and ounce_profiles.c)"""
 import os, re, sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.environ.get('OUNCE_ENGINE') or os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))   # the engine (ounce/tools/engine.sh)
 sys.path.insert(0, os.path.join(ROOT, 'dm', 'games'))
 import game as G  # noqa: E402
 

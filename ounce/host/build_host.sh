@@ -10,7 +10,9 @@
 # Usage: ounce/host/build_host.sh <title ID | all> <output dir>   (writes <output dir>/DmIOS.app)
 set -euo pipefail
 GAME=$1; OUT=$(mkdir -p "$2" && cd "$2" && pwd)
-HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd); DM=$ROOT/dm
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd)
+# The engine: nxnative with Ounce's patches (ounce/tools/engine.sh), in OUNCE_ENGINE (default: made beside the output)
+OUNCE_ENGINE=${OUNCE_ENGINE:-$("$ROOT/ounce/tools/engine.sh" "$OUT")}; export OUNCE_ENGINE; DM=$OUNCE_ENGINE/dm
 PY=${DM_PYTHON:-python3}
 W=${OUNCE_HOST_WORK:-$OUT/work-$GAME}; rm -rf "$W"; mkdir -p "$W"
 UNIVERSAL=; if [ "$GAME" = all ]; then UNIVERSAL=$W/universal; "$PY" "$HERE/universal_profile.py" "$UNIVERSAL" > /dev/null; GAME=$(head -1 "$UNIVERSAL/titles.txt"); fi

@@ -51,6 +51,7 @@ sed -e 's/@NAME@/OunceAccount/g' "$HERE/framework-Info.plist.in" > "$F/Info.plis
 "$HERE/../spirv_cross/build.sh" "$B" ios
 
 # The universal host, zipped: the app unpacks it on the device (it holds code, which must not lie unsigned in the bundle)
+OUNCE_ENGINE=$("$HERE/../tools/engine.sh" "$B"); export OUNCE_ENGINE   # nxnative with ounce/patches (NX2Apple's)
 H=$B/host; KEY=$("$HERE/../host/host_key.sh")
 if [ ! -f "$H/host.zip" ] || [ "$(cat "$H/.key" 2>/dev/null)" != "$KEY" ]; then
     rm -rf "$H"; mkdir -p "$H"

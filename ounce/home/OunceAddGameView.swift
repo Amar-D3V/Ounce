@@ -26,14 +26,14 @@ struct OunceAddGameView: View {
     private var gameFiles: [URL] { files.filter { !$0.pathExtension.lowercased().hasSuffix("keys") } }
     private var keysPicked: Bool { files.contains { $0.lastPathComponent.lowercased() == "prod.keys" } }
     private var needsKeys: Bool { gameFiles.contains { OunceGameInput($0).needsKeys } }
-    private var canBuild: Bool { OunceGPU.unsupported == nil && !gameFiles.isEmpty && (!needsKeys || hasKeys || keysPicked) }
+    private var canBuild: Bool { !gameFiles.isEmpty && (!needsKeys || hasKeys || keysPicked) }
 
     var body: some View {
         NavigationStack {
             Form {
-                if let gpu = OunceGPU.unsupported {
+                if let gpu = OunceGPU.withoutBC {
                     Section {
-                        Label(L("add.gpu.unsupported %@", gpu), systemImage: "exclamationmark.triangle.fill")
+                        Label(L("add.gpu.convert %@", gpu), systemImage: "info.circle.fill")
                             .foregroundStyle(.orange)
                     }
                 }
@@ -93,7 +93,7 @@ struct OunceAddGameView: View {
                             if importing { Spacer(); ProgressView() }
                         }
                     }
-                    .disabled(importing || OunceGPU.unsupported != nil)
+                    .disabled(importing)
                 } footer: { Text(L("add.importApp.footer")) }
             }
             .sheet(isPresented: $settingUpCertificate) { OunceSetupView(step: .signature, fromHome: true).environmentObject(library) }
@@ -168,8 +168,9 @@ struct OunceAddGameView: View {
 /// nxnative's games need a GPU that reads BC-compressed textures (A17 Pro and later, M1 iPads and later): the game
 /// refuses to start on any other (dm/ios/Sources/main.m, front_ios_device_check), so Ounce says so before a build.
 enum OunceGPU {
-    /// The GPU's name when it cannot run the games, nil when it can
-    static let unsupported: String? = {
+    /// The GPU's name when it has no BC textures (before the A17 Pro and M1), nil when it has them. The engine
+    /// (NX2Apple's patches) then turns the games' BC textures into ASTC on the GPU, or decodes them on the CPU.
+    static let withoutBC: String? = {
         guard let gpu = MTLCreateSystemDefaultDevice() else { return "?" }
         return gpu.supportsBCTextureCompression ? nil : gpu.name
     }()

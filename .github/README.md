@@ -30,6 +30,10 @@ emulator. Normally that takes a Mac with Xcode. Ounce runs the whole nxnative pi
    long is left.
 3. The finished game appears in Ounce's library, signed with your own certificate, and starts from there.
 
+From a game's details you can export and import its saves (JKSV .zip), load cheats for its exact build from
+[switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db), add RomFS mods, and bring a game built with an
+older Ounce up to date in seconds, without its files. Ounce tells you when a new release is out.
+
 Ounce is built on [LiveContainer](https://github.com/LiveContainer/LiveContainer), so every game runs inside Ounce:
 one sideloaded app, as many games as you like. It also looks after its own signature: it gets a certificate from
 Apple with your Apple ID and refreshes itself and your games every week, like SideStore does.
@@ -47,7 +51,7 @@ Please don't ask for games or keys in the issues.
 
 | | |
 |---|---|
-| iPhone | iPhone 15 Pro or newer (A17 Pro chip or later), or an iPad with an M1 chip or later: older GPUs cannot read the games' compressed textures. iOS 17.4 or later; tested on an iPhone 15 Pro with iOS 27 |
+| iPhone | best on an iPhone 15 Pro or newer (A17 Pro chip or later) or an iPad with an M1 chip or later. Older iPhones work too: their GPUs cannot read the games' compressed textures, so the engine converts them (NX2Apple's BC→ASTC transcoding), which costs loading time and memory. iOS 17.4 or later; tested on an iPhone 15 Pro with iOS 27 |
 | Free space | about twice the game's size plus 6 GB while it builds (Ounce checks before it starts) |
 | Apple ID | a free one is enough |
 | Sideloading | [SideStore](https://sidestore.io) or [AltStore](https://altstore.io) to install Ounce |
@@ -119,6 +123,11 @@ from any branch.
 ## Credits and licences
 
 - [nxnative](https://github.com/seedds/nxnative) by seedds (MIT): the port pipeline Ounce runs.
+- [NX2Apple](https://github.com/LNPANDY/NX2Apple) by LNPANDY, jhaizhou, seedds and contributors (MIT): Ounce's engine
+  is nxnative with NX2Apple's engine patches ([`ounce/patches/nx2apple`](../ounce/patches/nx2apple), unchanged): BC
+  textures on older GPUs, the in-game amiibo picker, cheat support, memory handling and more. The layouts Ounce accepts
+  for mods follow NX2Apple's.
+- [switch-cheats-db](https://github.com/HamletDuFromage/switch-cheats-db) by HamletDuFromage: the cheats Ounce loads.
 - [LiveContainer](https://github.com/LiveContainer/LiveContainer) (AGPL-3.0): runs the games inside Ounce. Because
   the app includes it, **the Ounce app as a whole is licensed under the AGPL-3.0**.
 - [isideload](https://crates.io/crates/isideload) (MIT) for the Apple ID sign-in, and
