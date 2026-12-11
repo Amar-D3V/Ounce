@@ -262,6 +262,11 @@ struct OunceGameInfoView: View {
                         .disabled(busy || app.isAppRunning)
                     } header: { Text(L("saves.title")) } footer: { Text(L("saves.footer")) }
                 }
+                if OunceSaves.titleID(of: app) != nil {
+                    Section {
+                        NavigationLink { OunceCheatsView(app: app) } label: { Label(L("cheats.title"), systemImage: "wand.and.stars") }
+                    }
+                }
             }
             .sheet(isPresented: $sharing) { OunceShareSheet(items: exported) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.zip, .folder]) { r in
