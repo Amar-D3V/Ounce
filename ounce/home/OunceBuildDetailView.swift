@@ -1,5 +1,6 @@
 // Ounce's home screen: a build's steps, its host, and the build script's output.
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct OunceBuildDetailView: View {
     @ObservedObject var build: OunceGameBuild
@@ -211,6 +212,13 @@ struct OunceBar: View {
 struct OunceGameInfoView: View {
     @ObservedObject var app: LCAppModel
     @Environment(\.dismiss) private var dismiss
+    @State private var exported: [URL] = []
+    @State private var sharing = false
+    @State private var importing = false
+    @State private var confirmImport: URL?
+    @State private var problem: String?
+    @State private var done: String?
+    @State private var busy = false
 
     var body: some View {
         NavigationStack {
@@ -239,10 +247,50 @@ struct OunceGameInfoView: View {
                         LabeledContent(L("game.lastPlayed"), value: d.formatted(date: .abbreviated, time: .shortened))
                     }
                 }
+                if OunceSaves.titleID(of: app) != nil {
+                    Section {
+                        Button {
+                            do { exported = try OunceSaves.export(app); sharing = true } catch { problem = error.localizedDescription }
+                        } label: { Label(L("saves.export"), systemImage: "square.and.arrow.up") }
+                        .disabled(!OunceSaves.hasSave(app))
+                        Button { importing = true } label: {
+                            HStack {
+                                Label(L("saves.import"), systemImage: "square.and.arrow.down")
+                                if busy { Spacer(); ProgressView() }
+                            }
+                        }
+                        .disabled(busy || app.isAppRunning)
+                    } header: { Text(L("saves.title")) } footer: { Text(L("saves.footer")) }
+                }
             }
+            .sheet(isPresented: $sharing) { OunceShareSheet(items: exported) }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.zip, .folder]) { r in
+                if case .success(let u) = r { confirmImport = u }
+            }
+            .alert(L("saves.import.confirm"), isPresented: Binding(get: { confirmImport != nil }, set: { if !$0 { confirmImport = nil } })) {
+                Button(L("common.cancel"), role: .cancel) { confirmImport = nil }
+                Button(L("saves.import.replace"), role: .destructive) {
+                    guard let u = confirmImport else { return }
+                    confirmImport = nil
+                    busy = true
+                    Task { @MainActor in
+                        do { try await OunceSaves.importSave(app, from: u); done = L("saves.import.done") } catch { problem = error.localizedDescription }
+                        busy = false
+                    }
+                }
+            } message: { Text(L("saves.import.confirm.message")) }
+            .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button(L("common.ok")) { problem = nil } }
+            .alert(done ?? "", isPresented: Binding(get: { done != nil }, set: { if !$0 { done = nil } })) { Button(L("common.ok")) { done = nil } }
             .navigationTitle(L("game.info"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { dismiss() } } }
         }
     }
+}
+
+/// The system share sheet, for exported files (save them in Files, AirDrop them, ...).
+struct OunceShareSheet: UIViewControllerRepresentable {
+    let items: [URL]
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: items, applicationActivities: nil) }
+    func updateUIViewController(_ c: UIActivityViewController, context: Context) {}
 }
