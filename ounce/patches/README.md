@@ -14,4 +14,5 @@ picker, iOS cheat trampolines, host teardown, memory-pressure handling and the b
 own description of the queue.
 
 To take a newer NX2Apple: copy its `patches/` here, merge nxnative at its `.upstream-ref` (the same steps as
-`ounce/tools/sync_upstream.sh`, with that commit), and check that `ounce/tools/engine.sh` still applies the series.
+`ounce/tools/sync_upstream.sh`, with that commit), check that `ounce/tools/engine.sh` still applies the series, and that
+`ounce/tools/test_rebuild_from_app.py <engine>` passes (games are built again from their installed apps).

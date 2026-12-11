@@ -326,7 +326,9 @@ enum OunceSources {
         try fm.createDirectory(at: v, withIntermediateDirectories: true)
         var links = [("exefs", source.appendingPathComponent("exefs")), ("romfs.img", bundle.appendingPathComponent("romfs.img"))]
         for n in ["control.nacp", "icon.jpg"] where fm.fileExists(atPath: source.appendingPathComponent(n).path) { links.append((n, source.appendingPathComponent(n))) }
-        if fm.fileExists(atPath: bundle.appendingPathComponent("aoc").path) { links.append(("aoc", bundle.appendingPathComponent("aoc"))) }
+        for n in ["aoc", "html", "jit", "romfs_programs"] where fm.fileExists(atPath: bundle.appendingPathComponent(n).path) {
+            links.append((n, bundle.appendingPathComponent(n)))
+        }
         for (n, target) in links { try fm.createSymbolicLink(at: v.appendingPathComponent(n), withDestinationURL: target) }
         return d
     }

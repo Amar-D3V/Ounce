@@ -79,6 +79,11 @@ def rebuild_from_app(pd):
     folder whose version holds exefs/ (the game's own code, which ounce_ipa.py keeps in the app as ounce-source/), the app's
     romfs.img in place of a romfs/ folder, and the app's aoc/ (its DLC images) beside it. pack_dump.py takes only a
     romfs/ folder: these let it take the image as it is (an APFS clone, no space) and keep the DLC images."""
+    need = ('is_version', 'is_dump', 'pack_version', 'pack_dlc', 'has_code', 'base_of', 'updates', 'program_id', 'Error',
+            '_remove_entry', 'exefs', 'clone', 'copy_control')
+    if missing := [n for n in need if not hasattr(pd, n)]:   # a newer pack_dump.py: no rebuild from an app, a picked game still builds
+        print(f'[RED] ounce: pack_dump.py lacks {", ".join(missing)}: a game cannot be built again from its installed app', flush=True)
+        return
     img = lambda src: (src / 'romfs.img').is_file() and not (src / 'romfs').is_dir()
     real_is_version, real_is_dump, real_pack_version, real_pack_dlc = pd.is_version, pd.is_dump, pd.pack_version, pd.pack_dlc
     kept = {}
@@ -100,7 +105,9 @@ def rebuild_from_app(pd):
         pd._remove_entry(out / 'RomFS.img')
         say(f'the installed game\'s files: {src / "romfs.img"} → {out / "RomFS.img"}')
         pd.clone((src / 'romfs.img').resolve(), out / 'RomFS.img')
-        for name in ('html', 'html.key', 'romfs_programs'): pd._remove_entry(out / name)
+        for name in ('html', 'html.key', 'romfs_programs', 'jit'):   # the app's offline pages, other programs' RomFS and JIT image, as the extraction leaves them
+            pd._remove_entry(out / name)
+            if (src / name).exists(): shutil.copytree((src / name).resolve(), out / name, copy_function=lambda a, b: pd.clone(a, b))
         for d in (src, src.parent.parent):
             if (d / 'aoc').is_dir(): kept['aoc'] = d / 'aoc'; break
 
