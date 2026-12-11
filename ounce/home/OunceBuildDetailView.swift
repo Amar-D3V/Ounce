@@ -273,6 +273,10 @@ struct OunceGameInfoView: View {
                                 }
                             } label: { Label(L("update.games.one.long"), systemImage: "arrow.triangle.2.circlepath") }
                             .disabled(busy || app.isAppRunning)
+                        } else if OunceSources.files(of: app) != nil {
+                            Button {
+                                if let e = OunceSources.rebuild(app, in: OunceLibrary.shared) { problem = e } else { done = L("rebuild.started") }
+                            } label: { Label(L("rebuild.one"), systemImage: "hammer") }
                         }
                     } footer: { Text(OunceRefresh.status(app) == .refreshable ? L("update.games.refreshable.footer") : L("refresh.error.rebuild")) }
                 }

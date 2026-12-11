@@ -80,6 +80,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
             return L("build.space.needed %@ %@", OunceStorage.text(needed), OunceStorage.text(free))
         }
         let b = OunceGameBuild()
+        b.sources = OunceSources.bookmarks(gameFiles)
         b.gameBytes = max(0, needed - OunceStorage.margin)
         builds.append(b)
         b.start(folder: folder, keepAccess: access, showFPS: showFPS) { [weak self] app, build in
@@ -155,6 +156,7 @@ final class OunceLibrary: NSObject, ObservableObject, LCAppModelDelegate {
         model.hiddenApps.removeAll { $0.appInfo.bundleIdentifier() == bundleID }
         model.apps.append(m)
         build?.installedBundleID = bundleID
+        if let build, !build.sources.isEmpty { OunceSources.remember(build.sources, for: bundleID) }
         // Without a certificate LiveContainer leaves the game unsigned; it signs it at its first start once there is one
         if !hasCertificate { message = L("install.nocertificate"); return }
         if !signed { throw (signError ?? "lc.signer.noCertificateFoundErr").loc }

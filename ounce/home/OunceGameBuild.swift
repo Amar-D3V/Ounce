@@ -6,6 +6,8 @@ import Foundation
 import SwiftUI
 
 final class OunceGameBuild: ObservableObject, Identifiable {
+    /// Bookmarks of the game files it was built from, kept with the game it installs (OunceSources)
+    var sources: [Data] = []
     enum State: Equatable { case running, installing, failed(String), done }
 
     struct Stage: Identifiable, Equatable {

@@ -10,6 +10,7 @@
 // Ounce itself: once a day it asks GitHub for the latest release, and the home screen offers the download.
 import Foundation
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum OunceRefresh {
     enum Status: Equatable { case current, refreshable, needsRebuild }
@@ -190,6 +191,8 @@ struct OunceRefreshView: View {
     @State private var working: Set<String> = []
     @State private var failed: [String: String] = [:]
     @State private var tick = 0   // the list again, after a refresh
+    @State private var picking: LCAppModel?   // a game to build again, whose files Ounce does not know yet
+    @State private var problem: String?
 
     private var outdated: [LCAppModel] { _ = tick; return OunceRefresh.outdated(library.games) }
 
@@ -212,10 +215,21 @@ struct OunceRefreshView: View {
                 }
                 if !rebuild.isEmpty {
                     Section {
-                        ForEach(rebuild) { app in row(app, action: false) }
-                    } header: { Text(L("update.games.rebuild")) } footer: { Text(L("refresh.error.rebuild")) }
+                        ForEach(rebuild) { app in rebuildRow(app) }
+                        if rebuild.filter({ OunceSources.files(of: $0) != nil }).count > 1 {
+                            Button(L("rebuild.all")) { start(rebuild.filter { OunceSources.files(of: $0) != nil }) }
+                        }
+                    } header: { Text(L("update.games.rebuild")) } footer: { Text(L("rebuild.footer")) }
                 }
             }
+            .fileImporter(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } }),
+                          allowedContentTypes: [.data, .folder], allowsMultipleSelection: true) { r in
+                if case .success(let urls) = r, !urls.isEmpty {
+                    if let e = library.build(files: urls, showFPS: OunceSettings.showFPS) { problem = e } else { dismiss() }
+                }
+                picking = nil
+            }
+            .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) { Button(L("common.ok")) { problem = nil } }
             .navigationTitle(L("update.games.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("common.done")) { dismiss() } } }
@@ -235,6 +249,25 @@ struct OunceRefreshView: View {
         }
     }
 
+    private func rebuildRow(_ app: LCAppModel) -> some View {
+        let known = OunceSources.files(of: app) != nil
+        return HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(app.appInfo.displayName() ?? "")
+                if !known { Text(L("rebuild.pick.hint")).font(.caption).foregroundStyle(.secondary) }
+            }
+            Spacer()
+            if known { Button(L("rebuild.one")) { start([app]) }.buttonStyle(.bordered) }
+            else { Button(L("rebuild.pick")) { picking = app }.buttonStyle(.bordered) }
+        }
+    }
+
+    /// Builds the games again from their remembered files, one build each; the home screen shows them
+    private func start(_ apps: [LCAppModel]) {
+        for a in apps { if let e = OunceSources.rebuild(a, in: library) { problem = e; return } }
+        dismiss()
+    }
+
     @MainActor private func run(_ app: LCAppModel) async {
         let id = app.appInfo.bundleIdentifier() ?? ""
         working.insert(id)
@@ -242,5 +275,40 @@ struct OunceRefreshView: View {
         do { try await OunceRefresh.refresh(app) } catch { failed[id] = error.localizedDescription }
         working.remove(id)
         tick += 1
+    }
+}
+
+/// The game files a game was built from (the picked NSP, XCI, update, DLC or folder), as bookmarks, so a game can be
+/// built again with one tap while the files are still where they were in Files. prod.keys stay stored on their own.
+enum OunceSources {
+    private static func key(_ bundleID: String) -> String { "OunceSources.\(bundleID)" }
+
+    static func bookmarks(_ urls: [URL]) -> [Data] {
+        urls.compactMap { try? $0.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) }
+    }
+
+    static func remember(_ data: [Data], for bundleID: String) { UserDefaults.standard.set(data, forKey: key(bundleID)) }
+
+    /// The files again, when every one of them is still there
+    static func files(of app: LCAppModel) -> [URL]? {
+        guard let id = app.appInfo.bundleIdentifier(), let data = UserDefaults.standard.array(forKey: key(id)) as? [Data], !data.isEmpty else { return nil }
+        var urls: [URL] = []
+        for d in data {
+            var stale = false
+            guard let u = try? URL(resolvingBookmarkData: d, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) else { return nil }
+            let scoped = u.startAccessingSecurityScopedResource()
+            defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+            guard FileManager.default.fileExists(atPath: u.path) else { return nil }
+            urls.append(u)
+        }
+        return urls
+    }
+
+    /// Builds the game again from its files, with the frame-rate counter as it had it. Why it cannot start, or nil.
+    @MainActor
+    static func rebuild(_ app: LCAppModel, in library: OunceLibrary) -> String? {
+        guard let urls = files(of: app) else { return L("rebuild.error.nofiles") }
+        let info = NSDictionary(contentsOfFile: (app.appInfo.bundlePath() as NSString).appendingPathComponent("Info.plist"))
+        return library.build(files: urls, showFPS: (info?["DMShowFPS"] as? String) == "YES")
     }
 }
